@@ -1,0 +1,9 @@
+# Bằng chứng cho B · Thanh toán và hoàn tiền thực
+
+Hợp đồng adapter, sơ đồ trạng thái, kết quả migration, log kiểm thử đã che dữ liệu nhạy cảm và mã giao dịch sandbox. Gắn kết quả thu, hoàn và đối soát vào từng mã việc.
+
+Đặt tên tệp theo mẫu `YYYY-MM-DD-ma-viec-lan-01.md`. Mỗi tệp ghi ngày chạy, người chạy, commit, môi trường, lệnh hoặc thao tác, kết quả thực tế, ca PASS/FAIL và liên kết dữ liệu gốc. Gắn tệp đó vào [báo cáo thực hiện](../bao-cao-thuc-hien.md).
+
+| Ngày | Mã việc hoặc ca | Tệp hoặc link | Commit | Người chạy | Kết quả |
+| --- | --- | --- | --- | --- | --- |
+| — | — | Chưa có | — | — | Chưa chạy |
