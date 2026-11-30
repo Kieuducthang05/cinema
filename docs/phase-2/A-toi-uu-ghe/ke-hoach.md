@@ -1,5 +1,7 @@
 # A · Tối ưu đặt và xem ghế
 
+Áp dụng [quyết định chung A/C và B](../07-quyet-dinh-chung-ac-b.md) khi thay đổi dữ liệu ghế, transaction, quota hoặc trạng thái booking.
+
 Mục tiêu là giảm chi phí đọc sơ đồ ghế và xử lý yêu cầu thua tranh chấp. PostgreSQL tiếp tục quyết định ghế nào được giữ. Các API trọng tâm là `GET /api/showtimes/{id}/seats` và `POST /api/bookings`.
 
 ## A1 · Thiết lập phép đo

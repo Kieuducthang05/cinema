@@ -1,5 +1,7 @@
 # C · Chống lạm dụng và nâng bảo mật
 
+Áp dụng [quyết định chung A/C và B](../07-quyet-dinh-chung-ac-b.md) khi thay đổi dữ liệu ghế, transaction, quota hoặc trạng thái booking.
+
 Thêm hạn mức gọi API, hạn mức tạo Hold và xác minh email trước khi đặt. Rate limit đếm các request vào API. Quota Hold đếm các lượt giữ ghế tạo thành công. Hai giới hạn cần được kiểm thử độc lập.
 
 ## C1 · Rate limit đăng nhập và đặt vé

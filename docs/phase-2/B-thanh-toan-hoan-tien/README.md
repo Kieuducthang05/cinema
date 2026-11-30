@@ -1,6 +1,6 @@
 # B · Thanh toán và hoàn tiền thực
 
-Tài liệu và kết quả thực hiện của phần này được lưu ngay trong thư mục hiện tại.
+Đọc [quyết định chung cho A/C và B](../07-quyet-dinh-chung-ac-b.md) trước khi triển khai. Tài liệu chốt trạng thái, thời hạn Hold, transaction, hợp đồng API và phần việc B1–B5. Kết quả thực hiện lưu ngay trong thư mục hiện tại.
 
 | Tệp | Cách dùng |
 | --- | --- |

@@ -6,7 +6,7 @@ Tích hợp một cổng thanh toán cho VND, dùng sandbox để nghiệm thu. 
 
 - Kiểm tra sandbox tạo checkout có mã tham chiếu duy nhất, xác minh webhook, tra cứu giao dịch và hoàn toàn phần. Ghi cách retry an toàn cho cả thu lẫn hoàn và cách phân biệt giao dịch đang chờ, kết quả cuối và dữ liệu chưa rõ. Ưu tiên nhà cung cấp hỗ trợ tra cứu theo mã cục bộ đã gửi.
 - Định nghĩa port tạo checkout, tra cứu khoản thu, yêu cầu hoàn, tra cứu hoàn và quy tắc chuẩn hóa sự kiện. Dùng adapter giả trả kết quả xác định để test lỗi và retry. Cấu hình thông tin sandbox và khóa xác minh qua môi trường.
-- Chính sách đề xuất cho pha này dùng **thời điểm transaction xác nhận ghế trong hệ thống** để kiểm tra Hold. Nếu tại thời điểm đó Hold đã hết, đơn đã hủy hoặc suất đã hủy, ghi nhận đã thu rồi hoàn tiền. Dùng đồng hồ test để kiểm tra chính xác ranh giới `now == expiresAt`. Chốt chính sách này trong issue B1 trước khi làm UI và sandbox.
+- Áp dụng [quyết định chung](../07-quyet-dinh-chung-ac-b.md). Lấy thời điểm sau khi có đủ khóa để xác nhận, kiểm tra Hold chưa hết và suất chưa bắt đầu. Tiền đến sau hạn hoặc sau hủy được ghi nhận và hoàn toàn bộ. Dùng đồng hồ test cho ranh giới now bằng expiresAt.
 
 ## B2 · Migration và vòng đời booking
 
@@ -17,10 +17,10 @@ Tích hợp một cổng thanh toán cho VND, dùng sandbox để nghiệm thu. 
 | `refund_request` | FK đến khoản thu, mã hoàn ổn định, số tiền VND, lý do, trạng thái, số lần retry, thời điểm thử lại và ID hoàn từ cổng. Một yêu cầu hoàn toàn phần mỗi khoản thu |
 | Booking và ghế | Lưu lịch sử đơn có attempt bằng trạng thái phù hợp. Tách snapshot ghế/giá khỏi dòng đang chiếm ghế nếu cần xóa dòng chiếm khi nhả Hold. Giữ các ràng buộc xác nhận đúng ghế của đúng suất |
 
-Chọn tên trạng thái cụ thể trước migration. Mô hình đề xuất cho attempt là `CREATED → PENDING → SUCCEEDED/FAILED/EXPIRED`, có trạng thái chưa rõ khi mất phản hồi. Khóa attempt ở nhóm còn khả năng thu hoặc chưa đối chiếu. Chỉ chuyển sang failed/expired cuối khi cổng xác nhận trạng thái đó. Refund có `REQUESTED → PROCESSING → SUCCEEDED`, lưu lỗi và thời điểm thử lại. Booking vẫn thể hiện vòng đời vé. Trạng thái hoàn tiền phản ánh kết quả đã đối soát từ cổng.
+Dùng trạng thái đã chốt trong [quyết định chung](../07-quyet-dinh-chung-ac-b.md). Attempt dùng CREATED, PENDING, UNKNOWN, SUCCEEDED, FAILED và EXPIRED. UNKNOWN thể hiện kết quả chưa rõ khi mất phản hồi hoặc cần đối soát. Refund dùng REQUESTED, PROCESSING, SUCCEEDED và FAILED. Lưu lỗi, số lần thử và thời điểm retry theo quy tắc trong quyết định chung.
 
 - Dùng migration Flyway mới, không sửa V1–V9. Xác định cách đọc đơn `CONFIRMED` và `REFUNDED` pha 1 không có giao dịch cổng. Không tạo lệnh hoàn tiền thật cho dữ liệu thanh toán giả.
-- Rà bốn luồng có thể xóa booking: dọn Hold lapsed khi đặt, khách bỏ đơn, admin hủy suất và admin xóa suất. Giữ được dữ liệu của mọi attempt đã tạo. Nếu lưu lịch sử tạo FK cản xóa suất, trả lỗi xung đột rõ ràng và giữ suất để tra cứu.
+- Rà bốn luồng có thể xóa booking: dọn Hold lapsed khi đặt, khách bỏ đơn, admin hủy suất và admin xóa suất. Giữ booking, snapshot ghế/giá và dữ liệu mọi attempt đã tạo theo thiết kế booking_item và booked_seat trong quyết định chung. Nếu lưu lịch sử tạo FK cản xóa suất, trả lỗi xung đột rõ ràng và giữ suất để tra cứu.
 - Khi hết hạn/bỏ đơn, chuyển trạng thái và nhả ghế trong cùng commit. Đơn giữ ghế hết hạn không cản quota một Hold còn hiệu lực. Cập nhật truy vấn dọn, index bảo vệ `PENDING` và truy vấn occupancy cùng nhau. Kiểm tra tạo mới từ DB rỗng và nâng cấp DB có dữ liệu pha 1.
 
 ## B3 · API khởi tạo và trạng thái
@@ -38,7 +38,7 @@ Chọn tên trạng thái cụ thể trước migration. Mô hình đề xuất 
 ## B4 · Webhook, xác nhận và đối soát
 
 1. Xác minh chữ ký trên dữ liệu theo yêu cầu cổng. Đối chiếu tài khoản nhận, mã provider, mã nội bộ, amount và currency. Thiếu dữ liệu hoặc data không khớp cần lưu lý do phù hợp và tra cứu khi cần.
-2. Trong một DB transaction, khử trùng event và ghi chuyển trạng thái bằng cập nhật có điều kiện. Sự kiện cũ hoặc lặp không làm lùi trạng thái. Hai event khác ID cho cùng khoản thu cũng chỉ xác nhận đơn một lần. Cùng một thứ tự khóa cho mọi luồng ghi, đề xuất suất → booking → attempt → refund. Rà cùng luồng dọn Hold và quota để tránh trật thứ tự.
+2. Trong một DB transaction, khử trùng event và ghi chuyển trạng thái bằng cập nhật có điều kiện. Sự kiện cũ hoặc lặp không làm lùi trạng thái. Hai event khác ID cho cùng khoản thu cũng chỉ xác nhận đơn một lần. Cùng một thứ tự khóa cho mọi luồng ghi, suất → tài khoản hoặc hàng quota → booking → attempt → refund. Chỉ khóa tài nguyên cần dùng, nhiều hàng cùng loại khóa theo ID tăng dần. Rà cùng luồng dọn Hold và quota để tránh trật thứ tự.
 3. Khi cổng xác nhận đã thu, kiểm tra lại Hold, trạng thái suất và đúng ghế. Nếu hợp lệ thì xác nhận booking và chuyển ghế sang SOLD. Nếu không hợp lệ thì lưu khoản thu và tạo refund request trong cùng commit. Ghế đã được khách khác giữ tiếp tục thuộc booking mới.
 4. Tạo job đối soát các attempt chờ lâu hoặc có kết quả mâu thuẫn. Tra cứu ở ngoài transaction rồi đưa kết quả vào cùng luồng chuyển trạng thái. Ghi log bằng ID nội bộ và ID cổng. Giữ khóa, token, dữ liệu thẻ và dữ liệu cá nhân ngoài log.
 

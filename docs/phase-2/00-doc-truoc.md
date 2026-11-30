@@ -11,6 +11,10 @@ Phạm vi theo mục 5 của [Tổng quan dự án](../tong-quan-du-an-pha-2.vi.
 | [Kịch bản kiểm thử nghiệm thu](05-kich-ban-kiem-thu.md) | Chuẩn bị dữ liệu, chạy test, so kết quả HTTP, DB và sandbox |
 | [Mẫu biên bản bàn giao](06-bien-ban-ban-giao.md) | Chốt theo commit cho từng mốc và ghi danh sách việc còn mở |
 
+## Quyết định đã chốt
+
+[Quyết định chung A/C và B](07-quyet-dinh-chung-ac-b.md) quy định trạng thái, thời hạn, khóa, API và tương thích dữ liệu cũ. B bổ sung cổng sandbox vào B1.
+
 ## Bắt đầu cùng nhau
 
 1. Mở **A1** để đo baseline, **B1** để chốt sandbox và **C1** để triển khai rate limit. Gán người thực hiện và người duyệt trong bảng theo dõi.
@@ -18,13 +22,13 @@ Phạm vi theo mục 5 của [Tổng quan dự án](../tong-quan-du-an-pha-2.vi.
 3. Dùng cùng mã việc trong issue, PR và biên bản. Ví dụ issue A2 gắn kết quả AT-03 và AT-04 từ bộ test. Bảng theo dõi là nơi cập nhật trạng thái tổng hợp.
 4. Chạy nghiệm thu trên commit định bàn giao. Các mẫu khởi tạo với trạng thái **Chưa có bằng chứng**, nghĩa là nhóm còn cần gắn kết quả để xác nhận tiến độ.
 
-## Các lựa chọn cần ghi trước khi triển khai
+## Thông tin triển khai và cấu hình khởi đầu
 
 | Lựa chọn | Mặc định đề xuất | Chỗ cập nhật |
 | --- | --- | --- |
 | Mục tiêu hiệu năng A | Chốt mức cải thiện sau khi đo A1. Khi đo lại dùng cùng tập dữ liệu, mức tải và tiêu chuẩn baseline | Issue A1 và biên bản |
 | Cổng thanh toán | Một sandbox có tạo giao dịch VND, xác minh webhook, tra cứu và hoàn tiền toàn phần | Issue B1 |
-| Tiền về muộn | Sau thời hạn Hold hoặc sau hủy suất, ghi nhận khoản thu và yêu cầu hoàn tiền. Ghế đã nhả tiếp tục thuộc quyết định của DB | Issue B1 |
+| Tiền về muộn | Đã chốt xử lý theo thời điểm sau khi lấy đủ khóa. Sau hạn Hold, hủy đơn/suất hoặc suất bắt đầu thì ghi khoản thu và hoàn toàn bộ | Quyết định chung, mục 2 |
 | Ngưỡng C | Dùng cấu hình thử trong tài liệu C. Chốt ngưỡng demo sau khi thử luồng khách hợp lệ và nhiều khách cùng mạng | Issue C1/C2 |
 | Email cũ | Khách đăng ký trước migration cần xác minh trước Hold mới. Giữ quyền xử lý booking đã tạo | Issue C3 |
 

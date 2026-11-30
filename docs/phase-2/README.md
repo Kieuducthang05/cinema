@@ -1,6 +1,6 @@
 # Tài liệu triển khai và đánh giá pha 2
 
-Bắt đầu từ [mục lục và cách triển khai](00-doc-truoc.md).
+Bắt đầu từ [quyết định chung cho A/C và B](07-quyet-dinh-chung-ac-b.md), sau đó xem [mục lục và cách triển khai](00-doc-truoc.md).
 
 | Phần | Kế hoạch và tài liệu đã thực hiện |
 | --- | --- |

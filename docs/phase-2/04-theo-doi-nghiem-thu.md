@@ -1,6 +1,6 @@
 # Bảng theo dõi công việc và nghiệm thu pha 2
 
-Cập nhật bảng này theo issue và commit được kiểm thử. Cột **Còn thiếu hoặc bước tiếp theo** giúp nhóm quyết định việc cần làm trong buổi họp. Khi gắn bằng chứng, ghi tên người duyệt và ngày duyệt ở [biên bản](06-bien-ban-ban-giao.md).
+Cập nhật bảng này theo issue và commit được kiểm thử. Dùng [quyết định chung A/C và B](07-quyet-dinh-chung-ac-b.md) làm hợp đồng triển khai. Cột **Còn thiếu hoặc bước tiếp theo** giúp nhóm quyết định việc cần làm trong buổi họp. Khi gắn bằng chứng, ghi tên người duyệt và ngày duyệt ở [biên bản](06-bien-ban-ban-giao.md).
 
 ## Quy tắc cập nhật trạng thái
 
@@ -24,12 +24,12 @@ PR đã merge vẫn có thể ở trạng thái **Chờ nghiệm thu**. Nếu co
 | A3 | Cache sơ đồ tĩnh có giới hạn, vô hiệu hóa đúng khi phòng đổi | AT-04, AT-05 | Chưa có bằng chứng | — | — | Xác định điểm đọc và vô hiệu hóa |
 | A4 | Báo cáo trước/sau với mục tiêu đã chốt, đối chiếu không trùng ghế | AT-06, AT-02, AT-03 | Chưa có bằng chứng | — | — | Chờ A1–A3 |
 | B1 | Hợp đồng adapter, cổng sandbox, chính sách hết Hold, sơ đồ trạng thái | BT-01 | Chưa có bằng chứng | — | — | Chọn sandbox và người giữ thông tin cấu hình |
-| B2 | Migration, giữ dữ liệu thanh toán khi Hold bị dọn, tương thích dữ liệu pha 1 | BT-02, BT-06 | Chưa có bằng chứng | — | — | Chốt trạng thái và thứ tự khóa với C2 |
+| B2 | Migration, giữ dữ liệu thanh toán khi Hold bị dọn, tương thích dữ liệu pha 1 | BT-02, BT-06 | Chưa có bằng chứng | — | — | Áp dụng trạng thái và thứ tự khóa đã chốt, phối hợp C2 khi sửa transaction |
 | B3 | Khởi tạo, đọc trạng thái, retry cùng mã và kiểm tra quyền sở hữu | BT-03, BT-04 | Chưa có bằng chứng | — | — | Chờ B1/B2 |
 | B4 | Webhook hợp lệ, khử trùng, xác nhận đúng ghế, đối soát | BT-05, BT-06, BT-07 | Chưa có bằng chứng | — | — | Chờ B3 |
 | B5 | Worker hoàn tiền, xử lý hủy suất và minh chứng sandbox | BT-07, BT-08, BT-09 | Chưa có bằng chứng | — | — | Chờ B4 và quyền truy cập sandbox |
 | C1 | Giới hạn login/đặt vé, Problem Details và Retry-After | CT-01, CT-02, CT-03 | Chưa có bằng chứng | — | — | Xác nhận ngưỡng và profile chạy |
-| C2 | Quota Hold nguyên tử và lịch sử độc lập với dọn booking | CT-04, CT-05 | Chưa có bằng chứng | — | — | Thống nhất hợp đồng transaction với B2 |
+| C2 | Quota Hold nguyên tử và lịch sử độc lập với dọn booking | CT-04, CT-05 | Chưa có bằng chứng | — | — | Tích hợp quota vào transaction B2 theo quyết định chung |
 | C3 | Email xác minh, token một lần, resend, API và seed mới | CT-06, CT-07, CT-08 | Chưa có bằng chứng | — | — | Chọn mail giả lập và cập nhật migration |
 | INT | OpenAPI, migration, CI và demo đầu cuối trên commit chung | IT-01, IT-02, IT-03 | Chưa có bằng chứng | — | — | Chờ các đầu ra A–C |
 
