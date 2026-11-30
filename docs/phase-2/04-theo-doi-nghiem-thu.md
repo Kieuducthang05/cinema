@@ -19,7 +19,7 @@ PR đã merge vẫn có thể ở trạng thái **Chờ nghiệm thu**. Nếu co
 
 | Mã | Đầu ra cần duyệt | Ca hoặc minh chứng | Trạng thái | Người làm / duyệt | PR và bằng chứng | Còn thiếu hoặc bước tiếp theo |
 | --- | --- | --- | --- | --- | --- | --- |
-| A1 | Baseline tái lập, môi trường và mục tiêu cải thiện đã ghi | AT-01 | Chưa có bằng chứng | — | — | Gán người và lịch chạy |
+| A1 | Đã có 2 lượt đo, môi trường, checksum và mục tiêu SQL | AT-01 | Chờ nghiệm thu | Chủ việc A/C, chạy Codex / Chờ duyệt | [Báo cáo A1](A-toi-uu-ghe/minh-chung/2026-12-01-A1-baseline.md), nhánh codex/a1-baseline | Duyệt mốc tải 100 và lưu ý dao động p95 |
 | A2 | Truy vấn ghế xung đột theo tập ID, giữ ràng buộc DB | AT-02, AT-03 | Chưa có bằng chứng | — | — | Đo SQL hiện tại dựa trên A1 |
 | A3 | Cache sơ đồ tĩnh có giới hạn, vô hiệu hóa đúng khi phòng đổi | AT-04, AT-05 | Chưa có bằng chứng | — | — | Xác định điểm đọc và vô hiệu hóa |
 | A4 | Báo cáo trước/sau với mục tiêu đã chốt, đối chiếu không trùng ghế | AT-06, AT-02, AT-03 | Chưa có bằng chứng | — | — | Chờ A1–A3 |

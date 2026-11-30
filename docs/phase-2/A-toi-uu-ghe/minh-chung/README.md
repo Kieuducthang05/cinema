@@ -6,4 +6,4 @@ Báo cáo trước/sau, thông tin môi trường, execution plan và kết qu�
 
 | Ngày | Mã việc hoặc ca | Tệp hoặc link | Commit | Người chạy | Kết quả |
 | --- | --- | --- | --- | --- | --- |
-| — | — | Chưa có | — | — | Chưa chạy |
+| 01/12/2026 | A1 / AT-01 | [Baseline và mốc so sánh](2026-12-01-A1-baseline.md) | 17e6b66 | Codex | 128 test PASS, 37 step, 18 kiểm tra SQL PASS, chờ nghiệm thu |
