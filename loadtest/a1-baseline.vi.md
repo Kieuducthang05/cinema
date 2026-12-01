@@ -63,3 +63,7 @@ node loadtest/a1-baseline.mjs
 ```
 
 Kết quả lưu trong thư mục mới dưới loadtest/results/a1, trường measurement trong environment.json phân biệt lượt A2. Khi bắt đầu phép đo baseline đầy đủ mới, bỏ các biến chọn scenario và dùng lại MAX_RATE của phép đo đó.
+
+## Đối chiếu book sau mỗi lượt
+
+Runner ghi run-N/final-db-verification.json sau khi cả bốn kịch bản đã ngừng tạo tải. Tổng check giữ ghế và thanh toán thành công, kể cả warm-up và các step quá tải, phải khớp booking/ghế CONFIRMED của nhóm khách book 1–2000. Kiểm tra thêm giá ghế theo loại/basePrice, không booking ghi một phần và không ghế trùng. Nếu đối chiếu sai, runner dừng và giữ dữ liệu để điều tra. Các câu SQL này chạy sau mọi step nên không thay đổi pg_stat_statements đã xuất của phép đo. seed-timing.json lưu thời điểm bắt đầu/kết thúc dải suất và số suất đã qua giờ khi bắt đầu lượt.

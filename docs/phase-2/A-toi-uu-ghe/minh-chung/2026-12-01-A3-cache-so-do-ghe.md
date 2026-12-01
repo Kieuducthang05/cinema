@@ -1,6 +1,6 @@
 # Kết quả A3 · Cache sơ đồ ghế tĩnh
 
-Đã triển khai A3 trên nhánh `phase2-a`, commit ứng dụng `819aea9e921dd4e9b513c5d26277a1f0b1303207`. Maven verify có **148 test PASS**, gồm 15 test mới. AT-04 và AT-05 có bằng chứng kiểm thử tự động; trạng thái bàn giao là **Chờ nghiệm thu** của chủ việc A/C.
+Đã triển khai A3 trên nhánh `phase2-a`, commit ứng dụng `819aea9e921dd4e9b513c5d26277a1f0b1303207`. Maven verify có **148 test PASS**, gồm 15 test mới. AT-04 và AT-05 có bằng chứng kiểm thử tự động; chủ việc A/C đã xác nhận **nghiệm thu A3 ngày 02/12/2026** trong chat.
 
 Ở tải 100 workflow/giây, số lần đọc SQL sơ đồ tĩnh giảm ít nhất **100.00%** so A1 sau warm-up. Kết quả chi tiết được giữ riêng cho từng lượt; trạng thái ghế vẫn được đọc từ DB.
 
@@ -196,12 +196,12 @@ Dữ liệu tải lớn và tài khoản seed giả được giữ ngoài Git th
 
 | Hạng mục | Trạng thái kỹ thuật | Việc còn lại |
 | --- | --- | --- |
-| Cache tĩnh, cấu hình, TTL và dung lượng | PASS theo ma trận test | Người phụ trách duyệt chính sách maximumSize/maintenance và mặc định 256 phòng/10 phút |
-| AT-04 · Giá/trạng thái/expiry | PASS | Chủ việc A/C xác nhận nghiệm thu |
-| AT-05 · Cold/hot, commit và rollback | PASS trong một instance | Chủ việc A/C xác nhận nghiệm thu |
+| Cache tĩnh, cấu hình, TTL và dung lượng | PASS theo ma trận test | Đã nghiệm thu A3 ngày 02/12/2026; giữ chính sách maximumSize/maintenance và mặc định 256 phòng/10 phút |
+| AT-04 · Giá/trạng thái/expiry | PASS | Chủ việc A/C đã nghiệm thu 02/12/2026 |
+| AT-05 · Cold/hot, commit và rollback | PASS trong một instance | Chủ việc A/C đã nghiệm thu 02/12/2026 |
 | Mục tiêu giảm SQL ≥ 90% tại tải 100 | PASS | Xem từng lượt trong bảng SQL |
 | Guardrail p95 cùng tải | PASS | Xem từng endpoint trong bảng p95 |
-| Nghiệm thu A3 | Chờ nghiệm thu | Ghi xác nhận của chủ việc A/C vào bảng theo dõi |
+| Nghiệm thu A3 | Hoàn thành | Chủ việc A/C đã xác nhận ngày 02/12/2026 trong chat |
 | A4 và tích hợp B/C | Chưa thực hiện trong A3 | Chạy AT-01 đến AT-06 trên commit bàn giao/tích hợp |
 
 Cache hiện ở bộ nhớ từng JVM. Invalidation sau commit có hiệu lực trong instance xử lý ghi. Nếu chạy nhiều instance hoặc sửa trực tiếp bằng SQL ngoài repository, cần cơ chế phát invalidation chung; TTL chỉ là thời gian làm mới dự phòng. Chưa có phép đo nhiều instance hay cam kết nhất quán xuyên node trong A3.

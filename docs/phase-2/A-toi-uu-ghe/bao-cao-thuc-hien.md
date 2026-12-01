@@ -6,7 +6,7 @@ Báo cáo ghi những thay đổi thực tế và kết quả đã xác minh. Đ
 
 | Trường | Giá trị |
 | --- | --- |
-| Lần cập nhật gần nhất | 01/12/2026 |
+| Lần cập nhật gần nhất | 02/12/2026 |
 | Người phụ trách | Chủ việc A/C, chạy đo Codex |
 | Nhánh hoặc PR | phase2-a |
 | Commit được kiểm thử | 819aea9e921dd4e9b513c5d26277a1f0b1303207 cho A3; mốc A1/A2 lưu riêng bên dưới |
@@ -51,8 +51,8 @@ Báo cáo ghi những thay đổi thực tế và kết quả đã xác minh. Đ
 | Ca cần đối chiếu | AT-04, AT-05 |
 | Kết quả kiểm thử và ngày chạy | 01/12/2026. 148 test PASS; 8 step và 54.011 request được đo; 4 đối chiếu SQL PASS; giảm ít nhất 100.00% calls/workflow sơ đồ ở tải 100; guardrail p95 PASS |
 | Liên kết bằng chứng | [Báo cáo A3](minh-chung/2026-12-01-A3-cache-so-do-ghe.md), [số liệu](minh-chung/2026-12-01-A3-so-lieu.json) |
-| Phần còn thiếu hoặc lỗi cần sửa | Chờ chủ việc A/C nghiệm thu AT-04/AT-05; cache theo từng JVM, maximumSize thu dọn theo maintenance; phạm vi tải đầy đủ và tích hợp B/C thuộc A4 |
-| Bước tiếp theo và người nhận | Chủ việc A/C đọc báo cáo và nghiệm thu A3, tiếp theo A4 |
+| Phần còn thiếu hoặc lỗi cần sửa | Chủ việc A/C đã nghiệm thu A3 ngày 02/12/2026 trong chat; cache theo từng JVM và chính sách maximumSize/maintenance được ghi trong báo cáo |
+| Bước tiếp theo và người nhận | Đã chốt A3, thực hiện A4 trên phase2-a |
 
 ## A4 · Đo lại và nghiệm thu
 
@@ -78,3 +78,5 @@ Thêm một dòng mỗi lần có thay đổi hoặc kết quả mới. Dùng li
 | 01/12/2026 | A2 | Thu hẹp SQL và giữ đúng xung đột, giảm 89,12% rows/call tại tải 100 | Codex | [Báo cáo A2](minh-chung/2026-12-01-A2-truy-van-tranh-ghe.md) | Chờ nghiệm thu AT-02/AT-03 |
 | 01/12/2026 | A2 | Chủ việc A/C xác nhận nghiệm thu task A2 trong chat | Chủ việc A/C | [Báo cáo A2](minh-chung/2026-12-01-A2-truy-van-tranh-ghe.md) | Hoàn thành A2, tiếp theo A3 |
 | 01/12/2026 | A3 | Cache sơ đồ theo phòng, 148 test PASS, giảm SQL ít nhất 100.00% tại tải 100 | Codex | [Báo cáo A3](minh-chung/2026-12-01-A3-cache-so-do-ghe.md) | Chờ nghiệm thu AT-04/AT-05; tiếp theo A4 |
+| 02/12/2026 | A3 | Chủ việc A/C xác nhận nghiệm thu task A3 trong chat | Chủ việc A/C | [Báo cáo A3](minh-chung/2026-12-01-A3-cache-so-do-ghe.md) | Hoàn thành A3, tiếp theo A4 |
+| 02/12/2026 | A4 | Bắt đầu full verify và hai lượt đo bốn scenario, cùng snapshot/profile A1 | Codex | [Báo cáo A4](minh-chung/2026-12-02-A4-nghiem-thu-phan-a.md) | Đang thực hiện AT-01 đến AT-06 |

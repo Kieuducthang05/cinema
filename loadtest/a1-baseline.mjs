@@ -131,6 +131,42 @@ async function telemetry(dir,token,state) {
   write(path.join(dir,'telemetry.json'),rows);
 }
 const counters=()=>JSON.parse(sql("SELECT json_build_object('deadlocks',deadlocks,'rollbacks',xact_rollback) FROM pg_stat_database WHERE datname='cinema'"));
+// Runs after all load has stopped; these diagnostic queries never enter step SQL statistics.
+function verifyBookRun(runDir) {
+  const bookDir=path.join(runDir,'book');
+  let held=0,paid=0;
+  const passes=(group,name)=>(group.checks||[]).filter(check=>check.name===name)
+    .reduce((total,check)=>total+check.passes,0)+(group.groups||[])
+    .reduce((total,child)=>total+passes(child,name),0);
+  const steps=fs.readdirSync(bookDir,{withFileTypes:true})
+    .filter(entry=>entry.isDirectory() && (entry.name==='warmup'||/^\d+$/.test(entry.name)));
+  for(const step of steps){
+    const data=JSON.parse(fs.readFileSync(path.join(bookDir,step.name,'summary.json'),'utf8'));
+    held+=passes(data.root_group,'hold creates one Pending Booking');
+    paid+=passes(data.root_group,'payment confirms the held Booking');
+  }
+  const observed=JSON.parse(sql(`WITH selected AS (
+    SELECT b.* FROM booking b JOIN account a ON a.id=b.customer_id
+    WHERE a.email IN (SELECT 'loadtest-'||i||'@loadtest.local' FROM generate_series(1,2000) i)
+  ) SELECT json_build_object(
+    'bookings',(SELECT count(*) FROM selected),
+    'confirmed',(SELECT count(*) FROM selected WHERE status='CONFIRMED'),
+    'pending',(SELECT count(*) FROM selected WHERE status='PENDING'),
+    'seats',(SELECT count(*) FROM booked_seat s JOIN selected b ON b.id=s.booking_id),
+    'duplicateGroups',(SELECT count(*) FROM (SELECT showtime_id,seat_id FROM booked_seat GROUP BY showtime_id,seat_id HAVING count(*)>1) d),
+    'partialBookings',(SELECT count(*) FROM booking b WHERE (SELECT count(*) FROM booked_seat s WHERE s.booking_id=b.id)<>1),
+    'priceMismatches',(SELECT count(*) FROM selected b JOIN booked_seat s ON s.booking_id=b.id
+      JOIN seat t ON t.id=s.seat_id JOIN showtime h ON h.id=b.showtime_id
+      WHERE s.price<>CASE t.type WHEN 'VIP' THEN h.base_price+20000 WHEN 'COUPLE' THEN h.base_price*2+10000 ELSE h.base_price END)
+  )`));
+  const passed=held>0 && held===paid && observed.bookings===held && observed.confirmed===paid
+    && observed.pending===0 && observed.seats===held && observed.duplicateGroups===0
+    && observed.partialBookings===0 && observed.priceMismatches===0;
+  write(path.join(runDir,'final-db-verification.json'),{passed,held,paid,...observed,
+    scope:'Book customers 1-2000 including warm-up and every capacity step; duplicates/partial bookings checked globally'});
+  console.log('BOOK_DB',path.basename(runDir),passed?'PASS':'FAIL',held,paid);
+  if(!passed)throw new Error('Book post-run database invariant failed: '+runDir);
+}
 function verify(data,dir,name) {
   const id=JSON.parse(fs.readFileSync(path.join(dir,'contention.json'),'utf8')).showtimeId;
   if (!/^[a-f0-9-]{36}$/i.test(id)) throw new Error('Invalid showtime ID');
@@ -250,8 +286,10 @@ async function main() {
         metadata.snapshotSha256=hash(path.join(output,'seed-snapshot.sql'));write(path.join(output,'environment.json'),metadata);
       }
       write(path.join(dir,'seed-counts.txt'),sql("SELECT 'account',count(*) FROM account UNION ALL SELECT 'showtime',count(*) FROM showtime UNION ALL SELECT 'seat',count(*) FROM seat UNION ALL SELECT 'booking',count(*) FROM booking"));
+      write(path.join(dir,'seed-timing.json'),JSON.parse(sql("SELECT json_build_object('checkedAt',now(),'firstStart',min(starts_at),'lastStart',max(starts_at),'pastShowtimes',count(*) FILTER(WHERE starts_at<=now())) FROM showtime")));
       const names=recovering && run===1 ? ['book'] : scenarios;
       for(const name of names)await scenario(name,dir,scripts);
+      if(names.includes('book'))verifyBookRun(dir);
       await stopApp();if(run<2)sql('DROP DATABASE cinema WITH (FORCE)','postgres');
     }
     metadata.finished=new Date().toISOString();write(path.join(output,'environment.json'),metadata);console.log('COMPLETE',output);
