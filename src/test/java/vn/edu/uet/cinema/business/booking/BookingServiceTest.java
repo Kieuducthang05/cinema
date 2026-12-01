@@ -36,7 +36,7 @@ class BookingServiceTest {
 	private final AuditoriumService auditoriums = new AuditoriumService(
 		new CinemaService(new InMemoryCinemas(), auditoriumRows), auditoriumRows, showtimeRows);
 	private final ShowtimeService showtimes = new ShowtimeService(new MovieService(new InMemoryMovies(), showtimeRows),
-		auditoriums, showtimeRows, new InMemorySeatOccupancy(repository));
+		auditoriums, showtimeRows, new InMemorySeatOccupancy(repository), id -> auditoriums.get(id).seats());
 	private final BookingService service = new BookingService(showtimes, repository);
 
 	private final UUID customerId = UUID.randomUUID();

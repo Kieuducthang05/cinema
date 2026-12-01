@@ -10,6 +10,7 @@ import vn.edu.uet.cinema.business.account.AccountService;
 import vn.edu.uet.cinema.business.account.PasswordHasher;
 import vn.edu.uet.cinema.business.auditorium.AuditoriumRepository;
 import vn.edu.uet.cinema.business.auditorium.AuditoriumService;
+import vn.edu.uet.cinema.business.auditorium.SeatLayoutReader;
 import vn.edu.uet.cinema.business.booking.BookingRepository;
 import vn.edu.uet.cinema.business.booking.BookingService;
 import vn.edu.uet.cinema.business.cinema.CinemaRepository;
@@ -52,8 +53,8 @@ class BusinessConfig {
 
 	@Bean
 	ShowtimeService showtimeService(MovieService movies, AuditoriumService auditoriums, ShowtimeRepository showtimes,
-		SeatOccupancyReader occupancy) {
-		return new ShowtimeService(movies, auditoriums, showtimes, occupancy);
+		SeatOccupancyReader occupancy, SeatLayoutReader layouts) {
+		return new ShowtimeService(movies, auditoriums, showtimes, occupancy, layouts);
 	}
 
 	@Bean

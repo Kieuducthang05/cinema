@@ -8,6 +8,7 @@ import java.util.UUID;
 import vn.edu.uet.cinema.business.ConflictException;
 import vn.edu.uet.cinema.business.NotFoundException;
 import vn.edu.uet.cinema.business.auditorium.AuditoriumService;
+import vn.edu.uet.cinema.business.auditorium.SeatLayoutReader;
 import vn.edu.uet.cinema.business.movie.MovieService;
 
 public class ShowtimeService {
@@ -18,13 +19,15 @@ public class ShowtimeService {
 	private final AuditoriumService auditoriums;
 	private final ShowtimeRepository showtimes;
 	private final SeatOccupancyReader occupancy;
+	private final SeatLayoutReader layouts;
 
 	public ShowtimeService(MovieService movies, AuditoriumService auditoriums, ShowtimeRepository showtimes,
-		SeatOccupancyReader occupancy) {
+		SeatOccupancyReader occupancy, SeatLayoutReader layouts) {
 		this.movies = movies;
 		this.auditoriums = auditoriums;
 		this.showtimes = showtimes;
 		this.occupancy = occupancy;
+		this.layouts = layouts;
 	}
 
 	public Showtime create(UUID movieId, UUID auditoriumId, Instant startsAt, long basePrice) {
@@ -56,7 +59,7 @@ public class ShowtimeService {
 	/** The Seats of the Showtime's Auditorium in layout order, each priced from its Seat Type, keyed by Seat id. */
 	public Map<UUID, PricedSeat> pricedSeats(Showtime showtime) {
 		Map<UUID, PricedSeat> priced = new LinkedHashMap<>();
-		auditoriums.get(showtime.auditoriumId()).seats().forEach(seat -> priced.put(seat.id(),
+		layouts.seats(showtime.auditoriumId()).forEach(seat -> priced.put(seat.id(),
 			new PricedSeat(seat, SeatPricing.price(seat.type(), showtime.basePrice()))));
 		return priced;
 	}
