@@ -8,7 +8,7 @@ Báo cáo ghi những thay đổi thực tế và kết quả đã xác minh. Đ
 | --- | --- |
 | Lần cập nhật gần nhất | 01/12/2026 |
 | Người phụ trách | Chủ việc A/C, chạy đo Codex |
-| Nhánh hoặc PR | codex/a1-baseline |
+| Nhánh hoặc PR | phase2-a |
 | Commit được kiểm thử | 17e6b66ad0bda127113173d917faa91c47b98abc |
 | Môi trường và cấu hình | Windows, Java 21, PostgreSQL 17.11, k6 v2.3.0. Chi tiết trong bằng chứng A1 |
 
@@ -19,7 +19,7 @@ Báo cáo ghi những thay đổi thực tế và kết quả đã xác minh. Đ
 | Phần đã thực hiện | Verify, 2 lượt baseline browse/contention/race/book, thống kê SQL và telemetry, đối chiếu DB và checksum |
 | File, API hoặc dữ liệu đã thay đổi | Thêm loadtest/a1-baseline.mjs, hướng dẫn chạy lại và báo cáo minh chứng |
 | Quyết định thiết kế và lý do | Cùng snapshot seed, profile có giới hạn CPU/RAM, chọn tải 100 workflow/giây để so A2/A3. SQL rows/call và calls/workflow là chỉ số chính |
-| PR và commit | Nhánh codex/a1-baseline, commit ứng dụng được đo 17e6b66 |
+| PR và commit | Nhánh phase2-a, commit ứng dụng được đo 17e6b66 |
 | Ca cần đối chiếu | AT-01 |
 | Kết quả kiểm thử và ngày chạy | 01/12/2026. 128 test PASS, 37 step, 616.491 request được đo, 18 kiểm tra SQL PASS. Book giữ lại có 100% checks |
 | Liên kết bằng chứng | [Báo cáo A1](minh-chung/2026-12-01-A1-baseline.md) |
