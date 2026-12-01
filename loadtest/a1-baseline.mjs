@@ -17,10 +17,19 @@ if (!output.startsWith(resultsRoot + path.sep)) {
   throw new Error('A1 output must stay inside loadtest/results/a1');
 }
 const k6 = path.resolve(process.env.A1_K6 || 'target/a1-tools/k6-v2.3.0-windows-amd64/k6.exe');
+const jar = path.resolve(process.env.A1_JAR || 'target/cinema-0.0.1-SNAPSHOT.jar');
+const applicationCommit = process.env.A1_APPLICATION_COMMIT;
+const jfrDir = process.env.A1_JFR_DIR ? path.resolve(process.env.A1_JFR_DIR) : null;
+const jfrSettings = process.env.A1_JFR_SETTINGS;
+if (jfrDir && !jfrSettings) throw new Error('A1_JFR_SETTINGS is required when profiling');
+if (applicationCommit && !/^[a-f0-9]{40}$/i.test(applicationCommit)) {
+  throw new Error('A1_APPLICATION_COMMIT must be a full Git commit hash');
+}
 const container = process.env.A1_CONTAINER || 'cinema-a1-baseline';
 const scenarios = (process.env.A1_SCENARIOS || 'browse,contention,race,book').split(',');
 const base = 'http://127.0.0.1:18072';
 const maxRate = Number(process.env.A1_MAX_RATE || 800);
+const minimumRate = Number(process.env.A1_MIN_RATE || 50);
 const duration = Number(process.env.A1_DURATION || 60);
 const password = crypto.randomBytes(24).toString('hex');
 const adminPassword = crypto.randomBytes(24).toString('hex');
@@ -48,10 +57,24 @@ function launch(command, args, logfile, env = process.env, affinity) {
 }
 let app;
 let createdContainer = false;
-async function stopApp() { if (app) { if (app.exitCode === null) app.kill(); await app.completion; app = null; } }
+async function stopApp() {
+  if (app) {
+    if (app.exitCode === null) {
+      if (jfrDir) {
+        fs.mkdirSync(jfrDir,{recursive:true});
+        try {sync(path.join(process.env.JAVA_HOME,'bin/jcmd.exe'),[String(app.pid),'JFR.dump','name=A4',
+          'filename='+path.join(jfrDir,'app-'+app.pid+'.jfr')]);}
+        catch(error) {console.warn('JFR dump failed:',error.message);}
+      }
+      app.kill();
+    }
+    await app.completion; app=null;
+  }
+}
 async function startApp(dir) {
-  app = launch('java', ['-XX:ActiveProcessorCount=4', '-Xms512m', '-Xmx1536m', '-jar',
-    path.resolve('target/cinema-0.0.1-SNAPSHOT.jar'), '--server.port=18072',
+  app = launch('java', ['-XX:ActiveProcessorCount=4', '-Xms512m', '-Xmx1536m',
+    ...(jfrDir ? ['-XX:StartFlightRecording=name=A4,settings='+jfrSettings+',maxsize=64m'] : []), '-jar',
+    jar, '--server.port=18072',
     '--server.tomcat.mbeanregistry.enabled=true', '--spring.datasource.hikari.maximum-pool-size=10'],
     path.join(dir, 'app.log'), { ...process.env, DB_URL: 'jdbc:postgresql://127.0.0.1:15472/cinema',
       DB_USERNAME: 'cinema', DB_PASSWORD: password, ADMIN_PASSWORD: adminPassword, JWT_SECRET: jwt }, 15);
@@ -214,7 +237,7 @@ async function scenario(name,runDir,scripts) {
   }
   try {
     await step('warmup',50,false); let held=null;
-    for (let rate=50;rate<=maxRate;rate*=2) {
+    for (let rate=minimumRate;rate<=maxRate;rate*=2) {
       const result=await step(String(rate),rate,true);
       if(result.status!=='held') {
         if(result.status==='broke'&&held&&rate-held>1) {const mid=Math.floor((held+rate)/2);await step(String(mid),mid,true);}
@@ -227,7 +250,8 @@ async function scenario(name,runDir,scripts) {
 async function main() {
   if(process.platform!=='win32')throw new Error('Windows runner; use kaggle.ipynb on Linux.');
   if (os.cpus().length < 6 || !Number.isInteger(duration) || duration < 1
-      || !Number.isInteger(maxRate) || maxRate < 50) {
+      || !Number.isInteger(maxRate) || maxRate < 50
+      || !Number.isInteger(minimumRate) || minimumRate < 50 || minimumRate > maxRate) {
     throw new Error('A1 requires at least 6 logical CPUs, positive integer duration and max rate >= 50');
   }
   if (!/^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/.test(container)
@@ -239,10 +263,12 @@ async function main() {
   if(existing && !recovering)throw new Error('Dedicated A1 container exists; inspect before reusing');
   if(recovering && (!existing || sync('docker',['inspect',container,'--format','{{index .Config.Labels "cinema.task"}}'])!=='A1'))throw new Error('Recovery requires the original dedicated A1 container');
   fs.mkdirSync(output,{recursive:true});console.log('OUTPUT',output);
-  const metadata={started:new Date().toISOString(),commit:sync('git',['rev-parse','HEAD']),
-    seedSha256:hash('loadtest/seed.sql'),jarSha256:hash('target/cinema-0.0.1-SNAPSHOT.jar'),
+  const metadata={started:new Date().toISOString(),commit:applicationCommit || sync('git',['rev-parse','HEAD']),
+    toolingCommit:sync('git',['rev-parse','HEAD']),jarOverride:Boolean(process.env.A1_JAR),
+    jfrEnabled:Boolean(jfrDir),jfrProfile:jfrDir?'custom profile; dump after timed steps':null,
+    seedSha256:hash('loadtest/seed.sql'),jarSha256:hash(jar),
     node:process.version,k6:sync(k6,['version']),cpu:os.cpus()[0].model,logicalCpus:os.cpus().length,
-    memoryBytes:os.totalmem(),platform:os.platform(),release:os.release(),maxRate,duration,repeats:2,
+    memoryBytes:os.totalmem(),platform:os.platform(),release:os.release(),maxRate,minimumRate,duration,repeats:2,
     container, scenarios, measurement: process.env.A1_MEASUREMENT || 'A1',
     javaAffinity:'logical CPUs 0-3 (mask 15)',k6Affinity:'logical CPUs 4-5 (mask 48)',
     postgres:'postgres:17-alpine, 2 CPU quota, 1536m RAM',javaHeap:'512m-1536m, ActiveProcessorCount=4',hikariMax:10,
