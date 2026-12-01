@@ -37,8 +37,8 @@ Báo cáo ghi những thay đổi thực tế và kết quả đã xác minh. Đ
 | Ca cần đối chiếu | AT-02, AT-03 |
 | Kết quả kiểm thử và ngày chạy | 01/12/2026. 133 test PASS, 8 step và 36.005 request được đo, 8 đối chiếu SQL PASS. Giảm 89,12% rows/call trong contention, đạt giới hạn p95 tại 100 |
 | Liên kết bằng chứng | [Báo cáo A2](minh-chung/2026-12-01-A2-truy-van-tranh-ghe.md) |
-| Phần còn thiếu hoặc lỗi cần sửa | Chờ người phụ trách duyệt AT-02/AT-03. Kết quả độ trễ thuộc môi trường đo dùng chung |
-| Bước tiếp theo và người nhận | Người phụ trách A/C nghiệm thu A2, tiếp tục A3 theo kế hoạch cache sơ đồ tĩnh |
+| Phần còn thiếu hoặc lỗi cần sửa | Chủ việc A/C đã nghiệm thu AT-02/AT-03 ngày 01/12/2026 trong chat. Kết quả độ trễ thuộc môi trường đo dùng chung |
+| Bước tiếp theo và người nhận | Tiếp theo A3 theo kế hoạch cache sơ đồ tĩnh trên phase2-a |
 
 ## A3 · Cache sơ đồ ghế tĩnh
 
@@ -76,3 +76,4 @@ Thêm một dòng mỗi lần có thay đổi hoặc kết quả mới. Dùng li
 | --- | --- | --- | --- | --- | --- |
 | 01/12/2026 | A1 | Đã chạy verify và hai lượt baseline, đối chiếu 32.995 vé với DB cuối lượt | Codex | [Báo cáo](minh-chung/2026-12-01-A1-baseline.md) | Chờ nghiệm thu AT-01 |
 | 01/12/2026 | A2 | Thu hẹp SQL và giữ đúng xung đột, giảm 89,12% rows/call tại tải 100 | Codex | [Báo cáo A2](minh-chung/2026-12-01-A2-truy-van-tranh-ghe.md) | Chờ nghiệm thu AT-02/AT-03 |
+| 01/12/2026 | A2 | Chủ việc A/C xác nhận nghiệm thu task A2 trong chat | Chủ việc A/C | [Báo cáo A2](minh-chung/2026-12-01-A2-truy-van-tranh-ghe.md) | Hoàn thành A2, tiếp theo A3 |

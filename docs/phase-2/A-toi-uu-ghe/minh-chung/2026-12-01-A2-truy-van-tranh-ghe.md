@@ -1,6 +1,6 @@
 # Kết quả A2 thu hẹp truy vấn xung đột ghế
 
-Đã thực hiện A2 trên nhánh phase2-a và kiểm thử commit `188a54cdc8da5433a96de8fcab089a3526cbcd88`. Gate Maven verify có 133 test PASS. Hai lượt đo sau thay đổi cùng dùng snapshot đầu vào của A1. AT-02 và AT-03 có bằng chứng thực thi, công việc đang Chờ nghiệm thu của người phụ trách A/C.
+Đã thực hiện A2 trên nhánh phase2-a và kiểm thử commit `188a54cdc8da5433a96de8fcab089a3526cbcd88`. Gate Maven verify có 133 test PASS. Hai lượt đo sau thay đổi cùng dùng snapshot đầu vào của A1. AT-02 và AT-03 có bằng chứng thực thi, chủ việc A/C đã xác nhận nghiệm thu công việc ngày 01/12/2026 trong chat.
 
 ## Thay đổi đã thực hiện
 
@@ -71,4 +71,4 @@ Dữ liệu thô ở `loadtest/results/a1/2026-12-01T04-41-50-378Z`. Gói bằng
 
 B cần giữ cùng quy tắc trạng thái ghế khi mở rộng vòng đời booking. Clock UTC được khai báo tại BusinessConfig, adapter xung đột đã dùng Clock này. [Báo cáo thực hiện A](../bao-cao-thuc-hien.md) và [quyết định chung](../../07-quyet-dinh-chung-ac-b.md) tiếp tục là nơi phối hợp.
 
-Người phụ trách A/C duyệt AT-02, AT-03 và các số đo tại tải 100. Trạng thái công việc giữ Chờ nghiệm thu trong bảng chung.
+Chủ việc A/C đã chốt nghiệm thu AT-02, AT-03 và kết quả A2 ngày 01/12/2026 trong chat. Trạng thái công việc là Hoàn thành. Tiếp theo là A3 cache sơ đồ ghế tĩnh trên phase2-a.
