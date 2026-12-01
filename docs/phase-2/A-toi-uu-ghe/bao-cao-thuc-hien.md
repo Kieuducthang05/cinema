@@ -9,7 +9,7 @@ Báo cáo ghi những thay đổi thực tế và kết quả đã xác minh. Đ
 | Lần cập nhật gần nhất | 02/12/2026 |
 | Người phụ trách | Chủ việc A/C, chạy đo Codex |
 | Nhánh hoặc PR | phase2-a |
-| Commit được kiểm thử | 819aea9e921dd4e9b513c5d26277a1f0b1303207 cho A3; mốc A1/A2 lưu riêng bên dưới |
+| Commit được kiểm thử | 9732c4b33912fd831299433b6f3ca03d8dec18fe cho A4; mã nghiệp vụ giữ nguyên A3 819aea9 |
 | Môi trường và cấu hình | Windows, Java 21, PostgreSQL 17.11, k6 v2.3.0. Cache PT10M/256 phòng; chi tiết trong bằng chứng A1, A2 và A3 |
 
 ## A1 · Đo baseline
@@ -58,15 +58,15 @@ Báo cáo ghi những thay đổi thực tế và kết quả đã xác minh. Đ
 
 | Nội dung cần ghi | Kết quả thực tế |
 | --- | --- |
-| Phần đã thực hiện | Chưa ghi nhận |
-| File, API hoặc dữ liệu đã thay đổi | Chưa ghi nhận |
-| Quyết định thiết kế và lý do | Chưa ghi nhận |
-| PR và commit | Chưa ghi nhận |
-| Ca cần đối chiếu | AT-06 |
-| Kết quả kiểm thử và ngày chạy | Chưa chạy |
-| Liên kết bằng chứng | Chưa có |
-| Phần còn thiếu hoặc lỗi cần sửa | Chưa đánh giá |
-| Bước tiếp theo và người nhận | Chưa phân công |
+| Phần đã thực hiện | Full verify, hai lượt browse/contention/race/book cùng snapshot/profile A1, chấm lại baseline, kiểm tra SQL/DB và tài nguyên |
+| File, API hoặc dữ liệu đã thay đổi | Runner bổ sung kiểm tra book sau tải, seed-timing; báo cáo A4, số liệu JSON và biên bản kỹ thuật. Không đổi production so A3 |
+| Quyết định thiết kế và lý do | Giữ mốc 100 và ngưỡng A1; tăng tải đến 800 hoặc dừng theo report.py; giữ cả warm-up và step quá tải |
+| PR và commit | phase2-a, commit đo 9732c4b33912fd831299433b6f3ca03d8dec18fe |
+| Ca cần đối chiếu | AT-01 đến AT-06 |
+| Kết quả kiểm thử và ngày chạy | 02/12/2026. 148 test PASS; 33 step, 444.436 request; 16 kiểm tra SQL và 2 kiểm tra book PASS; p95 guardrail FAIL |
+| Liên kết bằng chứng | [Báo cáo A4](minh-chung/2026-12-02-A4-nghiem-thu-phan-a.md), [số liệu](minh-chung/2026-12-02-A4-so-lieu.json), [biên bản](minh-chung/2026-12-02-A4-bien-ban.md) |
+| Phần còn thiếu hoặc lỗi cần sửa | Xác minh/đo lại p95 tải 100 ở book/hold, book/payment, browse/showtimes, contention/hold, race/hold; xem báo cáo và đối chứng A1/A4. Chưa chốt phần A |
+| Bước tiếp theo và người nhận | Chủ việc A/C review kết quả và trạng thái Cần sửa; tích hợp B/C theo dõi riêng |
 
 ## Nhật ký thực hiện
 
@@ -80,3 +80,4 @@ Thêm một dòng mỗi lần có thay đổi hoặc kết quả mới. Dùng li
 | 01/12/2026 | A3 | Cache sơ đồ theo phòng, 148 test PASS, giảm SQL ít nhất 100.00% tại tải 100 | Codex | [Báo cáo A3](minh-chung/2026-12-01-A3-cache-so-do-ghe.md) | Chờ nghiệm thu AT-04/AT-05; tiếp theo A4 |
 | 02/12/2026 | A3 | Chủ việc A/C xác nhận nghiệm thu task A3 trong chat | Chủ việc A/C | [Báo cáo A3](minh-chung/2026-12-01-A3-cache-so-do-ghe.md) | Hoàn thành A3, tiếp theo A4 |
 | 02/12/2026 | A4 | Bắt đầu full verify và hai lượt đo bốn scenario, cùng snapshot/profile A1 | Codex | [Báo cáo A4](minh-chung/2026-12-02-A4-nghiem-thu-phan-a.md) | Đang thực hiện AT-01 đến AT-06 |
+| 02/12/2026 | A4 | Hoàn tất phép đo 33 step và đối chiếu; p95 guardrail FAIL | Codex | [Báo cáo A4](minh-chung/2026-12-02-A4-nghiem-thu-phan-a.md) | Cần sửa: Xác minh/đo lại p95 tải 100 ở book/hold, book/payment, browse/showtimes, contention/hold, race/hold; xem báo cáo và đối chứng A1/A4. Chưa chốt phần A |

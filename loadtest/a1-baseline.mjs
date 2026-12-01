@@ -312,7 +312,9 @@ async function main() {
         metadata.snapshotSha256=hash(path.join(output,'seed-snapshot.sql'));write(path.join(output,'environment.json'),metadata);
       }
       write(path.join(dir,'seed-counts.txt'),sql("SELECT 'account',count(*) FROM account UNION ALL SELECT 'showtime',count(*) FROM showtime UNION ALL SELECT 'seat',count(*) FROM seat UNION ALL SELECT 'booking',count(*) FROM booking"));
-      write(path.join(dir,'seed-timing.json'),JSON.parse(sql("SELECT json_build_object('checkedAt',now(),'firstStart',min(starts_at),'lastStart',max(starts_at),'pastShowtimes',count(*) FILTER(WHERE starts_at<=now())) FROM showtime")));
+      const seedTiming=JSON.parse(sql("SELECT json_build_object('checkedAt',now(),'firstStart',min(starts_at),'lastStart',max(starts_at),'pastShowtimes',count(*) FILTER(WHERE starts_at<=now())) FROM showtime"));
+      write(path.join(dir,'seed-timing.json'),seedTiming);
+      if(seedTiming.pastShowtimes>0)throw new Error('Seed has past Showtimes; create a fresh matched baseline snapshot before measuring');
       const names=recovering && run===1 ? ['book'] : scenarios;
       for(const name of names)await scenario(name,dir,scripts);
       if(names.includes('book'))verifyBookRun(dir);

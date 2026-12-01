@@ -73,3 +73,5 @@ Runner ghi run-N/final-db-verification.json sau khi cả bốn kịch bản đã
 A1_JAR chọn JAR cần chạy, A1_APPLICATION_COMMIT ghi đầy đủ SHA mã ứng dụng tương ứng; metadata giữ riêng toolingCommit và checksum JAR. A1_MIN_RATE mặc định 50; đặt 100 cùng MAX_RATE=100 để chỉ đo tải 100 sau warm-up 50. Mặc định và chuỗi tăng tải đầy đủ giữ nguyên.
 
 Khi cần chẩn đoán, A1_JFR_DIR bật ghi JFR và A1_JFR_SETTINGS trỏ tới tệp cấu hình JFC. Runner dump bản ghi trước khi dừng JVM, sau các step đo. Đối chứng trước/sau cần dùng cùng cấu hình JFR. Không dùng bộ đo hẹp hoặc có JFR để thay kết quả của bộ nghiệm thu đầy đủ; ghi rõ protocol trong báo cáo. Chỉ chia sẻ phần trích xuất cần thiết của bản ghi.
+
+Runner dừng sớm nếu seed-timing.json cho thấy có suất đã qua giờ. Với snapshot cũ, kiểm tra cả khoảng thời gian dự kiến chạy; khi fixture hết hiệu lực cần dựng snapshot mới rồi đo lại mã trước/sau cùng dữ liệu. Khi chạy lại bộ đầy đủ, đặt A1_MIN_RATE=50 và xóa các biến override JAR/JFR/commit/recovery nếu đã dùng cho đối chứng.

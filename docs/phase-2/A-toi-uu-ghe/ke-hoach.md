@@ -13,10 +13,10 @@ Mục tiêu là giảm chi phí đọc sơ đồ ghế và xử lý yêu cầu t
 
 | Scenario và step | p95 trước / sau | workflow/s trước / sau | SQL mục tiêu calls và ms trước / sau | Minh chứng |
 | --- | --- | --- | --- | --- |
-| browse | — | — | — | — |
-| contention | — | — | — | — |
-| race | — | — | — | — |
-| book | — | — | — | — |
+| browse · 100 | 13.37–22.71 → 14.55–19.58 ms | 100.02–100.02 → 100.00–100.02 | SQL layout calls 6001.00–6001.00 → 0.00–0.00 | [A4](minh-chung/2026-12-02-A4-nghiem-thu-phan-a.md) |
+| contention · 100 | 31.09–33.39 → 68.58–69.00 ms | 100.02–100.02 → 100.02–100.02 | SQL layout calls 6002.00–6002.00 → 1.00–1.00; conflict mean ms 0.15–0.16 → 0.07–0.07 | [A4](minh-chung/2026-12-02-A4-nghiem-thu-phan-a.md) |
+| race · 100 | 53.38–60.04 → 98.25–191.19 ms | 100.00–100.02 → 100.00–100.02 | SQL layout calls 6001.00–6002.00 → 1.00–1.00; conflict mean ms 0.13–0.14 → 0.08–0.08 | [A4](minh-chung/2026-12-02-A4-nghiem-thu-phan-a.md) |
+| book · 100 | 54.24–110.45 → 134.09–206.04 ms | 100.02–100.02 → 100.00–100.00 | SQL layout calls 6013.00–6013.00 → 0.00–0.00 | [A4](minh-chung/2026-12-02-A4-nghiem-thu-phan-a.md) |
 
 Chọn một step chung cho mỗi scenario khi so p95 và một chỉ số chính để duyệt kết quả A2/A3. Ghi ngưỡng cải thiện trước khi chạy bản sau. Nếu chưa vượt nhiễu giữa hai lần baseline, ghi số đo và giữ A4 ở trạng thái Chờ nghiệm thu.
 
