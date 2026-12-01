@@ -9,8 +9,8 @@ Báo cáo ghi những thay đổi thực tế và kết quả đã xác minh. Đ
 | Lần cập nhật gần nhất | 01/12/2026 |
 | Người phụ trách | Chủ việc A/C, chạy đo Codex |
 | Nhánh hoặc PR | phase2-a |
-| Commit được kiểm thử | 17e6b66ad0bda127113173d917faa91c47b98abc |
-| Môi trường và cấu hình | Windows, Java 21, PostgreSQL 17.11, k6 v2.3.0. Chi tiết trong bằng chứng A1 |
+| Commit được kiểm thử | 188a54cdc8da5433a96de8fcab089a3526cbcd88 cho A2, mốc A1 lưu riêng bên dưới |
+| Môi trường và cấu hình | Windows, Java 21, PostgreSQL 17.11, k6 v2.3.0. Chi tiết trong bằng chứng A1 và A2 |
 
 ## A1 · Đo baseline
 
@@ -30,15 +30,15 @@ Báo cáo ghi những thay đổi thực tế và kết quả đã xác minh. Đ
 
 | Nội dung cần ghi | Kết quả thực tế |
 | --- | --- |
-| Phần đã thực hiện | Chưa ghi nhận |
-| File, API hoặc dữ liệu đã thay đổi | Chưa ghi nhận |
-| Quyết định thiết kế và lý do | Chưa ghi nhận |
-| PR và commit | Chưa ghi nhận |
+| Phần đã thực hiện | Truy vấn theo showtimeId và seatIds sau rollback, đọc thời điểm hiện tại, giữ thứ tự lỗi và đồng bộ điều kiện ghế đang bị chiếm |
+| File, API hoặc dữ liệu đã thay đổi | BookingEntityRepository, JpaBookingRepository, Clock trong BusinessConfig, 5 test mới và 2 ca được bổ sung, chế độ chọn scenario/container của runner |
+| Quyết định thiết kế và lý do | Trả UUID của tập ghế yêu cầu, dùng index unique hiện có, cùng seed/profile A1 và hai lượt tại tải 100 |
+| PR và commit | Nhánh phase2-a, mã A2 188a54c |
 | Ca cần đối chiếu | AT-02, AT-03 |
-| Kết quả kiểm thử và ngày chạy | Chưa chạy |
-| Liên kết bằng chứng | Chưa có |
-| Phần còn thiếu hoặc lỗi cần sửa | Chưa đánh giá |
-| Bước tiếp theo và người nhận | Chưa phân công |
+| Kết quả kiểm thử và ngày chạy | 01/12/2026. 133 test PASS, 8 step và 36.005 request được đo, 8 đối chiếu SQL PASS. Giảm 89,12% rows/call trong contention, đạt giới hạn p95 tại 100 |
+| Liên kết bằng chứng | [Báo cáo A2](minh-chung/2026-12-01-A2-truy-van-tranh-ghe.md) |
+| Phần còn thiếu hoặc lỗi cần sửa | Chờ người phụ trách duyệt AT-02/AT-03. Kết quả độ trễ thuộc môi trường đo dùng chung |
+| Bước tiếp theo và người nhận | Người phụ trách A/C nghiệm thu A2, tiếp tục A3 theo kế hoạch cache sơ đồ tĩnh |
 
 ## A3 · Cache sơ đồ ghế tĩnh
 
@@ -75,3 +75,4 @@ Thêm một dòng mỗi lần có thay đổi hoặc kết quả mới. Dùng li
 | Ngày | Mã việc | Việc đã làm và kết quả | Người thực hiện | PR hoặc bằng chứng | Việc còn lại |
 | --- | --- | --- | --- | --- | --- |
 | 01/12/2026 | A1 | Đã chạy verify và hai lượt baseline, đối chiếu 32.995 vé với DB cuối lượt | Codex | [Báo cáo](minh-chung/2026-12-01-A1-baseline.md) | Chờ nghiệm thu AT-01 |
+| 01/12/2026 | A2 | Thu hẹp SQL và giữ đúng xung đột, giảm 89,12% rows/call tại tải 100 | Codex | [Báo cáo A2](minh-chung/2026-12-01-A2-truy-van-tranh-ghe.md) | Chờ nghiệm thu AT-02/AT-03 |

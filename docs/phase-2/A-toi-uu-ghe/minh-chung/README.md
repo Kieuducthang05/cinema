@@ -7,3 +7,4 @@ Báo cáo trước/sau, thông tin môi trường, execution plan và kết qu�
 | Ngày | Mã việc hoặc ca | Tệp hoặc link | Commit | Người chạy | Kết quả |
 | --- | --- | --- | --- | --- | --- |
 | 01/12/2026 | A1 / AT-01 | [Baseline và mốc so sánh](2026-12-01-A1-baseline.md) | 17e6b66 | Codex | 128 test PASS, 37 step, 18 kiểm tra SQL PASS, chờ nghiệm thu |
+| 01/12/2026 | A2 / AT-02, AT-03 | [Truy vấn tranh ghế](2026-12-01-A2-truy-van-tranh-ghe.md) | 188a54c | Codex | 133 test PASS, 8 step, 8 đối chiếu SQL PASS, chờ nghiệm thu |
