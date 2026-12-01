@@ -255,7 +255,7 @@ Các dấu vết chỉ ra chờ đọc socket JDBC và lấy connection là hai 
 
 | Mã đề xuất | Việc cần làm | Điều kiện đóng |
 | --- | --- | --- |
-| A4-F1 | Tái lập bộ đầy đủ không native sampler và không JFR, giữ nguyên JAR, seed, heap, pool, warm-up và mọi ngưỡng. So với bộ hiện tại để kiểm tra ảnh hưởng instrumentation/lịch sử tải | Hai lượt đủ bốn scenario; tải 100 đạt step và guardrail; mọi kết quả cũ vẫn được giữ |
+| A4-F1 | Đang thực hiện theo yêu cầu chủ việc: [báo cáo F1](2026-12-02-A4-F1-do-lai-khong-sampler.md). Giữ nguyên JAR/seed/profile/ngưỡng, tắt native sampler và JFR | Hai lượt đủ bốn scenario; tải 100 đạt step và guardrail; mọi kết quả cũ vẫn được giữ |
 | A4-F2 | Phân rã Hikari acquire/usage, wait_event PostgreSQL và đường JDBC ở tải 100; kiểm tra cả đường INSERT thất bại, rollback và commit. Đồng bộ timestamp với JFR | Xác định được phần chờ bằng số đo, có ca tái hiện và ảnh hưởng tới p95 |
 | A4-F3 | Sửa đúng nguyên nhân đã chứng minh rồi chạy verify và full load. Nếu phải đổi môi trường/fixture, dựng baseline trước/sau tương ứng và ghi quyết định của nhóm | AT-01–AT-06 PASS theo tiêu chí được chốt; chủ việc xác nhận A1/A4 trước khi đóng phần A |
 
