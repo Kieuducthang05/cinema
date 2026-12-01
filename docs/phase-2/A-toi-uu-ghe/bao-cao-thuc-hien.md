@@ -9,8 +9,8 @@ Báo cáo ghi những thay đổi thực tế và kết quả đã xác minh. Đ
 | Lần cập nhật gần nhất | 01/12/2026 |
 | Người phụ trách | Chủ việc A/C, chạy đo Codex |
 | Nhánh hoặc PR | phase2-a |
-| Commit được kiểm thử | 188a54cdc8da5433a96de8fcab089a3526cbcd88 cho A2, mốc A1 lưu riêng bên dưới |
-| Môi trường và cấu hình | Windows, Java 21, PostgreSQL 17.11, k6 v2.3.0. Chi tiết trong bằng chứng A1 và A2 |
+| Commit được kiểm thử | 819aea9e921dd4e9b513c5d26277a1f0b1303207 cho A3; mốc A1/A2 lưu riêng bên dưới |
+| Môi trường và cấu hình | Windows, Java 21, PostgreSQL 17.11, k6 v2.3.0. Cache PT10M/256 phòng; chi tiết trong bằng chứng A1, A2 và A3 |
 
 ## A1 · Đo baseline
 
@@ -44,15 +44,15 @@ Báo cáo ghi những thay đổi thực tế và kết quả đã xác minh. Đ
 
 | Nội dung cần ghi | Kết quả thực tế |
 | --- | --- |
-| Phần đã thực hiện | Chưa ghi nhận |
-| File, API hoặc dữ liệu đã thay đổi | Chưa ghi nhận |
-| Quyết định thiết kế và lý do | Chưa ghi nhận |
-| PR và commit | Chưa ghi nhận |
+| Phần đã thực hiện | Cổng đọc sơ đồ tĩnh, cache bất biến theo phòng, TTL và giới hạn số phòng, vô hiệu hóa sau commit và bỏ qua cache trong transaction |
+| File, API hoặc dữ liệu đã thay đổi | SeatLayoutReader, CachedSeatLayoutReader, SeatLayoutChanged, SeatLayoutCacheConfig, ShowtimeService, JpaAuditoriumRepository, application.yml và 15 test mới; không thêm migration/API |
+| Quyết định thiết kế và lý do | Caffeine 3.2.4, PT10M/256 phòng; giá tính theo suất và occupancy đọc DB; save/delete thành công phát sự kiện AFTER_COMMIT; rollback không làm bẩn cache |
+| PR và commit | Nhánh phase2-a, mã ứng dụng A3 819aea9 |
 | Ca cần đối chiếu | AT-04, AT-05 |
-| Kết quả kiểm thử và ngày chạy | Chưa chạy |
-| Liên kết bằng chứng | Chưa có |
-| Phần còn thiếu hoặc lỗi cần sửa | Chưa đánh giá |
-| Bước tiếp theo và người nhận | Chưa phân công |
+| Kết quả kiểm thử và ngày chạy | 01/12/2026. 148 test PASS; 8 step và 54.011 request được đo; 4 đối chiếu SQL PASS; giảm ít nhất 100.00% calls/workflow sơ đồ ở tải 100; guardrail p95 PASS |
+| Liên kết bằng chứng | [Báo cáo A3](minh-chung/2026-12-01-A3-cache-so-do-ghe.md), [số liệu](minh-chung/2026-12-01-A3-so-lieu.json) |
+| Phần còn thiếu hoặc lỗi cần sửa | Chờ chủ việc A/C nghiệm thu AT-04/AT-05; cache theo từng JVM, maximumSize thu dọn theo maintenance; phạm vi tải đầy đủ và tích hợp B/C thuộc A4 |
+| Bước tiếp theo và người nhận | Chủ việc A/C đọc báo cáo và nghiệm thu A3, tiếp theo A4 |
 
 ## A4 · Đo lại và nghiệm thu
 
@@ -77,3 +77,4 @@ Thêm một dòng mỗi lần có thay đổi hoặc kết quả mới. Dùng li
 | 01/12/2026 | A1 | Đã chạy verify và hai lượt baseline, đối chiếu 32.995 vé với DB cuối lượt | Codex | [Báo cáo](minh-chung/2026-12-01-A1-baseline.md) | Chờ nghiệm thu AT-01 |
 | 01/12/2026 | A2 | Thu hẹp SQL và giữ đúng xung đột, giảm 89,12% rows/call tại tải 100 | Codex | [Báo cáo A2](minh-chung/2026-12-01-A2-truy-van-tranh-ghe.md) | Chờ nghiệm thu AT-02/AT-03 |
 | 01/12/2026 | A2 | Chủ việc A/C xác nhận nghiệm thu task A2 trong chat | Chủ việc A/C | [Báo cáo A2](minh-chung/2026-12-01-A2-truy-van-tranh-ghe.md) | Hoàn thành A2, tiếp theo A3 |
+| 01/12/2026 | A3 | Cache sơ đồ theo phòng, 148 test PASS, giảm SQL ít nhất 100.00% tại tải 100 | Codex | [Báo cáo A3](minh-chung/2026-12-01-A3-cache-so-do-ghe.md) | Chờ nghiệm thu AT-04/AT-05; tiếp theo A4 |

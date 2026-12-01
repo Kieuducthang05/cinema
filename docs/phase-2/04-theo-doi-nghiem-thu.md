@@ -21,7 +21,7 @@ PR đã merge vẫn có thể ở trạng thái **Chờ nghiệm thu**. Nếu co
 | --- | --- | --- | --- | --- | --- | --- |
 | A1 | Đã có 2 lượt đo, môi trường, checksum và mục tiêu SQL | AT-01 | Chờ nghiệm thu | Chủ việc A/C, chạy Codex / Chờ duyệt | [Báo cáo A1](A-toi-uu-ghe/minh-chung/2026-12-01-A1-baseline.md), nhánh phase2-a | Duyệt mốc tải 100 và lưu ý dao động p95 |
 | A2 | Đã thu hẹp SQL, giảm 89,12% rows/call và giữ tính đúng | AT-02, AT-03 | Hoàn thành | Chủ việc A/C đã nghiệm thu 01/12/2026 | [Báo cáo A2](A-toi-uu-ghe/minh-chung/2026-12-01-A2-truy-van-tranh-ghe.md), mã 188a54c | Đã chốt AT-02/AT-03, tiếp theo A3 |
-| A3 | Cache sơ đồ tĩnh có giới hạn, vô hiệu hóa đúng khi phòng đổi | AT-04, AT-05 | Chưa có bằng chứng | — | — | Xác định điểm đọc và vô hiệu hóa |
+| A3 | Cache tĩnh có TTL/giới hạn, vô hiệu hóa sau commit, giá/trạng thái đúng | AT-04, AT-05 | Chờ nghiệm thu | Chủ việc A/C, chạy Codex / Chờ duyệt | [Báo cáo A3](A-toi-uu-ghe/minh-chung/2026-12-01-A3-cache-so-do-ghe.md), mã 819aea9 | 148 test PASS; giảm SQL 100.00%; chủ việc duyệt AT-04/AT-05 và chính sách cache |
 | A4 | Báo cáo trước/sau với mục tiêu đã chốt, đối chiếu không trùng ghế | AT-06, AT-02, AT-03 | Chưa có bằng chứng | — | — | Chờ A1–A3 |
 | B1 | Hợp đồng adapter, cổng sandbox, chính sách hết Hold, sơ đồ trạng thái | BT-01 | Chưa có bằng chứng | — | — | Chọn sandbox và người giữ thông tin cấu hình |
 | B2 | Migration, giữ dữ liệu thanh toán khi Hold bị dọn, tương thích dữ liệu pha 1 | BT-02, BT-06 | Chưa có bằng chứng | — | — | Áp dụng trạng thái và thứ tự khóa đã chốt, phối hợp C2 khi sửa transaction |

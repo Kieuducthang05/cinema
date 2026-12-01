@@ -8,6 +8,7 @@ Tài liệu và kết quả thực hiện của phần này được lưu ngay t
 | [Báo cáo thực hiện](bao-cao-thuc-hien.md) | Ghi thay đổi đã làm theo mã việc, commit, kết quả thử và việc còn thiếu |
 | [Kết quả baseline A1](minh-chung/2026-12-01-A1-baseline.md) | Xem số đo trước tối ưu và mục tiêu A2/A3 |
 | [Kết quả A2](minh-chung/2026-12-01-A2-truy-van-tranh-ghe.md) | Xem truy vấn mới, các ca hồi quy và so sánh với A1 |
+| [Kết quả A3](minh-chung/2026-12-01-A3-cache-so-do-ghe.md) | Xem thiết kế cache, ma trận AT-04/AT-05, cấu hình và kết quả đo hai lượt |
 | [Bằng chứng](minh-chung/README.md) | Lưu báo cáo nhỏ hoặc link đến log, CI, sandbox và kết quả đo |
 | [Theo dõi chung](../04-theo-doi-nghiem-thu.md) | Cập nhật trạng thái công việc để cả nhóm theo dõi |
 | [Kịch bản kiểm thử](../05-kich-ban-kiem-thu.md) | Đối chiếu kết quả với tiêu chí |

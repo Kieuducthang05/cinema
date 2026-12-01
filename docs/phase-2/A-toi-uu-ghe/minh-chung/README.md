@@ -8,3 +8,4 @@ Báo cáo trước/sau, thông tin môi trường, execution plan và kết qu�
 | --- | --- | --- | --- | --- | --- |
 | 01/12/2026 | A1 / AT-01 | [Baseline và mốc so sánh](2026-12-01-A1-baseline.md) | 17e6b66 | Codex | 128 test PASS, 37 step, 18 kiểm tra SQL PASS, chờ nghiệm thu |
 | 01/12/2026 | A2 / AT-02, AT-03 | [Truy vấn tranh ghế](2026-12-01-A2-truy-van-tranh-ghe.md) | 188a54c | Codex | 133 test PASS, 8 step, 8 đối chiếu SQL PASS, chủ việc A/C đã nghiệm thu 01/12/2026 |
+| 01/12/2026 | A3 / AT-04, AT-05 | [Cache sơ đồ ghế tĩnh](2026-12-01-A3-cache-so-do-ghe.md), [số liệu](2026-12-01-A3-so-lieu.json) | 819aea9 | Codex | 148 test PASS, 8 step, 4 đối chiếu SQL PASS, chờ nghiệm thu |
