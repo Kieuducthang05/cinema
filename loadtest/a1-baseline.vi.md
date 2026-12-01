@@ -47,3 +47,19 @@ Mỗi step có summary.json, k6.log, telemetry.json, statements.csv và database
 ## Tiêu chí
 
 Dùng tiêu chí của [báo cáo gốc](report.py). p95 phase:load tối đa 200 ms, lỗi HTTP ngoài kỳ vọng tối đa 1%, checks ít nhất 99%, không dropped iteration và đạt ít nhất 95% tải mục tiêu. Kịch bản book cần được kiểm tra thêm để phát hiện ghế bị dùng lại giữa các step. Sai lệch bất biến DB làm phép đo không đạt tính đúng dù tốc độ vẫn tốt.
+
+## Đo A2 trên cùng seed
+
+Để đo lại đường tranh ghế, dùng A1_CONTAINER cho tên container riêng và A1_SCENARIOS để chọn contention,race. Bộ chạy vẫn làm nóng 50, đo 50 rồi 100 như tiền tố của baseline A1. Snapshot chỉ định qua A1_SEED_SNAPSHOT giữ nguyên dữ liệu và ID giữa các phiên bản.
+
+```powershell
+$env:A1_CONTAINER = 'cinema-a2-baseline'
+$env:A1_MEASUREMENT = 'A2'
+$env:A1_SCENARIOS = 'contention,race'
+$env:A1_MAX_RATE = '100'
+$env:A1_DURATION = '60'
+$env:A1_SEED_SNAPSHOT = (Resolve-Path 'loadtest/results/a1/2026-11-30T20-39-28-199Z/seed-snapshot.sql').Path
+node loadtest/a1-baseline.mjs
+```
+
+Kết quả lưu trong thư mục mới dưới loadtest/results/a1, trường measurement trong environment.json phân biệt lượt A2. Khi bắt đầu phép đo baseline đầy đủ mới, bỏ các biến chọn scenario và dùng lại MAX_RATE của phép đo đó.

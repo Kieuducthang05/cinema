@@ -49,9 +49,18 @@ interface BookingEntityRepository extends JpaRepository<BookingEntity, UUID> {
 
 	@Query(nativeQuery = true, value = """
 		select s.seat_id as seatId, b.status as status from booking b join booked_seat s on s.booking_id = b.id
-		where b.showtime_id = :showtimeId and (b.status = 'CONFIRMED' or b.expires_at > :now)
+		where b.showtime_id = :showtimeId
+		and (b.status = 'CONFIRMED' or (b.status = 'PENDING' and b.expires_at > :now))
 		""")
 	List<OccupiedSeat> findOccupiedSeats(UUID showtimeId, Instant now);
+
+	/** After a failed insert, only the requested Seats can explain the conflict. */
+	@Query(nativeQuery = true, value = """
+		select s.seat_id from booked_seat s join booking b on b.id = s.booking_id
+		where s.showtime_id = :showtimeId and s.seat_id in (:seatIds)
+		and (b.status = 'CONFIRMED' or (b.status = 'PENDING' and b.expires_at > :now))
+		""")
+	List<UUID> findOccupiedSeatIds(UUID showtimeId, Collection<UUID> seatIds, Instant now);
 
 	interface OccupiedSeat {
 

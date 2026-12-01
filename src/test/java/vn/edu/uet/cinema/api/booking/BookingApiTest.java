@@ -79,12 +79,19 @@ class BookingApiTest {
 
 		String other = customer();
 		UUID freeSeatId = hall.seats().get(1).id();
+		UUID unrelatedSeatId = hall.seats().get(2).id();
+		mvc.perform(post("/api/bookings").header("Authorization", "Bearer " + customer())
+				.contentType(MediaType.APPLICATION_JSON).content(bookingJson(showtimeId, unrelatedSeatId)))
+			.andExpect(status().isCreated());
 		mvc.perform(post("/api/bookings").header("Authorization", "Bearer " + other)
 				.contentType(MediaType.APPLICATION_JSON).content(bookingJson(showtimeId, freeSeatId, seatId)))
 			.andExpect(status().isConflict())
 			.andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
 			.andExpect(jsonPath("$.detail").value(containsString("Seat")))
 			.andExpect(jsonPath("$.seatIds").value(contains(seatId.toString())));
+		mvc.perform(get("/api/showtimes/" + showtimeId + "/seats"))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$[*].status").value(contains("HELD", "AVAILABLE", "HELD", "AVAILABLE")));
 		for (String body : List.of(bookingJson(showtimeId), bookingJson(showtimeId, seatId, seatId),
 			bookingJson(showtimeId, UUID.randomUUID()), "{\"showtimeId\":\"%s\"}".formatted(showtimeId))) {
 			mvc.perform(post("/api/bookings").header("Authorization", "Bearer " + other)
@@ -92,6 +99,9 @@ class BookingApiTest {
 				.andExpect(status().isBadRequest())
 				.andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON));
 		}
+		mvc.perform(post("/api/bookings").header("Authorization", "Bearer " + other)
+				.contentType(MediaType.APPLICATION_JSON).content(bookingJson(showtimeId, freeSeatId)))
+			.andExpect(status().isCreated());
 	}
 
 	@Test

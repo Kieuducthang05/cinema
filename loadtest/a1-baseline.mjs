@@ -17,7 +17,8 @@ if (!output.startsWith(resultsRoot + path.sep)) {
   throw new Error('A1 output must stay inside loadtest/results/a1');
 }
 const k6 = path.resolve(process.env.A1_K6 || 'target/a1-tools/k6-v2.3.0-windows-amd64/k6.exe');
-const container = 'cinema-a1-baseline';
+const container = process.env.A1_CONTAINER || 'cinema-a1-baseline';
+const scenarios = (process.env.A1_SCENARIOS || 'browse,contention,race,book').split(',');
 const base = 'http://127.0.0.1:18072';
 const maxRate = Number(process.env.A1_MAX_RATE || 800);
 const duration = Number(process.env.A1_DURATION || 60);
@@ -193,6 +194,11 @@ async function main() {
       || !Number.isInteger(maxRate) || maxRate < 50) {
     throw new Error('A1 requires at least 6 logical CPUs, positive integer duration and max rate >= 50');
   }
+  if (!/^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/.test(container)
+      || new Set(scenarios).size !== scenarios.length
+      || scenarios.some(name => !['browse', 'contention', 'race', 'book'].includes(name))) {
+    throw new Error('Invalid container name or scenario list');
+  }
   const existing=sync('docker',['ps','-a','--filter','name=^/'+container+'$','--format','{{.Names}}']);
   if(existing && !recovering)throw new Error('Dedicated A1 container exists; inspect before reusing');
   if(recovering && (!existing || sync('docker',['inspect',container,'--format','{{index .Config.Labels "cinema.task"}}'])!=='A1'))throw new Error('Recovery requires the original dedicated A1 container');
@@ -201,6 +207,7 @@ async function main() {
     seedSha256:hash('loadtest/seed.sql'),jarSha256:hash('target/cinema-0.0.1-SNAPSHOT.jar'),
     node:process.version,k6:sync(k6,['version']),cpu:os.cpus()[0].model,logicalCpus:os.cpus().length,
     memoryBytes:os.totalmem(),platform:os.platform(),release:os.release(),maxRate,duration,repeats:2,
+    container, scenarios, measurement: process.env.A1_MEASUREMENT || 'A1',
     javaAffinity:'logical CPUs 0-3 (mask 15)',k6Affinity:'logical CPUs 4-5 (mask 48)',
     postgres:'postgres:17-alpine, 2 CPU quota, 1536m RAM',javaHeap:'512m-1536m, ActiveProcessorCount=4',hikariMax:10,
     instrumentation:'copied k6 scripts under target; endpoint tags and summary submetrics only',
@@ -243,7 +250,7 @@ async function main() {
         metadata.snapshotSha256=hash(path.join(output,'seed-snapshot.sql'));write(path.join(output,'environment.json'),metadata);
       }
       write(path.join(dir,'seed-counts.txt'),sql("SELECT 'account',count(*) FROM account UNION ALL SELECT 'showtime',count(*) FROM showtime UNION ALL SELECT 'seat',count(*) FROM seat UNION ALL SELECT 'booking',count(*) FROM booking"));
-      const names=recovering && run===1 ? ['book'] : ['browse','contention','race','book'];
+      const names=recovering && run===1 ? ['book'] : scenarios;
       for(const name of names)await scenario(name,dir,scripts);
       await stopApp();if(run<2)sql('DROP DATABASE cinema WITH (FORCE)','postgres');
     }

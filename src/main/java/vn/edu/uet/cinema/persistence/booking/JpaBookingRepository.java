@@ -2,12 +2,13 @@ package vn.edu.uet.cinema.persistence.booking;
 
 import static vn.edu.uet.cinema.persistence.ConstraintViolations.hasConstraint;
 
+import java.time.Clock;
 import java.time.Instant;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.stereotype.Repository;
@@ -24,10 +25,12 @@ class JpaBookingRepository implements BookingRepository {
 
 	private final BookingEntityRepository jpa;
 	private final TransactionOperations transaction;
+	private final Clock clock;
 
-	JpaBookingRepository(BookingEntityRepository jpa, TransactionOperations transaction) {
+	JpaBookingRepository(BookingEntityRepository jpa, TransactionOperations transaction, Clock clock) {
 		this.jpa = jpa;
 		this.transaction = transaction;
+		this.clock = clock;
 	}
 
 	@Override
@@ -78,8 +81,8 @@ class JpaBookingRepository implements BookingRepository {
 			if (hasConstraint(e, "uq_booked_seat_showtime_seat")) {
 				// Rolled back by now, so the winner's Seats are visible to a fresh read. If the winner was abandoned
 				// in between, the list is empty: the Seats are free again and the client can simply retry.
-				Set<UUID> occupied = jpa.findOccupiedSeats(booking.showtimeId(), now).stream()
-					.map(BookingEntityRepository.OccupiedSeat::getSeatId).collect(Collectors.toSet());
+				Set<UUID> occupied = new HashSet<>(
+					jpa.findOccupiedSeatIds(booking.showtimeId(), seatIds, clock.instant()));
 				throw new SeatsTakenException(seatIds.stream().filter(occupied::contains).toList());
 			}
 			if (hasConstraint(e, "uq_booking_customer_pending")) {
