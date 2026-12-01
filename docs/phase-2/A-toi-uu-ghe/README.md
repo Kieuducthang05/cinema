@@ -10,6 +10,7 @@ Tài liệu và kết quả thực hiện của phần này được lưu ngay t
 | [Kết quả A2](minh-chung/2026-12-01-A2-truy-van-tranh-ghe.md) | Xem truy vấn mới, các ca hồi quy và so sánh với A1 |
 | [Kết quả A3](minh-chung/2026-12-01-A3-cache-so-do-ghe.md) | Xem thiết kế cache, ma trận AT-04/AT-05, cấu hình và kết quả đo hai lượt |
 | [Kết quả A4](minh-chung/2026-12-02-A4-nghiem-thu-phan-a.md) | Xem đối chiếu AT-01–AT-06, tải đạt/quá tải và biên bản kỹ thuật phần A |
+| [Kết quả A4-F1](minh-chung/2026-12-02-A4-F1-do-lai-khong-sampler.md) | Đo lại không native sampler/JFR; đã thực hiện, chưa đạt điều kiện đóng |
 | [Bằng chứng](minh-chung/README.md) | Lưu báo cáo nhỏ hoặc link đến log, CI, sandbox và kết quả đo |
 | [Theo dõi chung](../04-theo-doi-nghiem-thu.md) | Cập nhật trạng thái công việc để cả nhóm theo dõi |
 | [Kịch bản kiểm thử](../05-kich-ban-kiem-thu.md) | Đối chiếu kết quả với tiêu chí |

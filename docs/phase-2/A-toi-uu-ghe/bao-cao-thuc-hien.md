@@ -68,6 +68,14 @@ Báo cáo ghi những thay đổi thực tế và kết quả đã xác minh. Đ
 | Phần còn thiếu hoặc lỗi cần sửa | Xác minh/đo lại p95 tải 100 ở book/hold, book/payment, browse/showtimes, contention/hold, race/hold; xem báo cáo và đối chứng A1/A4. Chưa chốt phần A |
 | Bước tiếp theo và người nhận | Chủ việc A/C review kết quả và trạng thái Cần sửa; tích hợp B/C theo dõi riêng |
 
+## A4-F1 · Đo lại không native sampler/JFR
+
+Đã thực hiện ngày 02/12/2026, cùng JAR A4/A3 và snapshot/profile A1, hai lượt đủ bốn scenario. Có 35 step, 627.174 request, 19 kiểm tra tranh ghế và 2 kiểm tra book PASS. Gate 148 test kế thừa từ đúng JAR A4, không chạy lại Maven.
+
+**F1 chưa đạt điều kiện đóng; A4 Cần sửa.** Contention/hold run-1 ở 100 đạt p95 39,0092 ms > guardrail 36,72889 ms. Book run-2 dừng tại 50 vì 7 dropped nên chưa đo 100. 7/8 điểm tải 100 và 10/12 endpoint có dữ liệu; thiếu dữ liệu không đánh PASS. Không xác nhận sampler là nguyên nhân duy nhất; F2/F3 chưa thực hiện.
+
+Bằng chứng: [báo cáo F1](minh-chung/2026-12-02-A4-F1-do-lai-khong-sampler.md), [số liệu F1](minh-chung/2026-12-02-A4-F1-so-lieu.json). Bộ ZIP F1 có raw, tham chiếu A1/A4, audit và manifest; giữ ngoài Git theo quy ước.
+
 ## Nhật ký thực hiện
 
 Thêm một dòng mỗi lần có thay đổi hoặc kết quả mới. Dùng link đến tệp trong `minh-chung/` nếu cần mô tả chi tiết.
@@ -81,3 +89,4 @@ Thêm một dòng mỗi lần có thay đổi hoặc kết quả mới. Dùng li
 | 02/12/2026 | A3 | Chủ việc A/C xác nhận nghiệm thu task A3 trong chat | Chủ việc A/C | [Báo cáo A3](minh-chung/2026-12-01-A3-cache-so-do-ghe.md) | Hoàn thành A3, tiếp theo A4 |
 | 02/12/2026 | A4 | Bắt đầu full verify và hai lượt đo bốn scenario, cùng snapshot/profile A1 | Codex | [Báo cáo A4](minh-chung/2026-12-02-A4-nghiem-thu-phan-a.md) | Đang thực hiện AT-01 đến AT-06 |
 | 02/12/2026 | A4 | Hoàn tất phép đo 33 step và đối chiếu; p95 guardrail FAIL | Codex | [Báo cáo A4](minh-chung/2026-12-02-A4-nghiem-thu-phan-a.md) | Cần sửa: Xác minh/đo lại p95 tải 100 ở book/hold, book/payment, browse/showtimes, contention/hold, race/hold; xem báo cáo và đối chứng A1/A4. Chưa chốt phần A |
+| 02/12/2026 | A4-F1 | Đã đo hai lượt không native sampler/JFR, kiểm tra độc lập PASS về tính nhất quán; chưa đạt điều kiện đóng | Codex | [Báo cáo F1](minh-chung/2026-12-02-A4-F1-do-lai-khong-sampler.md) | F2 chưa thực hiện; A4 Cần sửa |

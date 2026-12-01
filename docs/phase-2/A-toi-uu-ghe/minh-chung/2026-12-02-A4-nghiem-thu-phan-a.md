@@ -4,6 +4,8 @@
 
 **A4 chưa đủ điều kiện nghiệm thu hiệu năng.** Bộ đầy đủ còn vi phạm p95 ở tải 100. run-2/book có p95 HTTP 206.04 ms, vượt 200 ms. SQL xung đột trong contention giảm ít nhất **89.12% rows/call**; SQL sơ đồ tĩnh giảm ít nhất **99.98% calls/workflow** tại tải 100. Kết quả guardrail p95: **CHƯA ĐẠT**. Các kết quả quá tải và warm-up được giữ riêng để người duyệt thấy đầy đủ giới hạn phép đo.
 
+> Cập nhật sau A4: [A4-F1 ngày 02/12/2026](2026-12-02-A4-F1-do-lai-khong-sampler.md) đã đo lại không native sampler/JFR; còn FAIL/thiếu dữ liệu, A4 giữ Cần sửa. Các bảng dưới là số liệu A4 gốc, được giữ nguyên.
+
 ## 1. Phạm vi và điều kiện nghiệm thu
 
 Phép đo kiểm tra phần A trước tích hợp B/C. Luồng book dùng thanh toán giả lập pha 1 đang có trong repo. Những kiểm tra cần cổng thanh toán, hạn mức, xác minh email và commit tích hợp vẫn thuộc B/C/INT.
@@ -255,11 +257,11 @@ Các dấu vết chỉ ra chờ đọc socket JDBC và lấy connection là hai 
 
 | Mã đề xuất | Việc cần làm | Điều kiện đóng |
 | --- | --- | --- |
-| A4-F1 | Đang thực hiện theo yêu cầu chủ việc: [báo cáo F1](2026-12-02-A4-F1-do-lai-khong-sampler.md). Giữ nguyên JAR/seed/profile/ngưỡng, tắt native sampler và JFR | Hai lượt đủ bốn scenario; tải 100 đạt step và guardrail; mọi kết quả cũ vẫn được giữ |
+| A4-F1 | Đã thực hiện hai lượt theo protocol; [F1 chưa đạt điều kiện đóng](2026-12-02-A4-F1-do-lai-khong-sampler.md): contention/hold lượt một vượt guardrail, book lượt hai thiếu tải 100 do 7 dropped ở 50. Giữ JAR/seed/profile/ngưỡng; tắt native sampler và JFR | Hai lượt đủ bốn scenario; tải 100 đạt step và guardrail; mọi kết quả cũ vẫn được giữ |
 | A4-F2 | Phân rã Hikari acquire/usage, wait_event PostgreSQL và đường JDBC ở tải 100; kiểm tra cả đường INSERT thất bại, rollback và commit. Đồng bộ timestamp với JFR | Xác định được phần chờ bằng số đo, có ca tái hiện và ảnh hưởng tới p95 |
 | A4-F3 | Sửa đúng nguyên nhân đã chứng minh rồi chạy verify và full load. Nếu phải đổi môi trường/fixture, dựng baseline trước/sau tương ứng và ghi quyết định của nhóm | AT-01–AT-06 PASS theo tiêu chí được chốt; chủ việc xác nhận A1/A4 trước khi đóng phần A |
 
-Các việc trên chưa hoàn thành. Mã production và các ngưỡng được giữ nguyên trong đợt A4 này. B/C và INT tiếp tục có phạm vi nghiệm thu riêng.
+F1 đã hoàn tất phép đo nhưng chưa đạt điều kiện đóng; F2/F3 chưa thực hiện. Mã production và các ngưỡng được giữ nguyên trong đợt A4 này. B/C và INT tiếp tục có phạm vi nghiệm thu riêng.
 
 
 ## 9. Tệp bàn giao và cách chạy lại
