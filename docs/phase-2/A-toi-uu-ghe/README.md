@@ -12,6 +12,7 @@ Tài liệu và kết quả thực hiện của phần này được lưu ngay t
 | [Kết quả A4](minh-chung/2026-12-02-A4-nghiem-thu-phan-a.md) | Xem đối chiếu AT-01–AT-06, tải đạt/quá tải và biên bản kỹ thuật phần A |
 | [Kết quả A4-F1](minh-chung/2026-12-02-A4-F1-do-lai-khong-sampler.md) | Đo lại không native sampler/JFR; đã thực hiện, chưa đạt điều kiện đóng |
 | [Kết quả A4-F2](minh-chung/2026-12-02-A4-F2-phan-ra-thoi-gian-cho.md) | Phân rã Hikari/JDBC/PG, ca tái hiện và bằng chứng cho F3 |
+| [Kết quả A4-F3](minh-chung/2026-12-02-A4-F3-giam-vong-jdbc.md) | Giảm vòng JDBC, 154 test PASS, đối chứng focus và full; A4 vẫn Cần sửa |
 | [Bằng chứng](minh-chung/README.md) | Lưu báo cáo nhỏ hoặc link đến log, CI, sandbox và kết quả đo |
 | [Theo dõi chung](../04-theo-doi-nghiem-thu.md) | Cập nhật trạng thái công việc để cả nhóm theo dõi |
 | [Kịch bản kiểm thử](../05-kich-ban-kiem-thu.md) | Đối chiếu kết quả với tiêu chí |

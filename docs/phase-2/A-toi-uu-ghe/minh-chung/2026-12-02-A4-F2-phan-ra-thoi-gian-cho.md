@@ -266,3 +266,7 @@ python verification/a4-f2-audit.py replay-repo results
 ```
 
 Audit exit 0 xác nhận tính nhất quán của dữ liệu và coverage; không biến các step FAIL thành PASS hoặc tự nghiệm thu A4. Exporter dùng [RecordingFile của Java 21](https://docs.oracle.com/en/java/javase/21/docs/api/jdk.jfr/jdk/jfr/consumer/RecordingFile.html); bản chia sẻ chỉ chứa các trường chẩn đoán đã chọn, không có bind parameter, token hay URL chứa UUID.
+
+## Cập nhật sau F3 ngày 02/12/2026
+
+Chủ việc A/C đã nghiệm thu F2 trong chat. [F3](2026-12-02-A4-F3-giam-vong-jdbc.md) đã triển khai giảm vòng JDBC, verify mới 154 test PASS và đo lại hai lượt đầy đủ với A1 dựng mới. Kết quả SQL/DB nhất quán nhưng còn FAIL độ trễ/guardrail. A4/AT-06 giữ **Cần sửa**; chưa nghiệm thu A1/A4 hoặc phần A. Các bảng và kết luận lịch sử phía trên được giữ nguyên theo thời điểm chạy.

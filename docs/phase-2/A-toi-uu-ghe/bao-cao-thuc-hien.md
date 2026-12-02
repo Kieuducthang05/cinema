@@ -84,6 +84,14 @@ Bằng chứng: [báo cáo F1](minh-chung/2026-12-02-A4-F1-do-lai-khong-sampler.
 
 Bằng chứng: [báo cáo F2](minh-chung/2026-12-02-A4-F2-phan-ra-thoi-gian-cho.md), [số liệu](minh-chung/2026-12-02-A4-F2-so-lieu.json), [công cụ](../../../loadtest/f2/README.vi.md). JFR thô giữ local; ZIP chứa CSV dùng từ điển stack và audit có thể chạy lại.
 
+## A4-F3 · Giảm vòng JDBC và đo lại
+
+Chủ việc A/C đã nghiệm thu F2 ngày 02/12/2026 trong chat. F3 triển khai guard Pending bằng UUID và đọc booking đủ ghế/suất bằng một SELECT, bỏ transaction bao ngoài cho các câu đọc độc lập. Không đổi schema/API/pool/durability. Commit ứng dụng 37b8916 trên phase2-a; protocol full 8bf5088.
+
+Sáu test PostgreSQL mới; Maven verify mới **154 test PASS**. Baseline A1 dựng mới 128 test PASS. Focus trước/sau xác nhận giảm SQL/COMMIT API; full mỗi bản hai lượt đủ browse/contention/race/book, có 8 điểm common100. F3: 35 step, 608,737 request phase:load; mọi dữ liệu/SQL/DB được audit. **Hiệu năng còn FAIL; A4/AT-06 giữ Cần sửa.** Không coi số lần gọi COMMIT API là số WAL fsync; nguyên nhân vật lý WAL chưa được cô lập.
+
+Bằng chứng: [báo cáo F3](minh-chung/2026-12-02-A4-F3-giam-vong-jdbc.md), [số liệu](minh-chung/2026-12-02-A4-F3-so-lieu.json), [công cụ](../../../loadtest/f3/README.vi.md). ZIP ngoài Git chứa raw/gates/fixture/audit/manifest; giữ mọi bước FAIL và quá tải. Báo cáo chỉ rõ từng điểm chưa đạt và phương án cần thử tiếp. A1/A4 chưa có xác nhận nghiệm thu; B/C và INT theo dõi riêng.
+
 ## Nhật ký thực hiện
 
 Thêm một dòng mỗi lần có thay đổi hoặc kết quả mới. Dùng link đến tệp trong `minh-chung/` nếu cần mô tả chi tiết.
@@ -99,3 +107,5 @@ Thêm một dòng mỗi lần có thay đổi hoặc kết quả mới. Dùng li
 | 02/12/2026 | A4 | Hoàn tất phép đo 33 step và đối chiếu; p95 guardrail FAIL | Codex | [Báo cáo A4](minh-chung/2026-12-02-A4-nghiem-thu-phan-a.md) | Cần sửa: Xác minh/đo lại p95 tải 100 ở book/hold, book/payment, browse/showtimes, contention/hold, race/hold; xem báo cáo và đối chứng A1/A4. Chưa chốt phần A |
 | 02/12/2026 | A4-F1 | Đã đo hai lượt không native sampler/JFR, kiểm tra độc lập PASS về tính nhất quán; chưa đạt điều kiện đóng | Codex | [Báo cáo F1](minh-chung/2026-12-02-A4-F1-do-lai-khong-sampler.md) | F2 chưa thực hiện; A4 Cần sửa |
 | 02/12/2026 | A4-F2 | Đã phân rã request/Hikari/JDBC/PG, kiểm tra coverage và calibration PASS | Codex | [Báo cáo F2](minh-chung/2026-12-02-A4-F2-phan-ra-thoi-gian-cho.md) | Chờ duyệt F2; F3 chưa làm, A4 Cần sửa |
+| 02/12/2026 | A4-F2 | Chủ việc A/C xác nhận nghiệm thu F2 trong chat | Chủ việc A/C | [Báo cáo F2](minh-chung/2026-12-02-A4-F2-phan-ra-thoi-gian-cho.md) | Triển khai F3; A4 vẫn mở |
+| 02/12/2026 | A4-F3 | Giảm vòng JDBC, 154 test PASS mới, full/focus có audit tái chạy | Codex | [Báo cáo F3](minh-chung/2026-12-02-A4-F3-giam-vong-jdbc.md) | Còn FAIL độ trễ; A4 Cần sửa, chưa đóng phần A |

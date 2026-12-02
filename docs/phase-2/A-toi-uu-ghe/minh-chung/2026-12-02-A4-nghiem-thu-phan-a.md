@@ -258,10 +258,10 @@ Các dấu vết chỉ ra chờ đọc socket JDBC và lấy connection là hai 
 | Mã đề xuất | Việc cần làm | Điều kiện đóng |
 | --- | --- | --- |
 | A4-F1 | Đã thực hiện hai lượt theo protocol; [F1 chưa đạt điều kiện đóng](2026-12-02-A4-F1-do-lai-khong-sampler.md): contention/hold lượt một vượt guardrail, book lượt hai thiếu tải 100 do 7 dropped ở 50. Giữ JAR/seed/profile/ngưỡng; tắt native sampler và JFR | Hai lượt đủ bốn scenario; tải 100 đạt step và guardrail; mọi kết quả cũ vẫn được giữ |
-| A4-F2 | Đã phân rã Hikari/JDBC/PG tại 100, có ca tái hiện và tỷ lệ đuôi p95; [báo cáo F2](2026-12-02-A4-F2-phan-ra-thoi-gian-cho.md). Bằng chứng kỹ thuật sẵn sàng duyệt; nguyên nhân vật lý WAL còn cần đối chứng F3 | Xác định được phần chờ bằng số đo, có ca tái hiện và ảnh hưởng tới p95 |
-| A4-F3 | Sửa đúng nguyên nhân đã chứng minh rồi chạy verify và full load. Nếu phải đổi môi trường/fixture, dựng baseline trước/sau tương ứng và ghi quyết định của nhóm | AT-01–AT-06 PASS theo tiêu chí được chốt; chủ việc xác nhận A1/A4 trước khi đóng phần A |
+| A4-F2 | Đã phân rã Hikari/JDBC/PG tại 100, có ca tái hiện và tỷ lệ đuôi p95; [báo cáo F2](2026-12-02-A4-F2-phan-ra-thoi-gian-cho.md). Chủ việc A/C đã nghiệm thu F2 ngày 02/12/2026; nguyên nhân vật lý WAL vẫn còn mở sau đối chứng F3 | Xác định được phần chờ bằng số đo, có ca tái hiện và ảnh hưởng tới p95 |
+| A4-F3 | [Đã giảm vòng JDBC và chạy verify/full](2026-12-02-A4-F3-giam-vong-jdbc.md): 154 test mới PASS, có A1 dựng mới cùng fixture và guard lịch sử; vẫn còn FAIL độ trễ. Nguyên nhân vật lý WAL chưa được cô lập | AT-01–AT-06 PASS theo tiêu chí được chốt; chủ việc xác nhận A1/A4 trước khi đóng phần A |
 
-F1 đã hoàn tất phép đo nhưng chưa đạt điều kiện đóng; F2 đã hoàn thành phân rã kỹ thuật, chờ duyệt; F3 chưa thực hiện. Mã production và các ngưỡng được giữ nguyên trong đợt A4 này. B/C và INT tiếp tục có phạm vi nghiệm thu riêng.
+F1 đã hoàn tất phép đo nhưng chưa đạt điều kiện đóng. Chủ việc A/C đã nghiệm thu F2 ngày 02/12/2026. F3 đã sửa mã ứng dụng và đo lại; [kết quả F3](2026-12-02-A4-F3-giam-vong-jdbc.md) vẫn còn FAIL nên A4/AT-06 giữ Cần sửa. Các bảng A4 gốc phía trên và các ngưỡng được giữ nguyên. B/C và INT tiếp tục có phạm vi nghiệm thu riêng.
 
 
 ## 9. Tệp bàn giao và cách chạy lại

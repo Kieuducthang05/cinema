@@ -26,3 +26,22 @@ Không agent/JFR/native sampler trong full load; telemetry chuẩn giữ nguyên
 Snapshot là F2 (+24h so gốc), kiểm tra suất tương lai. Giữ cả so sánh A1 mới trên
 fixture này và guardrail A1 lịch sử, không thay ngưỡng sau đo. Lưu mọi step FAIL,
 dropped, warm-up, DB verification; A4 không đóng chỉ vì test chức năng PASS.
+
+## Đọc và kiểm tra bằng chứng 02/12/2026
+
+Báo cáo và JSON nằm trong docs/phase-2/A-toi-uu-ghe/minh-chung, mã A4-F3.
+154 test mới PASS; kết quả full còn FAIL hiệu năng, A4 giữ Cần sửa.
+Raw tập hợp ở target/a4-f3/evidence/{focus,full}; ZIP bàn giao giữ ngoài Git.
+Trong ZIP, chạy auditor với replay-repo và results/focus hoặc results/full.
+Exit0 của audit xác nhận tính nhất quán, không xác nhận mọi tiêu chí PASS.
+Đọc các cờ commonLoadPassed, matchedGuardrailPassed, historicalGuardrailPassed
+và allPerformanceCriteriaPassed trong analysis.json của full.
+
+Dùng Python chuẩn để kiểm tra CRC/manifest và chạy lại cả hai audit từ ZIP:
+
+```text
+python loadtest/f3/replay.py <duong-dan>/cinema-A4-F3-2026-12-02.zip
+```
+
+Replay giải nén vào thư mục tạm, kiểm tra analysis.json tái tạo giống từng byte.
+Không cần Docker/JDK/DB cho bước kiểm tra bộ bằng chứng này.
