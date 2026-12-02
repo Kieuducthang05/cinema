@@ -12,13 +12,15 @@ $env:A1_DURATION='60'
 $env:F2_REPO=$repo
 $env:F3_REPO=$repo
 Remove-Item Env:A1_RESUME_OUTPUT,Env:F2_GENERATE_ONLY,Env:F3_GENERATE_ONLY -ErrorAction SilentlyContinue
-$index=@()
+$index=@();if(Test-Path -LiteralPath "$tools/run-index.json"){$index=@(Get-Content "$tools/run-index.json" -Raw|ConvertFrom-Json)}
 $phases=@(
  @{Name='focus-before';Role='before';Jar="$tools/before.jar";Commit=$plan.beforeCommit;Focus=$true},
  @{Name='focus-after';Role='after';Jar="$tools/after.jar";Commit=$plan.afterCommit;Focus=$true},
  @{Name='full-a1';Role='a1';Jar="$tools/a1.jar";Commit='17e6b66ad0bda127113173d917faa91c47b98abc';Focus=$false},
  @{Name='full-after';Role='after';Jar="$tools/after.jar";Commit=$plan.afterCommit;Focus=$false}
 )
+if($env:F3_PHASE_SET -eq 'focus'){$phases=@($phases|Where-Object Focus)}
+if($env:F3_PHASE_SET -eq 'full'){$phases=@($phases|Where-Object{-not $_.Focus})}
 foreach($phase in $phases){
  $name=$phase.Name
  $log="$tools/$name.log"
