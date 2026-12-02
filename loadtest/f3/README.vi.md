@@ -17,9 +17,9 @@ Tên container/log chưa được tồn tại. Đọc protocol F3 trong docs tr�
 Đường dẫn JDK ghim theo máy đo gốc; chỉnh khi chuyển máy và ghi lại môi trường.
 
 `full.mjs` sinh runner tạm trong target từ a1-baseline.mjs bằng marker bắt buộc.
-Mỗi scenario warm-up 50/60s, luôn đo 100 trước, sau đó tìm khoảng giới hạn từ 50
-đến 800, tái dùng 100 đã đo và thử midpoint theo grader gốc. Quyết định này được
-ghi trước tải để tránh thiếu dữ liệu 100 như F1; A1 mới và F3 cùng thứ tự mới.
+Mỗi scenario warm-up 50/60s, đo 50 rồi đo bắt buộc 100 kể cả khi 50 FAIL; sau đó
+tìm khoảng giới hạn đến 800, tái dùng 50/100 và midpoint theo grader gốc. Quyết định này được
+ghi trước tải để tránh thiếu dữ liệu 100 như F1; A1 mới và F3 cùng thứ tự; vẫn giữ lịch sử warm-up/50/100 của A1 gốc.
 Không so mức tăng tốc với full run cũ như thể history/instrumentation giống hệt.
 Không agent/JFR/native sampler trong full load; telemetry chuẩn giữ nguyên.
 
