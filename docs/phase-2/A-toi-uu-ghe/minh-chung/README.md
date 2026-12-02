@@ -11,3 +11,4 @@ Báo cáo trước/sau, thông tin môi trường, execution plan và kết qu�
 | 01/12/2026 | A3 / AT-04, AT-05 | [Cache sơ đồ ghế tĩnh](2026-12-01-A3-cache-so-do-ghe.md), [số liệu](2026-12-01-A3-so-lieu.json) | 819aea9 | Codex | 148 test PASS, 8 step, 4 đối chiếu SQL PASS, chủ việc A/C đã nghiệm thu 02/12/2026 |
 | 02/12/2026 | A4 / AT-01–AT-06 | [Nghiệm thu phần A](2026-12-02-A4-nghiem-thu-phan-a.md), [biên bản](2026-12-02-A4-bien-ban.md) | 9732c4b | Codex | 148 test PASS; 33 step; Cần sửa |
 | 02/12/2026 | A4-F1 | [Đo lại không sampler](2026-12-02-A4-F1-do-lai-khong-sampler.md), [số liệu](2026-12-02-A4-F1-so-lieu.json) | 9732c4b / tooling 1b954f6 | Codex | 35 step; 19 + 2 kiểm tra DB PASS; F1 chưa đóng, A4 Cần sửa |
+| 02/12/2026 | A4-F2 | [Phân rã thời gian chờ](2026-12-02-A4-F2-phan-ra-thoi-gian-cho.md), [số liệu](2026-12-02-A4-F2-so-lieu.json) | ứng dụng 9732c4b / protocol 3622f4c | Codex | 8 step, 71.627 request, 4 + 4 kiểm tra DB PASS; chờ duyệt F2, A4 Cần sửa |

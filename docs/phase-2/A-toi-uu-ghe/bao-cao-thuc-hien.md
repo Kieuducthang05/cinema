@@ -76,6 +76,14 @@ Báo cáo ghi những thay đổi thực tế và kết quả đã xác minh. Đ
 
 Bằng chứng: [báo cáo F1](minh-chung/2026-12-02-A4-F1-do-lai-khong-sampler.md), [số liệu F1](minh-chung/2026-12-02-A4-F1-so-lieu.json). Bộ ZIP F1 có raw, tham chiếu A1/A4, audit và manifest; giữ ngoài Git theo quy ước.
 
+## A4-F2 · Phân rã thời gian chờ
+
+Đã hoàn thành phần phân rã kỹ thuật, chờ chủ việc duyệt. Hai mode control/profile, mỗi mode hai lượt contention/book ở tải 100: 8 step, 71.627 request; 4 kiểm tra tranh ghế và 4 kiểm tra book PASS. Giữ nguyên JAR, gate 148 test kế thừa A4. Fixture chẩn đoán chỉ dịch lịch chiếu +24 giờ, không thay baseline nghiệm thu.
+
+Đuôi ≥p95 của book dành khoảng 87% thời gian cho acquire ở hold và 93% ở payment, có ThreadPark Hikari đối chiếu; pending peak 34/50. Có mẫu PG WALWrite/WalSync ghép đúng Commit. Đã đo INSERT lỗi 23505, rollback và fresh conflict read; nguyên nhân vật lý WAL và giả thuyết gây xếp hàng cần đối chứng F3. F3 chưa thực hiện; A4/AT-06 giữ Cần sửa.
+
+Bằng chứng: [báo cáo F2](minh-chung/2026-12-02-A4-F2-phan-ra-thoi-gian-cho.md), [số liệu](minh-chung/2026-12-02-A4-F2-so-lieu.json), [công cụ](../../../loadtest/f2/README.vi.md). JFR thô giữ local; ZIP chứa CSV dùng từ điển stack và audit có thể chạy lại.
+
 ## Nhật ký thực hiện
 
 Thêm một dòng mỗi lần có thay đổi hoặc kết quả mới. Dùng link đến tệp trong `minh-chung/` nếu cần mô tả chi tiết.
@@ -90,3 +98,4 @@ Thêm một dòng mỗi lần có thay đổi hoặc kết quả mới. Dùng li
 | 02/12/2026 | A4 | Bắt đầu full verify và hai lượt đo bốn scenario, cùng snapshot/profile A1 | Codex | [Báo cáo A4](minh-chung/2026-12-02-A4-nghiem-thu-phan-a.md) | Đang thực hiện AT-01 đến AT-06 |
 | 02/12/2026 | A4 | Hoàn tất phép đo 33 step và đối chiếu; p95 guardrail FAIL | Codex | [Báo cáo A4](minh-chung/2026-12-02-A4-nghiem-thu-phan-a.md) | Cần sửa: Xác minh/đo lại p95 tải 100 ở book/hold, book/payment, browse/showtimes, contention/hold, race/hold; xem báo cáo và đối chứng A1/A4. Chưa chốt phần A |
 | 02/12/2026 | A4-F1 | Đã đo hai lượt không native sampler/JFR, kiểm tra độc lập PASS về tính nhất quán; chưa đạt điều kiện đóng | Codex | [Báo cáo F1](minh-chung/2026-12-02-A4-F1-do-lai-khong-sampler.md) | F2 chưa thực hiện; A4 Cần sửa |
+| 02/12/2026 | A4-F2 | Đã phân rã request/Hikari/JDBC/PG, kiểm tra coverage và calibration PASS | Codex | [Báo cáo F2](minh-chung/2026-12-02-A4-F2-phan-ra-thoi-gian-cho.md) | Chờ duyệt F2; F3 chưa làm, A4 Cần sửa |

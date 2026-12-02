@@ -4,6 +4,8 @@
 
 Hai điểm còn mở: **run-1/contention/hold tại tải 100: 39,0092 ms > 36,72889 ms**; **run-2/book dừng tại tải 50 do 7 dropped**, nên không có dữ liệu book 100 lượt hai. Không lấy warm-up hoặc lượt một thay cho điểm thiếu. F1 không đủ để kết luận native sampler là nguyên nhân duy nhất gây chậm.
 
+> Cập nhật tiếp theo: [F2 đã phân rã kỹ thuật](2026-12-02-A4-F2-phan-ra-thoi-gian-cho.md), chờ chủ việc duyệt; F3 chưa thực hiện. Các số liệu F1 dưới đây giữ nguyên.
+
 ## 1. Protocol đã chốt trước khi chạy
 
 Protocol dưới đây được ghi tại commit `1b954f629729c28d45e07e1bce30f71f36f3ce4a` trước phép đo, giữ nguyên khi đánh giá:

@@ -40,3 +40,16 @@ có coverage phù hợp với k6 và không có lỗi Byte Buddy/UNKNOWN trướ
 Wait samples là ảnh chụp tức thời; không thấy lock không chứng minh không có lock.
 ClientRead khi idle không phải bằng chứng DB đang bận. Bộ này dùng tìm nguyên nhân,
 không thay guardrail hoặc kết quả nghiệm thu A1/A4/F1. Xem báo cáo F2 trong docs/.
+
+## Đọc số liệu sau tải
+
+`audit.py <repo> <evidence-root>` dùng report.py, kiểm tra calibration/fixture,
+coverage và phân rã cùng request. SQL lồng trong Acquire được phân bổ vào SQL
+một lần; raw inclusive vẫn giữ trong requests.csv/span CSV và rawInclusiveComponents.
+Thứ tự phân bổ khoảng chồng lấp: SQL, Commit, Rollback, Acquire; Usage báo riêng.
+Exporter dùng stack ID ở jfr-events.csv và từ điển stacks.csv, giữ nguyên các
+sự kiện thuộc sáu loại đã chọn và tối đa 48 frame; audit giải mã trước đối chiếu.
+Exporter/audit được hoàn thiện sau phép đo; agent và JAR đang đo giữ nguyên.
+Lấy mẫu telemetry ngủ 1 giây sau mỗi tick, cadence thực tế còn phụ thuộc thời
+gian HTTP/docker exec; xem telemetrySpacingMs, không dùng pending peak=0 để
+kết luận mọi request đều không chờ connection.

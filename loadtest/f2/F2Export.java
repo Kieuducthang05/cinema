@@ -11,10 +11,12 @@ public class F2Export {
     Path dest=Path.of(args[1]);Files.createDirectories(dest);
     try(var requests=new PrintWriter(Files.newBufferedWriter(dest.resolve("requests.csv")));
         var spans=new PrintWriter(Files.newBufferedWriter(dest.resolve("spans.csv")));
-        var nativeEvents=new PrintWriter(Files.newBufferedWriter(dest.resolve("jfr-events.csv")))){
+        var nativeEvents=new PrintWriter(Files.newBufferedWriter(dest.resolve("jfr-events.csv")));
+        var stacks=new PrintWriter(Files.newBufferedWriter(dest.resolve("stacks.csv")))){
       row(requests,"start","end","thread","id","endpoint","status","ms","acquireMs","sqlMs","commitMs","rollbackMs","sqlCount","sqlErrors","acquireCount");
       row(spans,"start","end","thread","id","endpoint","kind","operation","sqlState","backendPid","ms");
       row(nativeEvents,"start","end","thread","type","ms","stack");
+      row(stacks,"id","stack");Map<String,String> dictionary=new LinkedHashMap<>();
       long count=0;
       try(var input=new RecordingFile(Path.of(args[0]))){
         while(input.hasMoreEvents()){
@@ -30,7 +32,9 @@ public class F2Export {
             var stack=e.getStackTrace();String frames=stack==null?"":String.join(";",stack.getFrames().stream().limit(48)
               .map(f->f.getMethod().getType().getName()+"."+f.getMethod().getName()).toList());
             if(type.equals("jdk.ExecutionSample")&&e.hasField("sampledThread"))thread=e.getThread("sampledThread").getJavaThreadId();
-            row(nativeEvents,e.getStartTime(),e.getEndTime(),thread,type,e.getDuration().toNanos()/1e6,frames);
+            String key=dictionary.get(frames);
+            if(key==null){key="@"+dictionary.size();dictionary.put(frames,key);row(stacks,key,frames);}
+            row(nativeEvents,e.getStartTime(),e.getEndTime(),thread,type,e.getDuration().toNanos()/1e6,key);
           }
           count++;
         }
