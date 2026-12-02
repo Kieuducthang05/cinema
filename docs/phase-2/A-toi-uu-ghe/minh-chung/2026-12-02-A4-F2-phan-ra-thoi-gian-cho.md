@@ -4,7 +4,7 @@
 
 ## 1. Kết luận có bằng chứng và phần còn mở
 
-**F2 đã hoàn thành phần phân rã kỹ thuật và có ca tái hiện ở tải 100; chờ chủ việc duyệt. A4 chưa đạt nghiệm thu.** Kết luận này giới hạn ở hai scenario và môi trường đo đã chốt.
+**F2 đã hoàn thành phần phân rã kỹ thuật và có ca tái hiện ở tải 100; chủ việc A/C đã nghiệm thu ngày 02/12/2026 trong chat. A4 chưa đạt nghiệm thu.** Kết luận này giới hạn ở hai scenario và môi trường đo đã chốt.
 
 1. **Chờ Hikari chiếm phần lớn đuôi chậm của book.** Trong nhóm request từ p95 trở lên, thời gian acquire sau loại trùng chiếm 87,23% / 86,93% của hold và 93,14% / 93,34% của payment ở hai lượt. JFR ThreadPark trong Hikari lần lượt cùng mức 87,19% / 86,90% và 93,07% / 93,27%. Pending peak đo được là 34 / 50; acquire span có max 2.457,26 / 2.676,72 ms. Đây là bằng chứng trực tiếp trên cùng request, không suy từ riêng p95 SQL.
 2. **Có chờ PostgreSQL tại commit liên quan WAL.** Với book, ghép bảo thủ cùng PID/span xác nhận 1.321 / 769 mẫu Commit + LWLock/WALWrite và 714 / 568 mẫu Commit + IO/WalSync. Các mẫu này chỉ ra phần chờ phía DB tại những thời điểm cụ thể; chưa tách được nguyên nhân vật lý giữa storage, Docker, lịch CPU và tải nền.

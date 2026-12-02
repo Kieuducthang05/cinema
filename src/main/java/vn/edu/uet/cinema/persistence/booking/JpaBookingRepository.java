@@ -33,22 +33,25 @@ class JpaBookingRepository implements BookingRepository {
 		this.clock = clock;
 	}
 
+	/** Independent reads use one complete SELECT; an existing caller transaction is still honored. */
 	@Override
-	@Transactional(readOnly = true)
 	public Optional<Booking> findById(UUID id) {
-		return jpa.findById(id).map(BookingEntity::toBooking);
+		return jpa.findWithSeatsById(id).map(BookingEntity::toBooking);
 	}
 
 	@Override
-	@Transactional(readOnly = true)
 	public List<Booking> findByCustomer(UUID customerId) {
 		return jpa.findByCustomerIdOrderByCreatedAtDesc(customerId).stream().map(BookingEntity::toBooking).toList();
 	}
 
 	@Override
-	@Transactional(readOnly = true)
 	public Optional<Booking> findLivePending(UUID customerId, Instant now) {
 		return jpa.findLivePending(customerId, now).map(BookingEntity::toBooking);
+	}
+
+	@Override
+	public Optional<UUID> findLivePendingId(UUID customerId, Instant now) {
+		return jpa.findLivePendingId(customerId, now);
 	}
 
 	/** Not {@code @Transactional}: each attempt runs in its own transaction, so a deadlock loser can retry. */

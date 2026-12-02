@@ -11,12 +11,26 @@ import org.springframework.data.jpa.repository.Query;
 
 interface BookingEntityRepository extends JpaRepository<BookingEntity, UUID> {
 
+	/** One statement snapshot, including Seats, also safe after the query's EntityManager is closed. */
+	@Query("select distinct b from BookingEntity b left join fetch b.seats where b.id = :id")
+	Optional<BookingEntity> findWithSeatsById(UUID id);
+
 	@Query("""
-		select b from BookingEntity b where b.customerId = :customerId
+		select distinct b from BookingEntity b left join fetch b.seats where b.customerId = :customerId
 		and b.status = vn.edu.uet.cinema.business.booking.BookingStatus.PENDING and b.expiresAt > :now
 		""")
 	Optional<BookingEntity> findLivePending(UUID customerId, Instant now);
 
+	@Query("""
+		select b.id from BookingEntity b where b.customerId = :customerId
+		and b.status = vn.edu.uet.cinema.business.booking.BookingStatus.PENDING and b.expiresAt > :now
+		""")
+	Optional<UUID> findLivePendingId(UUID customerId, Instant now);
+
+	@Query("""
+		select distinct b from BookingEntity b left join fetch b.seats
+		where b.customerId = :customerId order by b.createdAt desc
+		""")
 	List<BookingEntity> findByCustomerIdOrderByCreatedAtDesc(UUID customerId);
 
 	/** The conditional update of ADR 0004: only a live Hold can be paid. */
