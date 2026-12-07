@@ -30,7 +30,7 @@ PR đã merge vẫn có thể ở trạng thái **Chờ nghiệm thu**. Nếu co
 | B5 | Worker hoàn tiền, xử lý hủy suất và minh chứng sandbox | BT-07, BT-08, BT-09 | Chưa có bằng chứng | — | — | Chờ B4 và quyền truy cập sandbox |
 | C1 | Giới hạn login/đặt vé, Problem Details và Retry-After | CT-01, CT-02, CT-03 | Chờ nghiệm thu | Codex / chờ người duyệt | [Minh chứng C1](C-bao-mat/minh-chung/2026-12-07-C1-lan-01.md) | Chờ người duyệt. Kiểm tra cấu hình proxy trước khi dùng ở môi trường triển khai. |
 | C2 | Quota Hold nguyên tử và lịch sử độc lập với dọn booking | CT-04, CT-05 | Chờ nghiệm thu | Codex / chờ người duyệt | [Minh chứng C2](C-bao-mat/minh-chung/2026-12-07-C2-lan-01.md) | Chờ nghiệm thu và chạy lại với giao dịch B2 sau khi tích hợp. |
-| C3 | Email xác minh, token một lần, resend, API và seed mới | CT-06, CT-07, CT-08 | Chưa có bằng chứng | — | — | Chọn mail giả lập và cập nhật migration |
+| C3 | Email xác minh, token một lần, resend, API và seed mới | CT-06, CT-07, CT-08 | Chờ nghiệm thu | Codex / chờ người duyệt | [Minh chứng C3](C-bao-mat/minh-chung/2026-12-07-C3-lan-01.md) | Chờ nghiệm thu. SMTP đã thử với trình nhận cục bộ, cấu hình relay môi trường triển khai cần kiểm chứng. |
 | INT | OpenAPI, migration, CI và demo đầu cuối trên commit chung | IT-01, IT-02, IT-03 | Chưa có bằng chứng | — | — | Chờ các đầu ra A–C |
 
 [Kịch bản kiểm thử theo mã ca](05-kich-ban-kiem-thu.md)

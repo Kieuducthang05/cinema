@@ -1,5 +1,6 @@
 # Merged over src/main/resources/application.yml for tests only.
 app:
+  email-verification.poll-interval: 1h
   rate-limit:
     login-ip.requests: 1000
     login-email.requests: 100

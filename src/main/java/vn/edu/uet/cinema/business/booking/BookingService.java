@@ -44,9 +44,6 @@ public class BookingService {
 			}
 			return new BookedSeat(id, seat.price());
 		}).toList();
-		bookings.findLivePending(customerId, now).ifPresent(pending -> {
-			throw new ConflictException("Customer already has a Pending Booking " + pending.id());
-		});
 		return bookings.saveNew(new Booking(UUID.randomUUID(), customerId, showtimeId, BookingStatus.PENDING, now,
 			now.plus(HOLD), booked), now);
 	}

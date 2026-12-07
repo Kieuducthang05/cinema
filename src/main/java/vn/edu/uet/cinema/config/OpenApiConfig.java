@@ -42,6 +42,8 @@ public class OpenApiConfig {
 	private static final Map<String, Set<String>> ERROR_RESPONSES = Map.ofEntries(
 		Map.entry("POST /api/auth/register", Set.of("400", "401", "409")),
 		Map.entry("POST /api/auth/login", Set.of("400", "401", "429")),
+		Map.entry("POST /api/auth/email-verification", Set.of("400", "401")),
+		Map.entry("POST /api/me/email-verification/resend", Set.of("401", "403", "404", "429")),
 		Map.entry("GET /api/me", Set.of("401", "404")),
 		Map.entry("POST /api/cinemas", Set.of("400", "401", "403")),
 		Map.entry("GET /api/cinemas", Set.of("401")),
@@ -178,6 +180,14 @@ public class OpenApiConfig {
 			+ "or a supplied bearer token is invalid.", Map.of(
 				"invalidBearer", example("Invalid bearer token", 401, null),
 				"invalidCredentials", example("Invalid email or password", 401, "Invalid email or password"))));
+		components.addResponses("VerificationBadRequest", problemResponse("The token is invalid or the request is malformed.",
+			Map.of("invalidToken", example("Invalid verification token", 400, "Invalid or expired verification token.",
+				Map.of("code", "VERIFICATION_TOKEN_INVALID")),
+				"unreadableBody", example("Unreadable body", 400, "Request body could not be read."))));
+		components.addResponses("BookingForbidden", problemResponse("Booking requires a customer with a verified email.",
+			Map.of("roleRequired", example("Insufficient role", 403, null),
+				"emailNotVerified", example("Unverified email", 403, "Verify your email before creating a Hold.",
+					Map.of("code", "EMAIL_NOT_VERIFIED")))));
 		components.addResponses("Forbidden", problemResponse("The authenticated account does not have the role required "
 			+ "for this operation.", Map.of("roleRequired", example("Insufficient role", 403, null))));
 		components.addResponses("NotFound", problemResponse("The requested resource was not found.", Map.ofEntries(
@@ -292,9 +302,9 @@ public class OpenApiConfig {
 					operation.getResponses().putIfAbsent(status, new ApiResponse().$ref("#/components/responses/LoginBadRequest"));
 				} else {
 					String response = switch (status) {
-						case "400" -> "BadRequest";
+						case "400" -> "POST /api/auth/email-verification".equals(route) ? "VerificationBadRequest" : "BadRequest";
 						case "401" -> "Unauthorized";
-						case "403" -> "Forbidden";
+						case "403" -> "POST /api/bookings".equals(route) ? "BookingForbidden" : "Forbidden";
 						case "404" -> "NotFound";
 						case "409" -> "Conflict";
 						case "429" -> "POST /api/bookings".equals(route) ? "BookingRateLimited" : "RateLimited";

@@ -24,8 +24,8 @@ public class AccountService {
 		if (accounts.existsByEmail(normalizedEmail)) {
 			throw new EmailTakenException();
 		}
-		return accounts.save(new Account(UUID.randomUUID(), normalizedEmail, passwordHasher.hash(password),
-			fullName.strip(), Role.CUSTOMER));
+		return accounts.registerCustomer(new Account(UUID.randomUUID(), normalizedEmail,
+			passwordHasher.hash(password), fullName.strip(), Role.CUSTOMER, null));
 	}
 
 	/**
@@ -42,13 +42,13 @@ public class AccountService {
 			}
 			if (!passwordHasher.matches(password, admin.passwordHash())) {
 				accounts.save(new Account(admin.id(), admin.email(), passwordHasher.hash(password), admin.fullName(),
-					Role.ADMIN));
+					Role.ADMIN, admin.emailVerifiedAt()));
 			}
 			return;
 		}
 		try {
 			accounts.save(new Account(UUID.randomUUID(), normalizedEmail, passwordHasher.hash(password),
-				"Administrator", Role.ADMIN));
+				"Administrator", Role.ADMIN, null));
 		} catch (EmailTakenException alreadyCreatedByAnotherInstance) {
 			// Several instances starting together: whoever inserts first wins, that's fine.
 		}

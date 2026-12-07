@@ -24,6 +24,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import vn.edu.uet.cinema.TestcontainersConfiguration;
 import vn.edu.uet.cinema.business.auditorium.Auditorium;
@@ -47,6 +48,7 @@ class BookingApiTest {
 	@Autowired AuditoriumService auditoriums;
 	@Autowired ShowtimeService showtimes;
 	@Autowired BookingService bookings;
+	@Autowired JdbcTemplate jdbc;
 
 	@Test
 	void customerHoldsSeatsAndSeatMapShowsThemHeld() throws Exception {
@@ -285,6 +287,7 @@ class BookingApiTest {
 		mvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON)
 			.content("{\"email\":\"%s\",\"password\":\"password123\",\"fullName\":\"Customer\"}".formatted(email)))
 			.andExpect(status().isCreated());
+		jdbc.update("update account set email_verified_at = now() where email = ?", email);
 		String body = mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
 				.content("{\"email\":\"%s\",\"password\":\"password123\"}".formatted(email)))
 			.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();

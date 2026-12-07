@@ -24,6 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 import vn.edu.uet.cinema.api.ratelimit.ApiRateLimiter;
 import vn.edu.uet.cinema.business.account.Account;
 import vn.edu.uet.cinema.business.account.AccountService;
+import vn.edu.uet.cinema.business.account.EmailVerification;
 import vn.edu.uet.cinema.config.OpenApiConfig;
 
 @RestController
@@ -33,16 +34,19 @@ class AccountController {
 	private final AccountService accounts;
 	private final TokenIssuer tokens;
 	private final ApiRateLimiter limits;
+	private final EmailVerification verification;
 
-	AccountController(AccountService accounts, TokenIssuer tokens, ApiRateLimiter limits) {
+	AccountController(AccountService accounts, TokenIssuer tokens, ApiRateLimiter limits,
+		EmailVerification verification) {
 		this.accounts = accounts;
 		this.tokens = tokens;
 		this.limits = limits;
+		this.verification = verification;
 	}
 
 	@PostMapping("/api/auth/register")
 	@Operation(summary = "Register a customer account", description = "Public self-registration creates a CUSTOMER account. "
-		+ "Email addresses are normalized; an existing email returns 409. The password must contain at least 8 characters.")
+		+ "Registration queues a verification email. Email addresses are normalized; an existing email returns 409. The password must contain at least 8 characters.")
 	@ResponseStatus(HttpStatus.CREATED)
 	@ApiResponse(responseCode = "400", description = "The request contains invalid fields.",
 		content = @Content(mediaType = "application/problem+json",
@@ -62,6 +66,25 @@ class AccountController {
 		limits.login(servlet.getRemoteAddr(), request.email());
 		Account account = accounts.authenticate(request.email(), request.password());
 		return new TokenResponse(tokens.issue(account), "Bearer", TokenIssuer.TTL.toSeconds());
+	}
+
+	@PostMapping("/api/auth/email-verification")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	@Operation(summary = "Verify an email address", description = "Consumes the latest valid token once. Missing, wrong, "
+		+ "expired, replaced or used tokens return 400 with a generic error.")
+	void verify(@RequestBody VerificationRequest request) {
+		verification.verify(request.token());
+	}
+
+	@PostMapping("/api/me/email-verification/resend")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	@Operation(summary = "Resend email verification", description = "Queues a new token and invalidates the previous one. "
+		+ "Verified customers also receive 204 and no email. The request counts toward the customer's resend limit. "
+		+ "Requires CUSTOMER.")
+	@SecurityRequirement(name = OpenApiConfig.BEARER_AUTH)
+	void resend(@AuthenticationPrincipal Jwt jwt) {
+		limits.resend(jwt.getSubject());
+		verification.resend(UUID.fromString(jwt.getSubject()));
 	}
 
 	@GetMapping("/api/me")
@@ -92,6 +115,11 @@ class AccountController {
 			example = "correctHorseBatteryStaple") String password) {
 	}
 
+	record VerificationRequest(
+		@Schema(description = "One-time token from the verification email.", requiredMode = Schema.RequiredMode.REQUIRED)
+		String token) {
+	}
+
 	record TokenResponse(@Schema(description = "Signed HS256 access token.") String accessToken,
 		@Schema(description = "Authorization scheme.", example = "Bearer") String tokenType,
 		@Schema(description = "Token lifetime in seconds.", example = "3600") long expiresIn) {
@@ -101,10 +129,12 @@ class AccountController {
 		UUID id,
 		@Schema(description = "Normalized email address.", example = "alice@example.com") String email,
 		@Schema(description = "Account holder's full name.", example = "Alice Nguyen") String fullName,
-		@Schema(description = "Account role.", example = "CUSTOMER") String role) {
+		@Schema(description = "Account role.", example = "CUSTOMER") String role,
+		@Schema(description = "Whether the account has verified its email.", example = "false") boolean emailVerified) {
 
 		static AccountResponse from(Account account) {
-			return new AccountResponse(account.id(), account.email(), account.fullName(), account.role().name());
+			return new AccountResponse(account.id(), account.email(), account.fullName(), account.role().name(),
+				account.emailVerifiedAt() != null);
 		}
 	}
 }

@@ -9,3 +9,4 @@ Cấu hình ngưỡng theo môi trường, phản hồi 429/Retry-After, kiểm 
 | — | — | Chưa có | — | — | Chưa chạy |
 | 2026-12-07 | C1 · CT-01–CT-03 | [2026-12-07-C1-lan-01.md](2026-12-07-C1-lan-01.md) | Commit thêm tệp | Codex | 36/36 test PASS. CT-03 đã kiểm tra bộ đếm resend; kiểm tra route trong C3. |
 | 2026-12-07 | C2 · CT-04–CT-05 | [2026-12-07-C2-lan-01.md](2026-12-07-C2-lan-01.md) | Commit thêm tệp | Codex | 36/36 test PASS, có kiểm tra cạnh tranh và rollback trên PostgreSQL. |
+| 2026-12-07 | C3 · CT-06–CT-08 | [2026-12-07-C3-lan-01.md](2026-12-07-C3-lan-01.md) | Commit thêm tệp | Codex | 141/141 test Maven PASS. Kiểm tra bổ sung SMTP cục bộ, nâng cấp dữ liệu và seed đều đạt. |

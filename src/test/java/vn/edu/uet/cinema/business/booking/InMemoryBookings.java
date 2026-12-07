@@ -49,6 +49,9 @@ public class InMemoryBookings implements BookingRepository {
 			.ifPresent(s -> {
 				throw new ConflictException("Showtime is Cancelled");
 			});
+		findLivePending(booking.customerId(), now).ifPresent(pending -> {
+			throw new ConflictException("Customer already has a Pending Booking " + pending.id());
+		});
 		List<UUID> seatIds = booking.seats().stream().map(BookedSeat::seatId).toList();
 		rows.values().removeIf(b -> b.statusAt(now) == BookingStatus.EXPIRED && (b.customerId().equals(booking.customerId())
 			|| b.showtimeId().equals(booking.showtimeId()) && b.seats().stream().anyMatch(s -> seatIds.contains(s.seatId()))));
@@ -57,10 +60,6 @@ public class InMemoryBookings implements BookingRepository {
 		List<UUID> clash = seatIds.stream().filter(taken::contains).toList();
 		if (!clash.isEmpty()) {
 			throw new SeatsTakenException(clash);
-		}
-		if (rows.values().stream().anyMatch(b -> b.customerId().equals(booking.customerId())
-			&& b.status() == BookingStatus.PENDING)) {
-			throw new ConflictException("Customer already has a Pending Booking");
 		}
 		rows.put(booking.id(), booking);
 		return booking;

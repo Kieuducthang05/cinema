@@ -30,6 +30,11 @@ public class InMemoryAccounts implements AccountRepository {
 	}
 
 	@Override
+	public Account registerCustomer(Account account) {
+		return save(account);
+	}
+
+	@Override
 	public Account save(Account account) {
 		rows.put(account.id(), account);
 		return account;

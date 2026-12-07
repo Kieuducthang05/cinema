@@ -813,7 +813,7 @@
           "Bookings"
         ],
         "summary": "Book seats",
-        "description": "Creates a 10-minute Pending hold for 1\u00e2\u20ac\u201c8 unique seats in a future, non-cancelled showtime. Customers can have at most one live Pending booking; taken seats, cancelled/started showtimes, or an existing hold cause 409. Duplicate IDs or seats outside its auditorium are 400; an unknown showtime is 404. Requires CUSTOMER.",
+        "description": "Creates a 10-minute Pending hold for 1\u20138 unique seats in a future, non-cancelled showtime. Customers can have at most one live Pending booking; taken seats, cancelled/started showtimes, or an existing hold cause 409. Duplicate IDs or seats outside its auditorium are 400; an unknown showtime is 404. Requires CUSTOMER with verified email.",
         "operationId": "book",
         "requestBody": {
           "content": {
@@ -840,7 +840,7 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
-            "$ref": "#/components/responses/Forbidden"
+            "$ref": "#/components/responses/BookingForbidden"
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -923,7 +923,7 @@
           "Accounts"
         ],
         "summary": "Register a customer account",
-        "description": "Public self-registration creates a CUSTOMER account. Email addresses are normalized; an existing email returns 409. The password must contain at least 8 characters.",
+        "description": "Public self-registration creates a CUSTOMER account. Registration queues a verification email. Email addresses are normalized; an existing email returns 409. The password must contain at least 8 characters.",
         "operationId": "register",
         "requestBody": {
           "content": {
@@ -1375,6 +1375,69 @@
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/auth/email-verification": {
+      "post": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Verify an email address",
+        "description": "Consumes the latest valid token once. Missing, wrong, expired, replaced or used tokens return 400 with a generic error.",
+        "operationId": "verify",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerificationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "$ref": "#/components/responses/VerificationBadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      }
+    },
+    "/api/me/email-verification/resend": {
+      "post": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Resend email verification",
+        "description": "Queues a new token and invalidates the previous one. Verified customers also receive 204 and no email. The request counts toward the customer's resend limit. Requires CUSTOMER.",
+        "operationId": "resend",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         },
         "security": [
@@ -1960,6 +2023,11 @@
             "type": "string",
             "description": "Account role.",
             "example": "CUSTOMER"
+          },
+          "emailVerified": {
+            "type": "boolean",
+            "description": "Whether the account has verified its email.",
+            "example": false
           }
         }
       },
@@ -2107,6 +2175,18 @@
         "required": [
           "status",
           "title"
+        ]
+      },
+      "VerificationRequest": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "One-time token from the verification email."
+          }
+        },
+        "required": [
+          "token"
         ]
       }
     },
@@ -2559,6 +2639,67 @@
                   "status": 429,
                   "detail": "Hold quota exceeded. Try again later.",
                   "code": "HOLD_QUOTA_EXCEEDED"
+                }
+              }
+            }
+          }
+        }
+      },
+      "BookingForbidden": {
+        "description": "Booking requires a customer with a verified email.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ValidationProblem"
+            },
+            "examples": {
+              "roleRequired": {
+                "summary": "Insufficient role",
+                "value": {
+                  "type": "about:blank",
+                  "title": "Forbidden",
+                  "status": 403
+                }
+              },
+              "emailNotVerified": {
+                "summary": "Unverified email",
+                "value": {
+                  "type": "about:blank",
+                  "title": "Forbidden",
+                  "status": 403,
+                  "detail": "Verify your email before creating a Hold.",
+                  "code": "EMAIL_NOT_VERIFIED"
+                }
+              }
+            }
+          }
+        }
+      },
+      "VerificationBadRequest": {
+        "description": "The token is invalid or the request is malformed.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ValidationProblem"
+            },
+            "examples": {
+              "invalidToken": {
+                "summary": "Invalid verification token",
+                "value": {
+                  "type": "about:blank",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "Invalid or expired verification token.",
+                  "code": "VERIFICATION_TOKEN_INVALID"
+                }
+              },
+              "unreadableBody": {
+                "summary": "Unreadable body",
+                "value": {
+                  "type": "about:blank",
+                  "title": "Bad Request",
+                  "status": 400,
+                  "detail": "Request body could not be read."
                 }
               }
             }

@@ -40,8 +40,8 @@ interface BookingEntityRepository extends JpaRepository<BookingEntity, UUID> {
 	String lockShowtimeStatus(UUID showtimeId);
 
 	/** Serializes Hold creation per account while remaining compatible with foreign-key KEY SHARE locks. */
-	@Query(nativeQuery = true, value = "select id from account where id = :accountId for no key update")
-	UUID lockAccount(UUID accountId);
+	@Query(nativeQuery = true, value = "select email_verified_at is not null from account where id = :accountId for no key update")
+	Optional<Boolean> lockAccount(UUID accountId);
 
 	@Query(nativeQuery = true, value = """
 		select created_at from hold_created

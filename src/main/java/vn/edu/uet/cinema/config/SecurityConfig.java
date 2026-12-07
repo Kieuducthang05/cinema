@@ -55,7 +55,7 @@ public class SecurityConfig {
 					"/v3/api-docs/**", "/v3/api-docs.yaml").permitAll()
 				.requestMatchers(GET, CATALOGUE).permitAll()
 				.requestMatchers(CATALOGUE).hasRole("ADMIN")
-				.requestMatchers("/api/bookings/**").hasRole("CUSTOMER")
+				.requestMatchers("/api/bookings/**", "/api/me/email-verification/resend").hasRole("CUSTOMER")
 				.requestMatchers("/actuator/metrics/**").hasRole("ADMIN")
 				.anyRequest().authenticated())
 			.exceptionHandling(ex -> ex.authenticationEntryPoint(unauthorized).accessDeniedHandler(forbidden))

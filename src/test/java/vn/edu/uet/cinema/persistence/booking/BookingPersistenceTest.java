@@ -393,8 +393,10 @@ class BookingPersistenceTest {
 	}
 
 	private UUID customer() {
-		return accounts.registerCustomer("booking-" + UUID.randomUUID() + "@example.com", "password123", "Customer")
-			.id();
+		UUID accountId = accounts.registerCustomer("booking-" + UUID.randomUUID() + "@example.com",
+			"password123", "Customer").id();
+		jdbc.update("update account set email_verified_at = now() where id = ?", accountId);
+		return accountId;
 	}
 
 	private Auditorium auditorium() {

@@ -23,6 +23,7 @@ import vn.edu.uet.cinema.business.booking.BookedSeat;
 import vn.edu.uet.cinema.business.booking.Booking;
 import vn.edu.uet.cinema.business.booking.BookingRepository;
 import vn.edu.uet.cinema.business.booking.BookingStatus;
+import vn.edu.uet.cinema.business.booking.EmailNotVerifiedException;
 import vn.edu.uet.cinema.business.booking.SeatsTakenException;
 
 @Repository
@@ -109,8 +110,9 @@ class JpaBookingRepository implements BookingRepository {
 	}
 
 	private void checkNewHold(UUID accountId, Instant now) {
-		if (jpa.lockAccount(accountId) == null) {
-			throw new NotFoundException("Account not found");
+		boolean verified = jpa.lockAccount(accountId).orElseThrow(() -> new NotFoundException("Account not found"));
+		if (!verified) {
+			throw new EmailNotVerifiedException();
 		}
 		jpa.findLivePending(accountId, now).ifPresent(pending -> {
 			throw new ConflictException("Customer already has a Pending Booking " + pending.toBooking().id());

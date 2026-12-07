@@ -37,7 +37,9 @@ import vn.edu.uet.cinema.business.ConflictException;
 import vn.edu.uet.cinema.business.NotFoundException;
 import vn.edu.uet.cinema.business.RequestLimitExceededException;
 import vn.edu.uet.cinema.business.account.InvalidCredentialsException;
+import vn.edu.uet.cinema.business.account.InvalidVerificationTokenException;
 import vn.edu.uet.cinema.business.auditorium.InvalidSeatLayoutException;
+import vn.edu.uet.cinema.business.booking.EmailNotVerifiedException;
 import vn.edu.uet.cinema.business.booking.InvalidBookingException;
 import vn.edu.uet.cinema.business.booking.SeatsTakenException;
 import vn.edu.uet.cinema.business.showtime.InvalidShowtimeException;
@@ -235,6 +237,20 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 	}
 
 	record ValidationError(String field, String message) {
+	}
+
+	@ExceptionHandler
+	ProblemDetail invalidVerificationToken(InvalidVerificationTokenException e) {
+		ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage());
+		problem.setProperty("code", "VERIFICATION_TOKEN_INVALID");
+		return problem;
+	}
+
+	@ExceptionHandler
+	ProblemDetail emailNotVerified(EmailNotVerifiedException e) {
+		ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, e.getMessage());
+		problem.setProperty("code", "EMAIL_NOT_VERIFIED");
+		return problem;
 	}
 
 	@ExceptionHandler

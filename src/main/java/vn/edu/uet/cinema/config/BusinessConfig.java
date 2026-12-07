@@ -1,5 +1,6 @@
 package vn.edu.uet.cinema.config;
 
+import java.time.Clock;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -20,13 +21,19 @@ import vn.edu.uet.cinema.business.movie.MovieService;
 import vn.edu.uet.cinema.business.showtime.SeatOccupancyReader;
 import vn.edu.uet.cinema.business.showtime.ShowtimeRepository;
 import vn.edu.uet.cinema.business.showtime.ShowtimeService;
+import vn.edu.uet.cinema.persistence.account.EmailVerificationProperties;
 import vn.edu.uet.cinema.persistence.booking.HoldQuotaProperties;
 
 /** Business services carry no Spring annotations (ADR 0001), so they are wired here. */
 @Configuration
 @EnableScheduling
-@EnableConfigurationProperties(HoldQuotaProperties.class)
+@EnableConfigurationProperties({HoldQuotaProperties.class, EmailVerificationProperties.class})
 class BusinessConfig {
+
+	@Bean
+	Clock applicationClock() {
+		return Clock.systemUTC();
+	}
 
 	@Bean
 	AccountService accountService(AccountRepository accounts, PasswordHasher passwordHasher) {

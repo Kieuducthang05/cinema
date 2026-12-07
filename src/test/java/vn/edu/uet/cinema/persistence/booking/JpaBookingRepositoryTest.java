@@ -11,6 +11,7 @@ import static org.mockito.Mockito.when;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.CannotAcquireLockException;
@@ -38,7 +39,7 @@ class JpaBookingRepositoryTest {
 
 	@Test
 	void bookingThatLosesADeadlockIsRetriedOnce() {
-		when(jpa.lockAccount(booking.customerId())).thenReturn(booking.customerId());
+		when(jpa.lockAccount(booking.customerId())).thenReturn(Optional.of(true));
 		when(jpa.saveAndFlush(any())).thenThrow(new CannotAcquireLockException("deadlock detected"))
 			.thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -48,7 +49,7 @@ class JpaBookingRepositoryTest {
 
 	@Test
 	void secondDeadlockIsAConflictThatDoesNotClaimTheSeatsAreTaken() {
-		when(jpa.lockAccount(booking.customerId())).thenReturn(booking.customerId());
+		when(jpa.lockAccount(booking.customerId())).thenReturn(Optional.of(true));
 		when(jpa.saveAndFlush(any())).thenThrow(new CannotAcquireLockException("deadlock detected"));
 
 		assertThatThrownBy(() -> repository.saveNew(booking, NOW)).isInstanceOf(ConflictException.class)
