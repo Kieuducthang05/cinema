@@ -1,6 +1,7 @@
 package vn.edu.uet.cinema.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -19,6 +20,7 @@ import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import vn.edu.uet.cinema.api.ratelimit.ApiRateLimiter;
 
 class ApiExceptionHandlerTest {
 
@@ -30,7 +32,7 @@ class ApiExceptionHandlerTest {
 		validator = new LocalValidatorFactoryBean();
 		validator.afterPropertiesSet();
 		mvc = org.springframework.test.web.servlet.setup.MockMvcBuilders.standaloneSetup(new ValidationController())
-			.setControllerAdvice(new ApiExceptionHandler())
+			.setControllerAdvice(new ApiExceptionHandler(mock(ApiRateLimiter.class)))
 			.setValidator(validator)
 			.build();
 	}

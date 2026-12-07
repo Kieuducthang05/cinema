@@ -6,25 +6,25 @@ Báo cáo ghi những thay đổi thực tế và kết quả đã xác minh. Đ
 
 | Trường | Giá trị |
 | --- | --- |
-| Lần cập nhật gần nhất | Chưa cập nhật |
-| Người phụ trách | Chưa phân công |
-| Nhánh hoặc PR | Chưa ghi |
-| Commit được kiểm thử | Chưa ghi |
-| Môi trường và cấu hình | Chưa ghi |
+| Lần cập nhật gần nhất | 2026-12-07 |
+| Người phụ trách | Codex thực hiện trên nhánh C |
+| Nhánh hoặc PR | `phase2-c` |
+| Commit được kiểm thử | Xem tệp minh chứng theo từng mốc |
+| Môi trường và cấu hình | Windows, Java 21, Maven, Docker và PostgreSQL 17 Testcontainers |
 
 ## C1 · Rate limit đăng nhập và đặt vé
 
 | Nội dung cần ghi | Kết quả thực tế |
 | --- | --- |
-| Phần đã thực hiện | Chưa ghi nhận |
-| File, API hoặc dữ liệu đã thay đổi | Chưa ghi nhận |
-| Quyết định thiết kế và lý do | Chưa ghi nhận |
-| PR và commit | Chưa ghi nhận |
+| Phần đã thực hiện | Đã bật rate limit login và tạo booking, có bộ đếm riêng cho resend. |
+| File, API hoặc dữ liệu đã thay đổi | `ApiRateLimiter`, `AccountController`, cấu hình MVC, Problem Details và OpenAPI. |
+| Quyết định thiết kế và lý do | Cửa sổ cố định theo khóa, kiểm tra nguyên tử trong một JVM, băm email đã chuẩn hóa. |
+| PR và commit | Commit C1 trên nhánh `phase2-c`, truy theo [tệp minh chứng](minh-chung/2026-12-07-C1-lan-01.md). |
 | Ca cần đối chiếu | CT-01, CT-02, CT-03 |
-| Kết quả kiểm thử và ngày chạy | Chưa chạy |
-| Liên kết bằng chứng | Chưa có |
-| Phần còn thiếu hoặc lỗi cần sửa | Chưa đánh giá |
-| Bước tiếp theo và người nhận | Chưa phân công |
+| Kết quả kiểm thử và ngày chạy | 2026-12-07 · 36/36 test PASS. CT-03 đã kiểm tra bộ đếm resend; kiểm tra route trong C3. |
+| Liên kết bằng chứng | [C1 · CT-01–CT-03](minh-chung/2026-12-07-C1-lan-01.md) |
+| Phần còn thiếu hoặc lỗi cần sửa | Chờ người duyệt. Kiểm tra cấu hình proxy trước khi dùng ở môi trường triển khai. |
+| Bước tiếp theo và người nhận | Nhóm dự án đối chiếu tiêu chí khi nghiệm thu. |
 
 ## C2 · Hạn mức tạo Hold
 
@@ -60,4 +60,4 @@ Thêm một dòng mỗi lần có thay đổi hoặc kết quả mới. Dùng li
 
 | Ngày | Mã việc | Việc đã làm và kết quả | Người thực hiện | PR hoặc bằng chứng | Việc còn lại |
 | --- | --- | --- | --- | --- | --- |
-| — | — | Chưa ghi nhận | — | — | — |
+| 2026-12-07 | C1 | Đã bật rate limit login và tạo booking, có bộ đếm riêng cho resend. | Codex | [Minh chứng](minh-chung/2026-12-07-C1-lan-01.md) | Chờ người duyệt. Kiểm tra cấu hình proxy trước khi dùng ở môi trường triển khai. |

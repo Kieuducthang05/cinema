@@ -7,3 +7,4 @@ Cấu hình ngưỡng theo môi trường, phản hồi 429/Retry-After, kiểm 
 | Ngày | Mã việc hoặc ca | Tệp hoặc link | Commit | Người chạy | Kết quả |
 | --- | --- | --- | --- | --- | --- |
 | — | — | Chưa có | — | — | Chưa chạy |
+| 2026-12-07 | C1 · CT-01–CT-03 | [2026-12-07-C1-lan-01.md](2026-12-07-C1-lan-01.md) | Commit thêm tệp | Codex | 36/36 test PASS. CT-03 đã kiểm tra bộ đếm resend; kiểm tra route trong C3. |

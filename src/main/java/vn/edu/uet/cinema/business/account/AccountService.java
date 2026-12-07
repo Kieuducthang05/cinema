@@ -20,7 +20,7 @@ public class AccountService {
 
 	/** Self-registration always creates a Customer; Admins are seeded, never registered. */
 	public Account registerCustomer(String email, String password, String fullName) {
-		String normalizedEmail = normalize(email);
+		String normalizedEmail = normalizeEmail(email);
 		if (accounts.existsByEmail(normalizedEmail)) {
 			throw new EmailTakenException();
 		}
@@ -33,7 +33,7 @@ public class AccountService {
 	 * restarting rotates it; the old password stops working.
 	 */
 	public void ensureAdmin(String email, String password) {
-		String normalizedEmail = normalize(email);
+		String normalizedEmail = normalizeEmail(email);
 		Optional<Account> existing = accounts.findByEmail(normalizedEmail);
 		if (existing.isPresent()) {
 			Account admin = existing.get();
@@ -55,7 +55,7 @@ public class AccountService {
 	}
 
 	public Account authenticate(String email, String password) {
-		Optional<Account> account = accounts.findByEmail(normalize(email));
+		Optional<Account> account = accounts.findByEmail(normalizeEmail(email));
 		// Always hash-compare so an unknown email takes as long as a wrong password (no account enumeration by timing).
 		boolean passwordMatches = passwordHasher.matches(password,
 			account.map(Account::passwordHash).orElse(dummyHash));
@@ -69,7 +69,7 @@ public class AccountService {
 		return accounts.findById(id).orElseThrow(() -> new NotFoundException("Account not found"));
 	}
 
-	private static String normalize(String email) {
+	public static String normalizeEmail(String email) {
 		return email.strip().toLowerCase(Locale.ROOT);
 	}
 }

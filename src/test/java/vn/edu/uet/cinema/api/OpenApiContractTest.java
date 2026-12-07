@@ -27,6 +27,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import vn.edu.uet.cinema.CinemaApplication;
+import vn.edu.uet.cinema.api.ratelimit.RateLimitWebConfig;
 import vn.edu.uet.cinema.business.account.AccountService;
 import vn.edu.uet.cinema.business.auditorium.AuditoriumService;
 import vn.edu.uet.cinema.business.booking.BookingService;
@@ -57,7 +58,7 @@ class OpenApiContractTest {
 		Map.entry("DELETE /api/bookings/{id}", "204"));
 	private static final Map<String, Set<String>> ERROR_MATRIX = Map.ofEntries(
 		Map.entry("POST /api/auth/register", Set.of("400", "401", "409")),
-		Map.entry("POST /api/auth/login", Set.of("400", "401")),
+		Map.entry("POST /api/auth/login", Set.of("400", "401", "429")),
 		Map.entry("GET /api/me", Set.of("401", "404")),
 		Map.entry("POST /api/cinemas", Set.of("400", "401", "403")),
 		Map.entry("GET /api/cinemas", Set.of("401")),
@@ -79,7 +80,7 @@ class OpenApiContractTest {
 		Map.entry("GET /api/showtimes/{id}/seats", Set.of("400", "401", "404", "409")),
 		Map.entry("POST /api/showtimes/{id}/cancellation", Set.of("400", "401", "403", "404", "409")),
 		Map.entry("DELETE /api/showtimes/{id}", Set.of("400", "401", "403", "404", "409")),
-		Map.entry("POST /api/bookings", Set.of("400", "401", "403", "404", "409")),
+		Map.entry("POST /api/bookings", Set.of("400", "401", "403", "404", "409", "429")),
 		Map.entry("GET /api/bookings", Set.of("401", "403")),
 		Map.entry("GET /api/bookings/{id}", Set.of("400", "401", "403", "404")),
 		Map.entry("POST /api/bookings/{id}/payment", Set.of("400", "401", "403", "404", "409")),
@@ -352,7 +353,7 @@ class OpenApiContractTest {
 		"vn.edu.uet.cinema.api.cinema",
 		"vn.edu.uet.cinema.api.movie",
 		"vn.edu.uet.cinema.api.showtime"})
-	@Import({ApiExceptionHandler.class, OpenApiConfig.class, SecurityConfig.class})
+	@Import({ApiExceptionHandler.class, OpenApiConfig.class, SecurityConfig.class, RateLimitWebConfig.class})
 	static class TestApplication {
 	}
 }

@@ -850,6 +850,9 @@
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         },
         "security": [
@@ -1013,6 +1016,9 @@
           },
           "400": {
             "$ref": "#/components/responses/LoginBadRequest"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimited"
           }
         }
       }
@@ -2092,6 +2098,10 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          "code": {
+            "type": "string",
+            "description": "Machine-readable error code, when provided."
           }
         },
         "required": [
@@ -2477,6 +2487,37 @@
                   "title": "Conflict",
                   "status": 409,
                   "detail": "Booking is EXPIRED, only a Pending Booking can be paid"
+                }
+              }
+            }
+          }
+        }
+      },
+      "RateLimited": {
+        "description": "A request rate limit was reached.",
+        "headers": {
+          "Retry-After": {
+            "description": "Seconds until the request can be retried.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ValidationProblem"
+            },
+            "examples": {
+              "rateLimited": {
+                "summary": "Rate limit reached",
+                "value": {
+                  "type": "about:blank",
+                  "title": "Too Many Requests",
+                  "status": 429,
+                  "detail": "Too many requests. Try again later.",
+                  "code": "RATE_LIMITED"
                 }
               }
             }

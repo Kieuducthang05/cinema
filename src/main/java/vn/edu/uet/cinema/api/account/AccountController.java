@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import vn.edu.uet.cinema.api.ratelimit.ApiRateLimiter;
 import vn.edu.uet.cinema.business.account.Account;
 import vn.edu.uet.cinema.business.account.AccountService;
 import vn.edu.uet.cinema.config.OpenApiConfig;
@@ -30,10 +32,12 @@ class AccountController {
 
 	private final AccountService accounts;
 	private final TokenIssuer tokens;
+	private final ApiRateLimiter limits;
 
-	AccountController(AccountService accounts, TokenIssuer tokens) {
+	AccountController(AccountService accounts, TokenIssuer tokens, ApiRateLimiter limits) {
 		this.accounts = accounts;
 		this.tokens = tokens;
+		this.limits = limits;
 	}
 
 	@PostMapping("/api/auth/register")
@@ -54,7 +58,8 @@ class AccountController {
 	@PostMapping("/api/auth/login")
 	@Operation(summary = "Log in", description = "Public login authenticates with email and password and returns a one-hour "
 		+ "Bearer token. Unknown email and wrong password share the same 401 response; login applies only nonblank validation.")
-	TokenResponse login(@Valid @RequestBody LoginRequest request) {
+	TokenResponse login(@Valid @RequestBody LoginRequest request, HttpServletRequest servlet) {
+		limits.login(servlet.getRemoteAddr(), request.email());
 		Account account = accounts.authenticate(request.email(), request.password());
 		return new TokenResponse(tokens.issue(account), "Bearer", TokenIssuer.TTL.toSeconds());
 	}

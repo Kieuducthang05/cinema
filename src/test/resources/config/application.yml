@@ -1,5 +1,9 @@
 # Merged over src/main/resources/application.yml for tests only.
 app:
+  rate-limit:
+    login-ip.requests: 1000
+    login-email.requests: 100
+    booking-ip.requests: 1000
   admin:
     password: admin12345
   jwt:

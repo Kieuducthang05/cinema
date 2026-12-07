@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.security.SecurityScheme;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.examples.Example;
+import io.swagger.v3.oas.models.headers.Header;
 import io.swagger.v3.oas.models.media.ArraySchema;
 import io.swagger.v3.oas.models.media.Content;
 import io.swagger.v3.oas.models.media.IntegerSchema;
@@ -39,7 +40,7 @@ public class OpenApiConfig {
 	private static final String PROBLEM_MEDIA_TYPE = "application/problem+json";
 	private static final Map<String, Set<String>> ERROR_RESPONSES = Map.ofEntries(
 		Map.entry("POST /api/auth/register", Set.of("400", "401", "409")),
-		Map.entry("POST /api/auth/login", Set.of("400", "401")),
+		Map.entry("POST /api/auth/login", Set.of("400", "401", "429")),
 		Map.entry("GET /api/me", Set.of("401", "404")),
 		Map.entry("POST /api/cinemas", Set.of("400", "401", "403")),
 		Map.entry("GET /api/cinemas", Set.of("401")),
@@ -61,7 +62,7 @@ public class OpenApiConfig {
 		Map.entry("GET /api/showtimes/{id}/seats", Set.of("400", "401", "404", "409")),
 		Map.entry("POST /api/showtimes/{id}/cancellation", Set.of("400", "401", "403", "404", "409")),
 		Map.entry("DELETE /api/showtimes/{id}", Set.of("400", "401", "403", "404", "409")),
-		Map.entry("POST /api/bookings", Set.of("400", "401", "403", "404", "409")),
+		Map.entry("POST /api/bookings", Set.of("400", "401", "403", "404", "409", "429")),
 		Map.entry("GET /api/bookings", Set.of("401", "403")),
 		Map.entry("GET /api/bookings/{id}", Set.of("400", "401", "403", "404")),
 		Map.entry("POST /api/bookings/{id}/payment", Set.of("400", "401", "403", "404", "409")),
@@ -138,6 +139,7 @@ public class OpenApiConfig {
 		problem.addProperty("detail", new StringSchema());
 		problem.addProperty("instance", new StringSchema());
 		problem.addProperty("errors", errors);
+		problem.addProperty("code", new StringSchema().description("Machine-readable error code, when provided."));
 		ArraySchema seatIds = new ArraySchema();
 		StringSchema seatId = new StringSchema();
 		seatId.setFormat("uuid");
@@ -184,6 +186,11 @@ public class OpenApiConfig {
 			Map.entry("movie", example("Movie not found", 404, "Movie not found")),
 			Map.entry("showtime", example("Showtime not found", 404, "Showtime not found")),
 			Map.entry("booking", example("Booking not found", 404, "Booking not found")))));
+		components.addResponses("RateLimited", problemResponse("A request rate limit was reached.",
+			Map.of("rateLimited", example("Rate limit reached", 429, "Too many requests. Try again later.",
+				Map.of("code", "RATE_LIMITED"))))
+			.addHeaderObject("Retry-After", new Header().description("Seconds until the request can be retried.")
+				.schema(new IntegerSchema().minimum(java.math.BigDecimal.ONE))));
 		components.addResponses("Conflict", problemResponse("The request conflicts with the current business state.",
 			Map.ofEntries(
 				Map.entry("emailTaken", example("Email already registered", 409, "Email already registered")),
@@ -241,6 +248,7 @@ public class OpenApiConfig {
 			case 403 -> "Forbidden";
 			case 404 -> "Not Found";
 			case 409 -> "Conflict";
+			case 429 -> "Too Many Requests";
 			default -> "Error";
 		});
 		value.put("status", status);
@@ -280,6 +288,7 @@ public class OpenApiConfig {
 						case "403" -> "Forbidden";
 						case "404" -> "NotFound";
 						case "409" -> "Conflict";
+						case "429" -> "RateLimited";
 						default -> throw new IllegalArgumentException("Unsupported documented status " + status);
 					};
 					operation.getResponses().putIfAbsent(status,
