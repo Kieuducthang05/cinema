@@ -16,6 +16,7 @@ import io.swagger.v3.oas.models.media.ObjectSchema;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.media.StringSchema;
 import io.swagger.v3.oas.models.responses.ApiResponse;
+import java.math.BigDecimal;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -186,11 +187,13 @@ public class OpenApiConfig {
 			Map.entry("movie", example("Movie not found", 404, "Movie not found")),
 			Map.entry("showtime", example("Showtime not found", 404, "Showtime not found")),
 			Map.entry("booking", example("Booking not found", 404, "Booking not found")))));
-		components.addResponses("RateLimited", problemResponse("A request rate limit was reached.",
-			Map.of("rateLimited", example("Rate limit reached", 429, "Too many requests. Try again later.",
-				Map.of("code", "RATE_LIMITED"))))
-			.addHeaderObject("Retry-After", new Header().description("Seconds until the request can be retried.")
-				.schema(new IntegerSchema().minimum(java.math.BigDecimal.ONE))));
+		Example rateLimited = example("Rate limit reached", 429, "Too many requests. Try again later.",
+			Map.of("code", "RATE_LIMITED"));
+		components.addResponses("RateLimited", throttled("A request rate limit was reached.",
+			Map.of("rateLimited", rateLimited)));
+		components.addResponses("BookingRateLimited", throttled("A request rate limit or Hold quota was reached.",
+			Map.of("rateLimited", rateLimited, "holdQuota", example("Hold quota reached", 429,
+				"Hold quota exceeded. Try again later.", Map.of("code", "HOLD_QUOTA_EXCEEDED")))));
 		components.addResponses("Conflict", problemResponse("The request conflicts with the current business state.",
 			Map.ofEntries(
 				Map.entry("emailTaken", example("Email already registered", 409, "Email already registered")),
@@ -210,6 +213,12 @@ public class OpenApiConfig {
 					"Customer already has a Pending Booking 550e8400-e29b-41d4-a716-446655440000")),
 				Map.entry("bookingState", example("Booking cannot be paid", 409,
 					"Booking is EXPIRED, only a Pending Booking can be paid")))));
+	}
+
+	private static ApiResponse throttled(String description, Map<String, Example> examples) {
+		return problemResponse(description, examples)
+			.addHeaderObject("Retry-After", new Header().description("Seconds until the request can be retried.")
+				.schema(new IntegerSchema().minimum(BigDecimal.ONE)));
 	}
 
 	private static ApiResponse problemResponse(String description, Map<String, Example> examples) {
@@ -288,7 +297,7 @@ public class OpenApiConfig {
 						case "403" -> "Forbidden";
 						case "404" -> "NotFound";
 						case "409" -> "Conflict";
-						case "429" -> "RateLimited";
+						case "429" -> "POST /api/bookings".equals(route) ? "BookingRateLimited" : "RateLimited";
 						default -> throw new IllegalArgumentException("Unsupported documented status " + status);
 					};
 					operation.getResponses().putIfAbsent(status,

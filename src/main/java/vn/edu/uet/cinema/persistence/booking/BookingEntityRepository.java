@@ -8,6 +8,7 @@ import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.transaction.annotation.Transactional;
 
 interface BookingEntityRepository extends JpaRepository<BookingEntity, UUID> {
 
@@ -37,6 +38,33 @@ interface BookingEntityRepository extends JpaRepository<BookingEntity, UUID> {
 	 */
 	@Query(nativeQuery = true, value = "select status from showtime where id = :showtimeId for share")
 	String lockShowtimeStatus(UUID showtimeId);
+
+	/** Serializes Hold creation per account while remaining compatible with foreign-key KEY SHARE locks. */
+	@Query(nativeQuery = true, value = "select id from account where id = :accountId for no key update")
+	UUID lockAccount(UUID accountId);
+
+	@Query(nativeQuery = true, value = """
+		select created_at from hold_created
+		where account_id = :accountId and created_at > :cutoff
+		order by created_at desc offset :skip limit 1
+		""")
+	Optional<Instant> quotaBoundary(UUID accountId, Instant cutoff, int skip);
+
+	@Modifying
+	@Query(nativeQuery = true, value = """
+		insert into hold_created (account_id, booking_id, created_at) values (:accountId, :bookingId, :createdAt)
+		""")
+	void recordHold(UUID accountId, UUID bookingId, Instant createdAt);
+
+	@Modifying
+	@Transactional
+	@Query(nativeQuery = true, value = """
+		delete from hold_created where booking_id in (
+			select booking_id from hold_created where created_at <= :cutoff
+			order by created_at limit 10000 for update skip locked
+		)
+		""")
+	int pruneHoldHistory(Instant cutoff);
 
 	/** Lapsed Holds on these Seats, and the Customer's own lapsed one. booked_seat rows go by ON DELETE CASCADE. */
 	@Modifying

@@ -1,3 +1,5 @@
 app:
   rate-limit:
     enabled: false
+  hold-quota:
+    enabled: false

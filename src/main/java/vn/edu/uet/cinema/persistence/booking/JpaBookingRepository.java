@@ -2,7 +2,9 @@ package vn.edu.uet.cinema.persistence.booking;
 
 import static vn.edu.uet.cinema.persistence.ConstraintViolations.hasConstraint;
 
+import java.time.Duration;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -10,13 +12,17 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.PessimisticLockingFailureException;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionOperations;
 import vn.edu.uet.cinema.business.ConflictException;
+import vn.edu.uet.cinema.business.NotFoundException;
+import vn.edu.uet.cinema.business.RequestLimitExceededException;
 import vn.edu.uet.cinema.business.booking.BookedSeat;
 import vn.edu.uet.cinema.business.booking.Booking;
 import vn.edu.uet.cinema.business.booking.BookingRepository;
+import vn.edu.uet.cinema.business.booking.BookingStatus;
 import vn.edu.uet.cinema.business.booking.SeatsTakenException;
 
 @Repository
@@ -24,10 +30,12 @@ class JpaBookingRepository implements BookingRepository {
 
 	private final BookingEntityRepository jpa;
 	private final TransactionOperations transaction;
+	private final HoldQuotaProperties quota;
 
-	JpaBookingRepository(BookingEntityRepository jpa, TransactionOperations transaction) {
+	JpaBookingRepository(BookingEntityRepository jpa, TransactionOperations transaction, HoldQuotaProperties quota) {
 		this.jpa = jpa;
 		this.transaction = transaction;
+		this.quota = quota;
 	}
 
 	@Override
@@ -52,11 +60,11 @@ class JpaBookingRepository implements BookingRepository {
 	@Override
 	public Booking saveNew(Booking booking, Instant now) {
 		try {
-			return insert(booking, now);
+			return insert(booking, now.truncatedTo(ChronoUnit.MICROS));
 		} catch (PessimisticLockingFailureException deadlock) {
 			// Overlapping lapsed-Hold deletes can deadlock even when the two Bookings want different Seats.
 			try {
-				return insert(booking, now);
+				return insert(booking, now.truncatedTo(ChronoUnit.MICROS));
 			} catch (PessimisticLockingFailureException again) {
 				throw new ConflictException("Seats are being booked by others right now, try again");
 			}
@@ -70,8 +78,16 @@ class JpaBookingRepository implements BookingRepository {
 				if ("CANCELLED".equals(jpa.lockShowtimeStatus(booking.showtimeId()))) {
 					throw new ConflictException("Showtime is Cancelled");
 				}
+				boolean hold = booking.status() == BookingStatus.PENDING;
+				if (hold) {
+					checkNewHold(booking.customerId(), now);
+				}
 				jpa.deleteLapsedHolds(booking.customerId(), booking.showtimeId(), seatIds, now);
-				return jpa.saveAndFlush(BookingEntity.from(booking)).toBooking();
+				Booking saved = jpa.saveAndFlush(BookingEntity.from(booking)).toBooking();
+				if (hold) {
+					jpa.recordHold(booking.customerId(), booking.id(), now);
+				}
+				return saved;
 			});
 		} catch (DataIntegrityViolationException e) {
 			// The insert that loses the race fails here (ADR 0004).
@@ -90,6 +106,26 @@ class JpaBookingRepository implements BookingRepository {
 			}
 			throw e;
 		}
+	}
+
+	private void checkNewHold(UUID accountId, Instant now) {
+		if (jpa.lockAccount(accountId) == null) {
+			throw new NotFoundException("Account not found");
+		}
+		jpa.findLivePending(accountId, now).ifPresent(pending -> {
+			throw new ConflictException("Customer already has a Pending Booking " + pending.toBooking().id());
+		});
+		if (quota.enabled()) {
+			jpa.quotaBoundary(accountId, now.minus(quota.window()), quota.limit() - 1).ifPresent(boundary -> {
+				throw new RequestLimitExceededException("HOLD_QUOTA_EXCEEDED", "Hold quota exceeded. Try again later.",
+					Duration.between(now, boundary.plus(quota.window())));
+			});
+		}
+	}
+
+	@Scheduled(initialDelayString = "PT1H", fixedDelayString = "PT1H")
+	public void pruneHoldHistory() {
+		jpa.pruneHoldHistory(Instant.now().minus(quota.retention()));
 	}
 
 	@Override

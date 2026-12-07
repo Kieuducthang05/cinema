@@ -852,7 +852,7 @@
             "$ref": "#/components/responses/BadRequest"
           },
           "429": {
-            "$ref": "#/components/responses/RateLimited"
+            "$ref": "#/components/responses/BookingRateLimited"
           }
         },
         "security": [
@@ -2518,6 +2518,47 @@
                   "status": 429,
                   "detail": "Too many requests. Try again later.",
                   "code": "RATE_LIMITED"
+                }
+              }
+            }
+          }
+        }
+      },
+      "BookingRateLimited": {
+        "description": "A request rate limit or Hold quota was reached.",
+        "headers": {
+          "Retry-After": {
+            "description": "Seconds until the request can be retried.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ValidationProblem"
+            },
+            "examples": {
+              "rateLimited": {
+                "summary": "Rate limit reached",
+                "value": {
+                  "type": "about:blank",
+                  "title": "Too Many Requests",
+                  "status": 429,
+                  "detail": "Too many requests. Try again later.",
+                  "code": "RATE_LIMITED"
+                }
+              },
+              "holdQuota": {
+                "summary": "Hold quota reached",
+                "value": {
+                  "type": "about:blank",
+                  "title": "Too Many Requests",
+                  "status": 429,
+                  "detail": "Hold quota exceeded. Try again later.",
+                  "code": "HOLD_QUOTA_EXCEEDED"
                 }
               }
             }

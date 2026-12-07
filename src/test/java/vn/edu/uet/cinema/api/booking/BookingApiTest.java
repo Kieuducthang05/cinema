@@ -2,10 +2,12 @@ package vn.edu.uet.cinema.api.booking;
 
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.matchesPattern;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -240,6 +242,25 @@ class BookingApiTest {
 			.andExpect(jsonPath("$.paths['/api/bookings/{id}'].get.security[0].bearerAuth").exists())
 			.andExpect(jsonPath("$.paths['/api/bookings/{id}'].delete.security[0].bearerAuth").exists())
 			.andExpect(jsonPath("$.paths['/api/bookings/{id}/payment'].post.security[0].bearerAuth").exists());
+	}
+
+	@Test
+	void abandonedBookingsKeepTheirQuotaAndTheFourthHasItsOwnProblemCode() throws Exception {
+		Auditorium hall = auditorium();
+		UUID showtimeId = showtime(hall);
+		UUID seatId = hall.seats().getFirst().id();
+		String token = customer();
+		for (int i = 0; i < 3; i++) {
+			String id = hold(token, showtimeId, seatId);
+			mvc.perform(delete("/api/bookings/" + id).header("Authorization", "Bearer " + token))
+				.andExpect(status().isNoContent());
+		}
+		mvc.perform(post("/api/bookings").header("Authorization", "Bearer " + token)
+				.contentType(MediaType.APPLICATION_JSON).content(bookingJson(showtimeId, seatId)))
+			.andExpect(status().isTooManyRequests())
+			.andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+			.andExpect(header().string("Retry-After", matchesPattern("[1-9][0-9]*")))
+			.andExpect(jsonPath("$.code").value("HOLD_QUOTA_EXCEEDED"));
 	}
 
 	private Auditorium auditorium() {

@@ -15,14 +15,17 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import vn.edu.uet.cinema.TestcontainersConfiguration;
 import vn.edu.uet.cinema.business.ConflictException;
 import vn.edu.uet.cinema.business.NotFoundException;
+import vn.edu.uet.cinema.business.RequestLimitExceededException;
 import vn.edu.uet.cinema.business.account.AccountService;
 import vn.edu.uet.cinema.business.auditorium.Auditorium;
 import vn.edu.uet.cinema.business.auditorium.AuditoriumService;
@@ -46,6 +49,7 @@ class BookingPersistenceTest {
 
 	@Autowired BookingService bookings;
 	@Autowired BookingRepository repository;
+	@Autowired JdbcTemplate jdbc;
 	@Autowired SeatOccupancyReader occupancy;
 	@Autowired AccountService accounts;
 	@Autowired MovieService movies;
@@ -291,6 +295,101 @@ class BookingPersistenceTest {
 				.map(Booking::status).toList();
 			assertThat(left).as("round %d", round).doesNotContain(BookingStatus.PENDING, BookingStatus.CONFIRMED);
 		}
+	}
+
+	@Test
+	void abandonedAndLapsedHoldsCountUntilTheExactWindowBoundary() {
+		Auditorium hall = auditorium();
+		UUID customer = customer();
+		UUID showtime = showtime(hall);
+		UUID seat = hall.seats().getFirst().id();
+		Instant initial = now.truncatedTo(ChronoUnit.SECONDS);
+
+		Booking lapsed = bookings.book(customer, showtime, List.of(seat), initial);
+		for (int minute : List.of(11, 12)) {
+			Booking hold = bookings.book(customer, showtime, List.of(seat), initial.plus(minute, ChronoUnit.MINUTES));
+			bookings.abandon(customer, hold.id());
+		}
+		assertThat(repository.findById(lapsed.id())).isEmpty();
+		assertThat(historyCount(customer)).isEqualTo(3);
+		assertThatThrownBy(() -> bookings.book(customer, showtime, List.of(seat), initial.plusSeconds(1799)))
+			.isInstanceOfSatisfying(RequestLimitExceededException.class, e -> {
+				assertThat(e.code()).isEqualTo("HOLD_QUOTA_EXCEEDED");
+				assertThat(e.retryAfter()).isEqualTo(1);
+			});
+		bookings.book(customer, showtime, List.of(seat), initial.plusSeconds(1800));
+		assertThat(historyCount(customer)).isEqualTo(4);
+	}
+
+	@Test
+	void failedSeatInsertDoesNotUseQuotaAndConcurrentFinalTurnCommitsOnlyOnce() throws Exception {
+		Auditorium hall = auditorium();
+		UUID firstShowtime = showtime(hall);
+		Auditorium secondHall = auditorium();
+		UUID secondShowtime = showtime(secondHall);
+		UUID customer = customer();
+		UUID seat = hall.seats().getFirst().id();
+		for (int i = 0; i < 2; i++) {
+			Booking hold = bookings.book(customer, firstShowtime, List.of(seat), now);
+			bookings.abandon(customer, hold.id());
+		}
+		bookings.book(customer(), firstShowtime, List.of(seat), now);
+		assertThatThrownBy(() -> bookings.book(customer, firstShowtime, List.of(seat), now))
+			.isInstanceOf(SeatsTakenException.class);
+		assertThat(historyCount(customer)).isEqualTo(2);
+		// The same account competes across showtimes, so the shared lock is the account row.
+		UUID otherSeat = secondHall.seats().getFirst().id();
+		var attempts = List.of(
+			new Booking(UUID.randomUUID(), customer, firstShowtime, BookingStatus.PENDING, now,
+				now.plusSeconds(600), List.of(new BookedSeat(hall.seats().get(1).id(), 100_000))),
+			new Booking(UUID.randomUUID(), customer, secondShowtime, BookingStatus.PENDING, now,
+				now.plusSeconds(600), List.of(new BookedSeat(otherSeat, 100_000))));
+		CountDownLatch start = new CountDownLatch(1);
+		try (var pool = Executors.newFixedThreadPool(2)) {
+			var results = attempts.stream().map(attempt -> pool.submit(() -> {
+				start.await();
+				try {
+					return repository.saveNew(attempt, now);
+				} catch (ConflictException e) {
+					return null;
+				}
+			})).toList();
+			start.countDown();
+			var winner = new java.util.ArrayList<Booking>();
+			for (var result : results) {
+				Booking saved = result.get(10, TimeUnit.SECONDS);
+				if (saved != null) {
+					winner.add(saved);
+				}
+			}
+			assertThat(winner).hasSize(1);
+			assertThat(historyCount(customer)).isEqualTo(3);
+			bookings.abandon(customer, winner.getFirst().id());
+		}
+		assertThatThrownBy(() -> bookings.book(customer, firstShowtime, List.of(hall.seats().get(1).id()), now))
+			.isInstanceOf(RequestLimitExceededException.class);
+	}
+
+	@Test
+	void cancellationPreservesHistoryAndPruningKeepsCurrentRows() {
+		Auditorium hall = auditorium();
+		UUID showtime = showtime(hall);
+		UUID customer = customer();
+		UUID seat = hall.seats().getFirst().id();
+		bookings.book(customer, showtime, List.of(seat), now.minus(8, ChronoUnit.DAYS));
+		Booking hold = bookings.book(customer, showtime, List.of(seat), now);
+		showtimes.cancel(showtime, CancellationReason.EMERGENCY, null, now);
+		assertThat(repository.findById(hold.id())).isEmpty();
+		assertThat(historyCount(customer)).isEqualTo(2);
+
+		((JpaBookingRepository) repository).pruneHoldHistory();
+		assertThat(historyCount(customer)).isEqualTo(1);
+		assertThat(jdbc.queryForObject("select count(*) from hold_created where booking_id = ?", Integer.class,
+			hold.id())).isEqualTo(1);
+	}
+
+	private int historyCount(UUID customer) {
+		return jdbc.queryForObject("select count(*) from hold_created where account_id = ?", Integer.class, customer);
 	}
 
 	private UUID customer() {

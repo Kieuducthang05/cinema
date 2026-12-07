@@ -30,15 +30,15 @@ Báo cáo ghi những thay đổi thực tế và kết quả đã xác minh. Đ
 
 | Nội dung cần ghi | Kết quả thực tế |
 | --- | --- |
-| Phần đã thực hiện | Chưa ghi nhận |
-| File, API hoặc dữ liệu đã thay đổi | Chưa ghi nhận |
-| Quyết định thiết kế và lý do | Chưa ghi nhận |
-| PR và commit | Chưa ghi nhận |
+| Phần đã thực hiện | Đã áp dụng quota Hold trượt trên PostgreSQL và dọn lịch sử theo thời hạn lưu. |
+| File, API hoặc dữ liệu đã thay đổi | Migration V10, transaction của `JpaBookingRepository`, cấu hình quota và OpenAPI booking. |
+| Quyết định thiết kế và lý do | Khóa suất rồi khóa hàng account bằng FOR NO KEY UPDATE. Booking, ghế và lượt quota commit cùng giao dịch. |
+| PR và commit | Commit C2 trên nhánh `phase2-c`, truy theo [tệp minh chứng](minh-chung/2026-12-07-C2-lan-01.md). |
 | Ca cần đối chiếu | CT-04, CT-05 |
-| Kết quả kiểm thử và ngày chạy | Chưa chạy |
-| Liên kết bằng chứng | Chưa có |
-| Phần còn thiếu hoặc lỗi cần sửa | Chưa đánh giá |
-| Bước tiếp theo và người nhận | Chưa phân công |
+| Kết quả kiểm thử và ngày chạy | 2026-12-07 · 36/36 test PASS, có kiểm tra cạnh tranh và rollback trên PostgreSQL. |
+| Liên kết bằng chứng | [C2 · CT-04–CT-05](minh-chung/2026-12-07-C2-lan-01.md) |
+| Phần còn thiếu hoặc lỗi cần sửa | Chờ nghiệm thu và chạy lại với giao dịch B2 sau khi tích hợp. |
+| Bước tiếp theo và người nhận | Nhóm dự án đối chiếu tiêu chí khi nghiệm thu. |
 
 ## C3 · Xác minh email
 
@@ -61,3 +61,4 @@ Thêm một dòng mỗi lần có thay đổi hoặc kết quả mới. Dùng li
 | Ngày | Mã việc | Việc đã làm và kết quả | Người thực hiện | PR hoặc bằng chứng | Việc còn lại |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-07 | C1 | Đã bật rate limit login và tạo booking, có bộ đếm riêng cho resend. | Codex | [Minh chứng](minh-chung/2026-12-07-C1-lan-01.md) | Chờ người duyệt. Kiểm tra cấu hình proxy trước khi dùng ở môi trường triển khai. |
+| 2026-12-07 | C2 | Đã áp dụng quota Hold trượt trên PostgreSQL và dọn lịch sử theo thời hạn lưu. | Codex | [Minh chứng](minh-chung/2026-12-07-C2-lan-01.md) | Chờ nghiệm thu và chạy lại với giao dịch B2 sau khi tích hợp. |

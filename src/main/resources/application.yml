@@ -30,6 +30,11 @@ app:
     booking-ip: { requests: 60, window: 1m }
     booking-customer: { requests: 10, window: 1m }
     resend-customer: { requests: 3, window: 1h }
+  hold-quota:
+    enabled: true
+    limit: 3
+    window: 30m
+    retention: 7d
   admin:
     email: ${ADMIN_EMAIL:admin@cinema.local}
     password: ${ADMIN_PASSWORD}

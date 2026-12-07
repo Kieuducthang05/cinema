@@ -8,6 +8,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -30,12 +31,14 @@ class JpaBookingRepositoryTest {
 
 	private final BookingEntityRepository jpa = mock(BookingEntityRepository.class);
 	private final JpaBookingRepository repository = new JpaBookingRepository(jpa,
-		TransactionOperations.withoutTransaction());
+		TransactionOperations.withoutTransaction(),
+		new HoldQuotaProperties(true, 3, Duration.ofMinutes(30), Duration.ofDays(7)));
 	private final Booking booking = new Booking(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(),
 		BookingStatus.PENDING, NOW, NOW.plusSeconds(600), List.of(new BookedSeat(UUID.randomUUID(), 100_000)));
 
 	@Test
 	void bookingThatLosesADeadlockIsRetriedOnce() {
+		when(jpa.lockAccount(booking.customerId())).thenReturn(booking.customerId());
 		when(jpa.saveAndFlush(any())).thenThrow(new CannotAcquireLockException("deadlock detected"))
 			.thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -45,6 +48,7 @@ class JpaBookingRepositoryTest {
 
 	@Test
 	void secondDeadlockIsAConflictThatDoesNotClaimTheSeatsAreTaken() {
+		when(jpa.lockAccount(booking.customerId())).thenReturn(booking.customerId());
 		when(jpa.saveAndFlush(any())).thenThrow(new CannotAcquireLockException("deadlock detected"));
 
 		assertThatThrownBy(() -> repository.saveNew(booking, NOW)).isInstanceOf(ConflictException.class)
