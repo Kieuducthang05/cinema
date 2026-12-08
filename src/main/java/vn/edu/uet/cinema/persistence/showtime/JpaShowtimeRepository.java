@@ -52,7 +52,6 @@ class JpaShowtimeRepository implements ShowtimeRepository {
 	@Transactional
 	public void deleteById(UUID id, Instant now) {
 		try {
-			jpa.deleteLapsedHolds(id, now);
 			jpa.deleteById(id);
 			jpa.flush();
 		} catch (DataIntegrityViolationException e) {
@@ -69,9 +68,12 @@ class JpaShowtimeRepository implements ShowtimeRepository {
 		if (jpa.cancel(id, cancellation.reason().name(), cancellation.note(), now) == 0) {
 			return false;
 		}
-		// Delete before refunding: a payment that commits in between is then refunded, never left Confirmed.
-		jpa.deletePendingBookings(id);
-		jpa.refundConfirmedBookings(id);
+		// Cancel pending before confirmed: a payment that commits in between is then refunded, never left Confirmed.
+		jpa.cancelPendingBookings(id);
+		jpa.createRefundRequestsForConfirmedGatewayBookings(id, now);
+		jpa.cancelConfirmedGatewayBookings(id);
+		jpa.refundConfirmedLegacyBookings(id);
+		jpa.releaseBookedSeatsForCancelledOrRefunded(id);
 		return true;
 	}
 

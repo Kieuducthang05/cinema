@@ -95,8 +95,8 @@ class ShowtimeServiceTest {
 			scheduled.startsAt(), scheduled.endsAt(), scheduled.basePrice(), ShowtimeStatus.CANCELLED,
 			new Cancellation(CancellationReason.EMERGENCY, "Fire alarm")));
 		assertThat(service.get(scheduled.id())).isEqualTo(cancelled);
-		assertThat(repository.bookingRows).doesNotContainKey(pending.id());
-		assertThat(repository.bookingRows.get(confirmed.id()).status()).isEqualTo(BookingStatus.REFUNDED);
+		assertThat(repository.bookingRows.get(pending.id()).status()).isEqualTo(BookingStatus.CANCELLED);
+		assertThat(repository.bookingRows.get(confirmed.id()).status()).isEqualTo(BookingStatus.CANCELLED);
 	}
 
 	@Test
@@ -143,18 +143,20 @@ class ShowtimeServiceTest {
 	}
 
 	@Test
-	void deletingAtAFixedTimeRemovesLapsedHoldsButALiveHoldBlocks() {
+	void showtimeWithLapsedOrLiveBookingCannotBeDeletedToPreserveHistory() {
 		Instant now = Instant.parse("2026-10-01T13:00:00Z");
+		Showtime emptyShowtime = scheduled();
 		Showtime lapsedOnly = scheduled();
-		Booking lapsed = booking(lapsedOnly, BookingStatus.PENDING, now.minusSeconds(1));
+		booking(lapsedOnly, BookingStatus.PENDING, now.minusSeconds(1));
 		Showtime held = scheduled();
 		booking(held, BookingStatus.PENDING, now.plusSeconds(1));
 
-		service.delete(lapsedOnly.id(), now);
+		service.delete(emptyShowtime.id(), now);
 
-		assertThatThrownBy(() -> service.get(lapsedOnly.id())).isInstanceOf(NotFoundException.class);
-		assertThat(repository.bookingRows).doesNotContainKey(lapsed.id());
+		assertThatThrownBy(() -> service.get(emptyShowtime.id())).isInstanceOf(NotFoundException.class);
+		assertThatThrownBy(() -> service.delete(lapsedOnly.id(), now)).isInstanceOf(ConflictException.class);
 		assertThatThrownBy(() -> service.delete(held.id(), now)).isInstanceOf(ConflictException.class);
+		assertThat(service.get(lapsedOnly.id())).isEqualTo(lapsedOnly);
 		assertThat(service.get(held.id())).isEqualTo(held);
 	}
 

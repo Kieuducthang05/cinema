@@ -9,8 +9,8 @@ Báo cáo ghi những thay đổi thực tế và kết quả đã xác minh. Đ
 | Lần cập nhật gần nhất | 2026-12-08 |
 | Người phụ trách | Đang thực hiện (nhánh `phase2-b`) |
 | Nhánh hoặc PR | `phase2-b` |
-| Commit được kiểm thử | `17e6b66` (working tree chưa commit) |
-| Môi trường và cấu hình | Windows 11, Java 21, `PAYMENT_PROVIDER=fake`, `workers.enabled=false`, `redis.enabled=false` |
+| Commit được kiểm thử | `0ab24ab` (working tree chưa commit) |
+| Môi trường và cấu hình | Windows 11, Java 21, Docker 28.5.1 (Testcontainers PostgreSQL 17), `PAYMENT_PROVIDER=fake`, `workers.enabled=false`, `redis.enabled=false` |
 
 ## B1 · Chốt sandbox và hợp đồng adapter
 
@@ -30,15 +30,15 @@ Báo cáo ghi những thay đổi thực tế và kết quả đã xác minh. Đ
 
 | Nội dung cần ghi | Kết quả thực tế |
 | --- | --- |
-| Phần đã thực hiện | Chưa ghi nhận |
-| File, API hoặc dữ liệu đã thay đổi | Chưa ghi nhận |
-| Quyết định thiết kế và lý do | Chưa ghi nhận |
-| PR và commit | Chưa ghi nhận |
+| Phần đã thực hiện | Hoàn thành Flyway `V10__add_payment_and_booking_history.sql`, tách `booking_item` (lịch sử) khỏi `booked_seat` (chiếm ghế), chấm dứt xóa vật lý `booking` ở 4 đường xử lý, thêm `EXPIRED`/`CANCELLED`/`payment_source`, cài đặt `PaymentAttemptEntity`, `PaymentEventEntity`, `RefundRequestEntity` và 3 `Jpa*Repository` adapters; cập nhật `JpaShowtimeRepository.cancel` phân biệt `GATEWAY` vs `LEGACY_SIMULATED`. |
+| File, API hoặc dữ liệu đã thay đổi | `V10__add_payment_and_booking_history.sql`, `BookingStatus`, `BookingRepository`, `BookingService`, `BookingEntity`, `BookingEntityRepository`, `JpaBookingRepository`, `ShowtimeEntityRepository`, `JpaShowtimeRepository`, `persistence/payment/*` (9 files mới), `PaymentMigrationAndPersistenceTest` và 7 file test đồng bộ hành vi lịch sử. |
+| Quyết định thiết kế và lý do | Giữ nguyên `V1`–`V9`; dùng CTE `expireLapsedHolds` chuyển `PENDING → EXPIRED` và xóa `booked_seat` nguyên tử; giữ `409 Conflict` khi xóa suất chiếu có lịch sử booking theo ADR 0006 & `07-quyet-dinh-chung-ac-b.md`. |
+| PR và commit | Working tree trên nhánh `phase2-b` (HEAD `0ab24ab`) |
 | Ca cần đối chiếu | BT-02, BT-06 |
-| Kết quả kiểm thử và ngày chạy | Chưa chạy |
-| Liên kết bằng chứng | Chưa có |
-| Phần còn thiếu hoặc lỗi cần sửa | Chưa đánh giá |
-| Bước tiếp theo và người nhận | Chưa phân công |
+| Kết quả kiểm thử và ngày chạy | `2026-12-08`: `mvn -B verify "-DforkCount=0"` PASS **143/143** tests trên Testcontainers PostgreSQL (`PaymentMigrationAndPersistenceTest` 4/4, `BookingPersistenceTest` 12/12, `ShowtimePersistenceTest` 11/11, `ArchitectureTest` 2/2, `OpenApiContractTest` 5/5). |
+| Liên kết bằng chứng | [`2026-12-08-BT-02-lan-01.md`](minh-chung/2026-12-08-BT-02-lan-01.md) |
+| Phần còn thiếu hoặc lỗi cần sửa | Sẵn sàng review B2 (ranh giới transaction & lock ordering A/C). |
+| Bước tiếp theo và người nhận | Triển khai B3 (`PaymentService` checkout/get, `PaymentController`, `JpaPaymentTransactionAdapter`, `BT-03`, `BT-04`). |
 
 ## B3 · Khởi tạo và đọc trạng thái thanh toán
 
@@ -89,3 +89,4 @@ Thêm một dòng mỗi lần có thay đổi hoặc kết quả mới. Dùng li
 | Ngày | Mã việc | Việc đã làm và kết quả | Người thực hiện | PR hoặc bằng chứng | Việc còn lại |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-08 | B1 (và cơ sở B2) | Hoàn thiện `PaymentGateway`, `FakePaymentAdapter`, `PaymentConfig`, `payment-provider-contract.md`, bổ sung B2 repository ports; chạy `BT-01` + `ArchitectureTest` + `OpenApiContractTest` PASS (39/39) | Nostagi | [`2026-12-08-BT-01-lan-01.md`](minh-chung/2026-12-08-BT-01-lan-01.md) | Triển khai B2 (Flyway `V10`, `booking_item`/`booked_seat`, `BT-02`) |
+| 2026-12-08 | B2 | Hoàn thiện `V10`, tách `booking_item`/`booked_seat`, bỏ xóa vật lý `booking`, cài đặt JPA payment/event/refund adapters; chạy `mvn -B verify` PASS 143/143 trên Testcontainers PostgreSQL | Nostagi | [`2026-12-08-BT-02-lan-01.md`](minh-chung/2026-12-08-BT-02-lan-01.md) | Review ranh giới A/C và triển khai B3 (`BT-03`, `BT-04`) |

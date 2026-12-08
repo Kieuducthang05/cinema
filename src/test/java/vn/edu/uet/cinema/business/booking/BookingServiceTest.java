@@ -122,7 +122,10 @@ class BookingServiceTest {
 
 		Booking again = service.book(customerId, showtime.id(), List.of(standard.id()), later);
 
-		assertThat(service.list(customerId)).containsExactly(again);
+		assertThat(service.list(customerId)).extracting(Booking::id, Booking::status)
+			.containsExactlyInAnyOrder(
+				org.assertj.core.groups.Tuple.tuple(again.id(), BookingStatus.PENDING),
+				org.assertj.core.groups.Tuple.tuple(lapsed.id(), BookingStatus.EXPIRED));
 	}
 
 	@Test
@@ -139,13 +142,14 @@ class BookingServiceTest {
 	}
 
 	@Test
-	void seatWhoseHoldLapsedIsFreeAgainAndTheLapsedHoldIsRemoved() {
+	void seatWhoseHoldLapsedIsFreeAgainAndTheLapsedHoldIsMarkedExpired() {
 		Booking lapsed = service.book(UUID.randomUUID(), showtime.id(), List.of(standard.id()), NOW);
 		Instant later = lapsed.expiresAt();
 
 		service.book(customerId, showtime.id(), List.of(standard.id()), later);
 
-		assertThat(repository.findById(lapsed.id())).isEmpty();
+		assertThat(repository.findById(lapsed.id())).get().extracting(Booking::status)
+			.isEqualTo(BookingStatus.EXPIRED);
 	}
 
 	@Test
@@ -251,7 +255,7 @@ class BookingServiceTest {
 
 		service.abandon(customerId, pending.id());
 
-		assertThatThrownBy(() -> service.get(customerId, pending.id())).isInstanceOf(NotFoundException.class);
+		assertThat(service.get(customerId, pending.id()).status()).isEqualTo(BookingStatus.CANCELLED);
 		assertThatThrownBy(() -> service.abandon(customerId, confirmed.id())).isInstanceOf(ConflictException.class);
 		assertThat(service.get(customerId, confirmed.id())).isEqualTo(confirmed);
 	}
@@ -266,19 +270,20 @@ class BookingServiceTest {
 	}
 
 	@Test
-	void abandoningABookingThatVanishedMeanwhileIsNotFound() {
+	void abandoningABookingThatWasUpdatedMeanwhileIsConflict() {
 		Booking pending = stored(BookingStatus.PENDING, NOW.plusSeconds(60));
-		// Someone else deletes it between our read and our delete.
+		// Someone else cancels it between our read and our conditional update.
 		InMemoryBookings racing = new InMemoryBookings(showtimeRows) {
 			@Override
-			public boolean deletePending(UUID id) {
-				super.deletePending(id);
+			public boolean cancelPending(UUID id) {
+				super.cancelPending(id);
 				return false;
 			}
 		};
 
 		assertThatThrownBy(() -> new BookingService(showtimes, racing).abandon(customerId, pending.id()))
-			.isInstanceOf(NotFoundException.class);
+			.isInstanceOf(ConflictException.class)
+			.hasMessageContaining("CANCELLED");
 	}
 
 	private Booking stored(BookingStatus status, Instant expiresAt) {

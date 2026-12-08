@@ -26,13 +26,6 @@ interface ShowtimeEntityRepository extends JpaRepository<ShowtimeEntity, UUID> {
 		""")
 	boolean existsOverlapping(UUID auditoriumId, Instant startsAt, Instant endsAt);
 
-	/** ADR 0004: lapsed Holds never block deleting their Showtime. booked_seat rows go by ON DELETE CASCADE. */
-	@Modifying
-	@Query(nativeQuery = true, value = """
-		delete from booking where showtime_id = :showtimeId and status = 'PENDING' and expires_at <= :now
-		""")
-	void deleteLapsedHolds(UUID showtimeId, Instant now);
-
 	@Modifying
 	@Query(nativeQuery = true, value = """
 		update showtime set status = 'CANCELLED', cancellation_reason = :reason, cancellation_note = :note
@@ -40,16 +33,67 @@ interface ShowtimeEntityRepository extends JpaRepository<ShowtimeEntity, UUID> {
 		""")
 	int cancel(UUID id, String reason, String note, Instant now);
 
-	/** Expired ones too: they are stored as PENDING. booked_seat rows go by ON DELETE CASCADE. */
+	/** Expired ones too: they are stored as PENDING. History is preserved; booked_seat is released separately. */
 	@Modifying
-	@Query(nativeQuery = true, value = "delete from booking where showtime_id = :showtimeId and status = 'PENDING'")
-	void deletePendingBookings(UUID showtimeId);
+	@Query(nativeQuery = true, value = """
+		update booking set status = 'CANCELLED' where showtime_id = :showtimeId and status = 'PENDING'
+		""")
+	void cancelPendingBookings(UUID showtimeId);
 
 	@Modifying
 	@Query(nativeQuery = true, value = """
-		update booking set status = 'REFUNDED' where showtime_id = :showtimeId and status = 'CONFIRMED'
+		insert into refund_request (
+			id, booking_id, payment_attempt_id, provider, idempotency_key,
+			amount, currency, reason, status, attempt_count, next_attempt_at,
+			created_at, updated_at
+		)
+		select
+			gen_random_uuid(),
+			b.id,
+			pa.id,
+			pa.provider,
+			'refund-' || pa.id::text,
+			pa.amount,
+			pa.currency,
+			'SHOWTIME_CANCELLED',
+			'REQUESTED',
+			0,
+			:now,
+			:now,
+			:now
+		from booking b
+		join payment_attempt pa on pa.booking_id = b.id
+		where b.showtime_id = :showtimeId
+		  and b.status = 'CONFIRMED'
+		  and b.payment_source = 'GATEWAY'
+		  and pa.status = 'SUCCEEDED'
+		on conflict (payment_attempt_id) do nothing
 		""")
-	void refundConfirmedBookings(UUID showtimeId);
+	void createRefundRequestsForConfirmedGatewayBookings(UUID showtimeId, Instant now);
+
+	@Modifying
+	@Query(nativeQuery = true, value = """
+		update booking set status = 'CANCELLED'
+		where showtime_id = :showtimeId and status = 'CONFIRMED' and payment_source = 'GATEWAY'
+		""")
+	void cancelConfirmedGatewayBookings(UUID showtimeId);
+
+	@Modifying
+	@Query(nativeQuery = true, value = """
+		update booking set status = 'REFUNDED'
+		where showtime_id = :showtimeId and status = 'CONFIRMED' and payment_source = 'LEGACY_SIMULATED'
+		""")
+	void refundConfirmedLegacyBookings(UUID showtimeId);
+
+	@Modifying
+	@Query(nativeQuery = true, value = """
+		delete from booked_seat bs
+		using booking b
+		where bs.booking_id = b.id
+		  and b.showtime_id = :showtimeId
+		  and b.status in ('CANCELLED', 'REFUNDED')
+		""")
+	void releaseBookedSeatsForCancelledOrRefunded(UUID showtimeId);
 
 	boolean existsByMovieId(UUID movieId);
 

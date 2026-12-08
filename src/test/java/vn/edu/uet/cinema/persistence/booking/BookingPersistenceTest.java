@@ -107,9 +107,10 @@ class BookingPersistenceTest {
 		assertThat(occupancy.statuses(showtimeId, now)).isEmpty();
 		bookings.book(customer(), showtimeId, List.of(seatId), now);
 
-		// Asked as of when it was still live: only a deleted Booking is missing then.
-		assertThat(repository.findLivePending(first, elevenMinutesAgo)).as("lapsed Booking %s", lapsed.id())
-			.isEmpty();
+		// Asked as of when it was still live: expired booking history is kept, while seats are freed for customer B.
+		assertThat(repository.findById(lapsed.id())).get().extracting(Booking::status)
+			.isEqualTo(BookingStatus.EXPIRED);
+		assertThat(repository.findLivePending(first, elevenMinutesAgo)).isEmpty();
 		assertThat(occupancy.statuses(showtimeId, now)).containsExactly(Map.entry(seatId, SeatStatus.HELD));
 	}
 
@@ -143,7 +144,7 @@ class BookingPersistenceTest {
 	}
 
 	@Test
-	void showtimeWithLiveHoldCannotBeDeletedButLapsedHoldsGoWithIt() {
+	void showtimeWithBookingsCannotBeDeletedEvenIfHoldsLapsed() {
 		Auditorium hall = auditorium();
 		UUID showtimeId = showtime(hall);
 		bookings.book(customer(), showtimeId, List.of(hall.seats().get(0).id()), now.minus(11, ChronoUnit.MINUTES));
@@ -154,8 +155,11 @@ class BookingPersistenceTest {
 		Auditorium otherHall = auditorium();
 		UUID lapsedOnlyId = showtime(otherHall);
 		bookings.book(customer(), lapsedOnlyId, List.of(otherHall.seats().get(0).id()), now.minus(11, ChronoUnit.MINUTES));
-		showtimes.delete(lapsedOnlyId, now);
-		assertThatThrownBy(() -> showtimes.get(lapsedOnlyId)).isInstanceOf(NotFoundException.class);
+		assertThatThrownBy(() -> showtimes.delete(lapsedOnlyId, now)).isInstanceOf(ConflictException.class);
+
+		UUID emptyShowtimeId = showtime(auditorium());
+		showtimes.delete(emptyShowtimeId, now);
+		assertThatThrownBy(() -> showtimes.get(emptyShowtimeId)).isInstanceOf(NotFoundException.class);
 	}
 
 	@Test
@@ -172,21 +176,24 @@ class BookingPersistenceTest {
 
 		assertThat(repository.confirm(live.id(), now)).isTrue();
 		assertThat(repository.confirm(live.id(), now)).isFalse();
-		assertThat(repository.deletePending(live.id())).isFalse();
+		assertThat(repository.cancelPending(live.id())).isFalse();
 		assertThat(repository.findById(live.id())).get().extracting(Booking::status).isEqualTo(BookingStatus.CONFIRMED);
 		assertThat(occupancy.statuses(showtimeId, now)).containsExactly(Map.entry(seatId, SeatStatus.SOLD));
 	}
 
 	@Test
-	void abandonedBookingIsGoneAndItsSeatsAreFree() {
+	void abandonedBookingKeepsHistoryAsCancelledAndItsSeatsAreFree() {
 		Auditorium hall = auditorium();
 		UUID showtimeId = showtime(hall);
 		UUID seatId = hall.seats().get(0).id();
 		Booking abandoned = bookings.book(customer(), showtimeId, List.of(seatId), now);
 
-		assertThat(repository.deletePending(abandoned.id())).isTrue();
+		assertThat(repository.cancelPending(abandoned.id())).isTrue();
 
-		assertThat(repository.findById(abandoned.id())).isEmpty();
+		assertThat(repository.findById(abandoned.id())).get().satisfies(saved -> {
+			assertThat(saved.status()).isEqualTo(BookingStatus.CANCELLED);
+			assertThat(saved.totalPrice()).isEqualTo(abandoned.totalPrice());
+		});
 		assertThat(occupancy.statuses(showtimeId, now)).isEmpty();
 		bookings.book(customer(), showtimeId, List.of(seatId), now);
 	}
@@ -207,7 +214,7 @@ class BookingPersistenceTest {
 	}
 
 	@Test
-	void cancellingAShowtimeDeletesItsPendingBookingsIncludingExpiredOnes() {
+	void cancellingAShowtimeCancelsItsPendingBookingsIncludingExpiredOnesAndFreesSeats() {
 		Auditorium hall = auditorium();
 		UUID showtimeId = showtime(hall);
 		Booking live = bookings.book(customer(), showtimeId, List.of(hall.seats().get(0).id()), now);
@@ -216,13 +223,15 @@ class BookingPersistenceTest {
 
 		showtimes.cancel(showtimeId, CancellationReason.EQUIPMENT_FAILURE, null, now);
 
-		assertThat(repository.findById(live.id())).isEmpty();
-		assertThat(repository.findById(expired.id())).isEmpty();
+		assertThat(repository.findById(live.id())).get().extracting(Booking::status)
+			.isEqualTo(BookingStatus.CANCELLED);
+		assertThat(repository.findById(expired.id())).get().extracting(Booking::status)
+			.isEqualTo(BookingStatus.CANCELLED);
 		assertThat(occupancy.statuses(showtimeId, now)).isEmpty();
 	}
 
 	@Test
-	void cancellingAShowtimeRefundsItsConfirmedBookings() {
+	void cancellingAShowtimeCancelsConfirmedGatewayBookingsWhilePreservingHistory() {
 		Auditorium hall = auditorium();
 		UUID showtimeId = showtime(hall);
 		Booking paid = bookings.book(customer(), showtimeId, List.of(hall.seats().get(0).id()), now);
@@ -230,8 +239,9 @@ class BookingPersistenceTest {
 
 		showtimes.cancel(showtimeId, CancellationReason.POWER_OUTAGE, null, now);
 
-		assertThat(bookings.get(paid.customerId(), paid.id()).status()).isEqualTo(BookingStatus.REFUNDED);
+		assertThat(bookings.get(paid.customerId(), paid.id()).status()).isEqualTo(BookingStatus.CANCELLED);
 		assertThat(bookings.get(paid.customerId(), paid.id()).totalPrice()).isEqualTo(paid.totalPrice());
+		assertThat(occupancy.statuses(showtimeId, now)).isEmpty();
 	}
 
 	@Test

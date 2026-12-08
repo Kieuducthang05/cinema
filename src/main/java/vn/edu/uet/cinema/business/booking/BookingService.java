@@ -77,12 +77,12 @@ public class BookingService {
 		return current;
 	}
 
-	/** An Expired Booking can be abandoned too: it is removed like any lapsed Hold. */
+	/** An Expired Booking can be abandoned too: it is marked CANCELLED and its seats are released. */
 	public void abandon(UUID customerId, UUID id) {
-		if (get(customerId, id).status() == BookingStatus.PENDING && bookings.deletePending(id)) {
+		if (get(customerId, id).status() == BookingStatus.PENDING && bookings.cancelPending(id)) {
 			return;
 		}
-		// Nothing deleted: it is Confirmed or Refunded, was paid just now, or is already gone (then this is 404).
+		// Nothing cancelled: it is Confirmed, Cancelled, Expired, or Refunded, or was just updated concurrently.
 		BookingStatus status = get(customerId, id).status();
 		throw new ConflictException("Booking is " + status + ", only a Pending Booking can be abandoned");
 	}

@@ -16,8 +16,9 @@ public interface BookingRepository {
 	Optional<Booking> findLivePending(UUID customerId, Instant now);
 
 	/**
-	 * Inserts a new Booking after deleting, in the same transaction, the lapsed Holds (as of {@code now}) on its
-	 * Seats and the Customer's own lapsed Pending Booking. A transaction that loses a deadlock is retried once.
+	 * Inserts a new Booking after expiring, in the same transaction, the lapsed Holds (as of {@code now}) on its
+	 * Seats and the Customer's own lapsed Pending Booking (releasing their seat occupancy while keeping history).
+	 * A transaction that loses a deadlock is retried once.
 	 *
 	 * @throws SeatsTakenException naming the requested Seats that are HELD or SOLD
 	 * @throws vn.edu.uet.cinema.business.ConflictException if the Showtime is Cancelled, the Customer already has a
@@ -28,6 +29,6 @@ public interface BookingRepository {
 	/** Makes the Booking Confirmed if it is Pending with a Hold still running at {@code now}; false otherwise. */
 	boolean confirm(UUID id, Instant now);
 
-	/** Deletes the Booking if it is Pending; false otherwise. */
-	boolean deletePending(UUID id);
+	/** Cancels the Booking and releases its seat occupancy if it is Pending; false otherwise. */
+	boolean cancelPending(UUID id);
 }

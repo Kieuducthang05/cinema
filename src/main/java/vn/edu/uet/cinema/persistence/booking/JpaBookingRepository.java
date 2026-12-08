@@ -3,6 +3,7 @@ package vn.edu.uet.cinema.persistence.booking;
 import static vn.edu.uet.cinema.persistence.ConstraintViolations.hasConstraint;
 
 import java.time.Instant;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -70,8 +71,12 @@ class JpaBookingRepository implements BookingRepository {
 				if ("CANCELLED".equals(jpa.lockShowtimeStatus(booking.showtimeId()))) {
 					throw new ConflictException("Showtime is Cancelled");
 				}
-				jpa.deleteLapsedHolds(booking.customerId(), booking.showtimeId(), seatIds, now);
-				return jpa.saveAndFlush(BookingEntity.from(booking)).toBooking();
+				jpa.expireLapsedHolds(booking.customerId(), booking.showtimeId(), seatIds, now);
+				Booking saved = jpa.saveAndFlush(BookingEntity.from(booking)).toBooking();
+				booking.seats().stream()
+					.sorted(Comparator.comparing(BookedSeat::seatId))
+					.forEach(seat -> jpa.insertBookedSeat(booking.id(), booking.showtimeId(), seat.seatId(), seat.price()));
+				return saved;
 			});
 		} catch (DataIntegrityViolationException e) {
 			// The insert that loses the race fails here (ADR 0004).
@@ -100,7 +105,11 @@ class JpaBookingRepository implements BookingRepository {
 
 	@Override
 	@Transactional
-	public boolean deletePending(UUID id) {
-		return jpa.deletePending(id) == 1;
+	public boolean cancelPending(UUID id) {
+		if (jpa.cancelPendingBooking(id) == 1) {
+			jpa.releaseBookedSeats(id);
+			return true;
+		}
+		return false;
 	}
 }

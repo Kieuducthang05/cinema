@@ -141,17 +141,17 @@ class BookingApiTest {
 		mvc.perform(get("/api/bookings").header("Authorization", "Bearer " + token))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$[0].id").value(id))
-			.andExpect(jsonPath("$[0].status").value("REFUNDED"))
+			.andExpect(jsonPath("$[0].status").value("CANCELLED"))
 			.andExpect(jsonPath("$[0].totalPrice").value(100_000));
 		mvc.perform(delete("/api/bookings/" + id).header("Authorization", "Bearer " + token))
 			.andExpect(status().isConflict())
-			.andExpect(jsonPath("$.detail").value(containsString("REFUNDED")));
+			.andExpect(jsonPath("$.detail").value(containsString("CANCELLED")));
 		mvc.perform(get("/api/showtimes/" + showtimeId))
 			.andExpect(jsonPath("$.cancellation.reason").value("POWER_OUTAGE"));
 	}
 
 	@Test
-	void holdOnACancelledShowtimeIsGoneAndTheShowtimeCannotBeBooked() throws Exception {
+	void holdOnACancelledShowtimeIsCancelledAndTheShowtimeCannotBeBooked() throws Exception {
 		Auditorium hall = auditorium();
 		UUID showtimeId = showtime(hall);
 		String token = customer();
@@ -160,9 +160,10 @@ class BookingApiTest {
 		showtimes.cancel(showtimeId, CancellationReason.EMERGENCY, "Fire alarm", Instant.now());
 
 		mvc.perform(post("/api/bookings/" + id + "/payment").header("Authorization", "Bearer " + token))
-			.andExpect(status().isNotFound());
+			.andExpect(status().isConflict());
 		mvc.perform(get("/api/bookings").header("Authorization", "Bearer " + token))
-			.andExpect(jsonPath("$").isEmpty());
+			.andExpect(jsonPath("$[0].id").value(id))
+			.andExpect(jsonPath("$[0].status").value("CANCELLED"));
 		mvc.perform(post("/api/bookings").header("Authorization", "Bearer " + token)
 				.contentType(MediaType.APPLICATION_JSON).content(bookingJson(showtimeId, hall.seats().get(1).id())))
 			.andExpect(status().isConflict())
@@ -170,7 +171,7 @@ class BookingApiTest {
 	}
 
 	@Test
-	void abandonedHoldIsGoneAndItsSeatsAreFree() throws Exception {
+	void abandonedHoldKeepsHistoryAsCancelledAndItsSeatsAreFree() throws Exception {
 		Auditorium hall = auditorium();
 		UUID showtimeId = showtime(hall);
 		String token = customer();
@@ -180,7 +181,8 @@ class BookingApiTest {
 			.andExpect(status().isNoContent());
 
 		mvc.perform(get("/api/bookings/" + id).header("Authorization", "Bearer " + token))
-			.andExpect(status().isNotFound());
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.status").value("CANCELLED"));
 		mvc.perform(get("/api/showtimes/" + showtimeId + "/seats"))
 			.andExpect(jsonPath("$[0].status").value("AVAILABLE"));
 	}
