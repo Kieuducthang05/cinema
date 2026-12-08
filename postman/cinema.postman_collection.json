@@ -1,21 +1,39 @@
 {
   "info": {
     "name": "Cinema API",
-    "description": "Postman collection for testing all Cinema API endpoints, separated into ADMIN Flow and USER Flow, with Error Cases and test scripts for each domain.",
+    "description": "End-to-end Postman collection matching all 30 implemented Cinema API endpoints (Phase 1 + Phase 2 Branch B). Structured sequentially for zero-conflict execution in Collection Runner: 1. ADMIN Flow (Catalogue Setup), 2. USER Flow (Auth, Browse, Booking & Checkout), 3. Phase 2/B E2E (Webhook, Showtime Cancellation & Refund).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
     {
-      "name": "ADMIN Flow",
-      "description": "End-to-end administrative operations (requires ADMIN role).",
+      "name": "ADMIN Flow (Catalogue Setup)",
+      "description": "Administrative setup operations (requires ADMIN role). Uses disposable resources for DELETE (204) tests so primary IDs remain alive for dependency conflict tests (409) and downstream USER Flow.",
       "item": [
         {
           "name": "1. Auth (Admin)",
-          "description": "Admin authentication and profile check.",
+          "description": "Admin authentication and profile check. Resets runtime IDs for repeatable Collection Runner execution.",
           "item": [
             {
               "name": "Login (Admin)",
               "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "const clearKeys = ['cinemaId','tempCinemaId','auditoriumId','tempAuditoriumId','movieId','tempMovieId','showtimeId','tempShowtimeId','seatId','bookingId','tempBookingId','attemptId','merchantReference','checkoutUrl','webhookPayload','webhookEventId','webhookSignature','customerToken'];",
+                      "clearKeys.forEach(k => pm.environment.set(k, ''));",
+                      "const vnNow = new Date(Date.now() + 7 * 3600 * 1000);",
+                      "const target = new Date(vnNow.getTime() + 2 * 24 * 3600 * 1000);",
+                      "const dateStr = target.toISOString().slice(0, 10);",
+                      "const nextDayStr = new Date(target.getTime() + 24 * 3600 * 1000).toISOString().slice(0, 10);",
+                      "pm.environment.set('showtimeDate', dateStr);",
+                      "pm.environment.set('showtimeStartsAt', dateStr + 'T19:30:00+07:00');",
+                      "pm.environment.set('showtimeOverlapStartsAt', dateStr + 'T19:45:00+07:00');",
+                      "pm.environment.set('tempShowtimeStartsAt', nextDayStr + 'T10:00:00+07:00');"
+                    ],
+                    "type": "text/javascript"
+                  }
+                },
                 {
                   "listen": "test",
                   "script": {
@@ -254,7 +272,40 @@
               }
             },
             {
-              "name": "Delete Cinema",
+              "name": "Create Disposable Cinema (for Delete Test)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('Status code is 201', () => pm.response.to.have.status(201));",
+                      "const data = pm.response.json();",
+                      "if (data.id) pm.environment.set('tempCinemaId', data.id);"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }]
+                },
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Disposable Cinema\",\n  \"address\": \"99 Temp Street\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/cinemas",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "cinemas"]
+                }
+              }
+            },
+            {
+              "name": "Delete Disposable Cinema",
               "event": [
                 {
                   "listen": "test",
@@ -274,9 +325,9 @@
                 "method": "DELETE",
                 "header": [],
                 "url": {
-                  "raw": "{{baseUrl}}/api/cinemas/{{cinemaId}}",
+                  "raw": "{{baseUrl}}/api/cinemas/{{tempCinemaId}}",
                   "host": ["{{baseUrl}}"],
-                  "path": ["api", "cinemas", "{{cinemaId}}"]
+                  "path": ["api", "cinemas", "{{tempCinemaId}}"]
                 }
               }
             },
@@ -344,37 +395,6 @@
                   }
                 },
                 {
-                  "name": "Create Cinema - Customer Token Forbidden (403)",
-                  "event": [
-                    {
-                      "listen": "test",
-                      "script": {
-                        "exec": [
-                          "pm.test('Status code is 403', () => pm.response.to.have.status(403));"
-                        ],
-                        "type": "text/javascript"
-                      }
-                    }
-                  ],
-                  "request": {
-                    "auth": {
-                      "type": "bearer",
-                      "bearer": [{ "key": "token", "value": "{{customerToken}}", "type": "string" }]
-                    },
-                    "method": "POST",
-                    "header": [{ "key": "Content-Type", "value": "application/json" }],
-                    "body": {
-                      "mode": "raw",
-                      "raw": "{\n  \"name\": \"Forbidden Cinema\",\n  \"address\": \"1 Example Street\"\n}"
-                    },
-                    "url": {
-                      "raw": "{{baseUrl}}/api/cinemas",
-                      "host": ["{{baseUrl}}"],
-                      "path": ["api", "cinemas"]
-                    }
-                  }
-                },
-                {
                   "name": "Update Cinema - Not Found (404)",
                   "event": [
                     {
@@ -403,34 +423,6 @@
                       "host": ["{{baseUrl}}"],
                       "path": ["api", "cinemas", "00000000-0000-0000-0000-000000000000"]
                     }
-                  }
-                },
-                {
-                  "name": "Delete Cinema - Has Auditoriums Conflict (409)",
-                  "event": [
-                    {
-                      "listen": "test",
-                      "script": {
-                        "exec": [
-                          "pm.test('Status code is 409', () => pm.response.to.have.status(409));"
-                        ],
-                        "type": "text/javascript"
-                      }
-                    }
-                  ],
-                  "request": {
-                    "auth": {
-                      "type": "bearer",
-                      "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }]
-                    },
-                    "method": "DELETE",
-                    "header": [],
-                    "url": {
-                      "raw": "{{baseUrl}}/api/cinemas/{{cinemaId}}",
-                      "host": ["{{baseUrl}}"],
-                      "path": ["api", "cinemas", "{{cinemaId}}"]
-                    },
-                    "description": "Requires cinemaId to have at least one auditorium."
                   }
                 }
               ]
@@ -528,7 +520,40 @@
               }
             },
             {
-              "name": "Delete Auditorium",
+              "name": "Create Disposable Auditorium (for Delete Test)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('Status code is 201', () => pm.response.to.have.status(201));",
+                      "const data = pm.response.json();",
+                      "if (data.id) pm.environment.set('tempAuditoriumId', data.id);"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }]
+                },
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Screen Temp\",\n  \"rows\": 5,\n  \"seatsPerRow\": 8,\n  \"vipRows\": [],\n  \"coupleRows\": []\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/cinemas/{{cinemaId}}/auditoriums",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "cinemas", "{{cinemaId}}", "auditoriums"]
+                }
+              }
+            },
+            {
+              "name": "Delete Disposable Auditorium",
               "event": [
                 {
                   "listen": "test",
@@ -548,15 +573,42 @@
                 "method": "DELETE",
                 "header": [],
                 "url": {
-                  "raw": "{{baseUrl}}/api/auditoriums/{{auditoriumId}}",
+                  "raw": "{{baseUrl}}/api/auditoriums/{{tempAuditoriumId}}",
                   "host": ["{{baseUrl}}"],
-                  "path": ["api", "auditoriums", "{{auditoriumId}}"]
+                  "path": ["api", "auditoriums", "{{tempAuditoriumId}}"]
                 }
               }
             },
             {
               "name": "Error Cases",
               "item": [
+                {
+                  "name": "Delete Cinema - Has Auditoriums Conflict (409)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "exec": [
+                          "pm.test('Status code is 409', () => pm.response.to.have.status(409));"
+                        ],
+                        "type": "text/javascript"
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }]
+                    },
+                    "method": "DELETE",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/cinemas/{{cinemaId}}",
+                      "host": ["{{baseUrl}}"],
+                      "path": ["api", "cinemas", "{{cinemaId}}"]
+                    }
+                  }
+                },
                 {
                   "name": "Create Auditorium - Rows > 26 (400)",
                   "event": [
@@ -679,34 +731,6 @@
                       "host": ["{{baseUrl}}"],
                       "path": ["api", "cinemas", "{{cinemaId}}", "auditoriums"]
                     }
-                  }
-                },
-                {
-                  "name": "Delete Auditorium - Has Showtimes Conflict (409)",
-                  "event": [
-                    {
-                      "listen": "test",
-                      "script": {
-                        "exec": [
-                          "pm.test('Status code is 409', () => pm.response.to.have.status(409));"
-                        ],
-                        "type": "text/javascript"
-                      }
-                    }
-                  ],
-                  "request": {
-                    "auth": {
-                      "type": "bearer",
-                      "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }]
-                    },
-                    "method": "DELETE",
-                    "header": [],
-                    "url": {
-                      "raw": "{{baseUrl}}/api/auditoriums/{{auditoriumId}}",
-                      "host": ["{{baseUrl}}"],
-                      "path": ["api", "auditoriums", "{{auditoriumId}}"]
-                    },
-                    "description": "Requires auditoriumId to have at least one showtime."
                   }
                 }
               ]
@@ -832,7 +856,40 @@
               }
             },
             {
-              "name": "Delete Movie",
+              "name": "Create Disposable Movie (for Delete Test)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('Status code is 201', () => pm.response.to.have.status(201));",
+                      "const data = pm.response.json();",
+                      "if (data.id) pm.environment.set('tempMovieId', data.id);"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }]
+                },
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Disposable Movie\",\n  \"description\": \"Temporary movie for delete test.\",\n  \"durationMinutes\": 90,\n  \"genre\": \"Action\",\n  \"ageRating\": \"P\",\n  \"releaseDate\": \"2026-05-01\",\n  \"posterUrl\": \"https://example.com/temp.jpg\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/movies",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "movies"]
+                }
+              }
+            },
+            {
+              "name": "Delete Disposable Movie",
               "event": [
                 {
                   "listen": "test",
@@ -852,9 +909,9 @@
                 "method": "DELETE",
                 "header": [],
                 "url": {
-                  "raw": "{{baseUrl}}/api/movies/{{movieId}}",
+                  "raw": "{{baseUrl}}/api/movies/{{tempMovieId}}",
                   "host": ["{{baseUrl}}"],
-                  "path": ["api", "movies", "{{movieId}}"]
+                  "path": ["api", "movies", "{{tempMovieId}}"]
                 }
               }
             },
@@ -953,42 +1010,14 @@
                       "path": ["api", "movies", "00000000-0000-0000-0000-000000000000"]
                     }
                   }
-                },
-                {
-                  "name": "Delete Movie - Has Showtimes Conflict (409)",
-                  "event": [
-                    {
-                      "listen": "test",
-                      "script": {
-                        "exec": [
-                          "pm.test('Status code is 409', () => pm.response.to.have.status(409));"
-                        ],
-                        "type": "text/javascript"
-                      }
-                    }
-                  ],
-                  "request": {
-                    "auth": {
-                      "type": "bearer",
-                      "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }]
-                    },
-                    "method": "DELETE",
-                    "header": [],
-                    "url": {
-                      "raw": "{{baseUrl}}/api/movies/{{movieId}}",
-                      "host": ["{{baseUrl}}"],
-                      "path": ["api", "movies", "{{movieId}}"]
-                    },
-                    "description": "Requires movieId to have at least one showtime."
-                  }
                 }
               ]
             }
           ]
         },
         {
-          "name": "5. Showtimes (Admin)",
-          "description": "Admin scheduling, cancellation, and deletion of showtimes.",
+          "name": "5. Showtimes (Admin - Schedule & Dependency Guards)",
+          "description": "Schedules the active showtime (kept SCHEDULED for USER Flow), tests disposable deletion (204), and verifies dependency conflict guards (409).",
           "item": [
             {
               "name": "Create Showtime",
@@ -1018,7 +1047,7 @@
                 "header": [{ "key": "Content-Type", "value": "application/json" }],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"movieId\": \"{{movieId}}\",\n  \"auditoriumId\": \"{{auditoriumId}}\",\n  \"startsAt\": \"2026-12-20T19:30:00+07:00\",\n  \"basePrice\": 100000\n}"
+                  "raw": "{\n  \"movieId\": \"{{movieId}}\",\n  \"auditoriumId\": \"{{auditoriumId}}\",\n  \"startsAt\": \"{{showtimeStartsAt}}\",\n  \"basePrice\": 100000\n}"
                 },
                 "url": {
                   "raw": "{{baseUrl}}/api/showtimes",
@@ -1028,14 +1057,15 @@
               }
             },
             {
-              "name": "Cancel Showtime",
+              "name": "Create Disposable Showtime (for Delete Test)",
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "exec": [
-                      "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
-                      "pm.test('Status is CANCELLED', () => pm.expect(pm.response.json().status).to.eql('CANCELLED'));"
+                      "pm.test('Status code is 201', () => pm.response.to.have.status(201));",
+                      "const data = pm.response.json();",
+                      "if (data.id) pm.environment.set('tempShowtimeId', data.id);"
                     ],
                     "type": "text/javascript"
                   }
@@ -1050,17 +1080,17 @@
                 "header": [{ "key": "Content-Type", "value": "application/json" }],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"reason\": \"EQUIPMENT_FAILURE\",\n  \"note\": \"Projector failure\"\n}"
+                  "raw": "{\n  \"movieId\": \"{{movieId}}\",\n  \"auditoriumId\": \"{{auditoriumId}}\",\n  \"startsAt\": \"{{tempShowtimeStartsAt}}\",\n  \"basePrice\": 90000\n}"
                 },
                 "url": {
-                  "raw": "{{baseUrl}}/api/showtimes/{{showtimeId}}/cancellation",
+                  "raw": "{{baseUrl}}/api/showtimes",
                   "host": ["{{baseUrl}}"],
-                  "path": ["api", "showtimes", "{{showtimeId}}", "cancellation"]
+                  "path": ["api", "showtimes"]
                 }
               }
             },
             {
-              "name": "Delete Showtime",
+              "name": "Delete Disposable Showtime",
               "event": [
                 {
                   "listen": "test",
@@ -1080,14 +1110,14 @@
                 "method": "DELETE",
                 "header": [],
                 "url": {
-                  "raw": "{{baseUrl}}/api/showtimes/{{showtimeId}}",
+                  "raw": "{{baseUrl}}/api/showtimes/{{tempShowtimeId}}",
                   "host": ["{{baseUrl}}"],
-                  "path": ["api", "showtimes", "{{showtimeId}}"]
+                  "path": ["api", "showtimes", "{{tempShowtimeId}}"]
                 }
               }
             },
             {
-              "name": "Error Cases",
+              "name": "Error Cases (Schedule & Dependency Guards)",
               "item": [
                 {
                   "name": "Create Showtime - Invalid Base Price <= 0 (400)",
@@ -1111,7 +1141,7 @@
                     "header": [{ "key": "Content-Type", "value": "application/json" }],
                     "body": {
                       "mode": "raw",
-                      "raw": "{\n  \"movieId\": \"{{movieId}}\",\n  \"auditoriumId\": \"{{auditoriumId}}\",\n  \"startsAt\": \"2026-12-20T19:30:00+07:00\",\n  \"basePrice\": 0\n}"
+                      "raw": "{\n  \"movieId\": \"{{movieId}}\",\n  \"auditoriumId\": \"{{auditoriumId}}\",\n  \"startsAt\": \"{{showtimeStartsAt}}\",\n  \"basePrice\": 0\n}"
                     },
                     "url": {
                       "raw": "{{baseUrl}}/api/showtimes",
@@ -1142,7 +1172,7 @@
                     "header": [{ "key": "Content-Type", "value": "application/json" }],
                     "body": {
                       "mode": "raw",
-                      "raw": "{\n  \"movieId\": \"00000000-0000-0000-0000-000000000000\",\n  \"auditoriumId\": \"{{auditoriumId}}\",\n  \"startsAt\": \"2026-12-20T19:30:00+07:00\",\n  \"basePrice\": 100000\n}"
+                      "raw": "{\n  \"movieId\": \"00000000-0000-0000-0000-000000000000\",\n  \"auditoriumId\": \"{{auditoriumId}}\",\n  \"startsAt\": \"{{showtimeStartsAt}}\",\n  \"basePrice\": 100000\n}"
                     },
                     "url": {
                       "raw": "{{baseUrl}}/api/showtimes",
@@ -1173,7 +1203,7 @@
                     "header": [{ "key": "Content-Type", "value": "application/json" }],
                     "body": {
                       "mode": "raw",
-                      "raw": "{\n  \"movieId\": \"{{movieId}}\",\n  \"auditoriumId\": \"{{auditoriumId}}\",\n  \"startsAt\": \"2026-12-20T19:45:00+07:00\",\n  \"basePrice\": 100000\n}"
+                      "raw": "{\n  \"movieId\": \"{{movieId}}\",\n  \"auditoriumId\": \"{{auditoriumId}}\",\n  \"startsAt\": \"{{showtimeOverlapStartsAt}}\",\n  \"basePrice\": 100000\n}"
                     },
                     "url": {
                       "raw": "{{baseUrl}}/api/showtimes",
@@ -1183,69 +1213,7 @@
                   }
                 },
                 {
-                  "name": "Cancel Showtime - Reason OTHER Without Note (400)",
-                  "event": [
-                    {
-                      "listen": "test",
-                      "script": {
-                        "exec": [
-                          "pm.test('Status code is 400', () => pm.response.to.have.status(400));"
-                        ],
-                        "type": "text/javascript"
-                      }
-                    }
-                  ],
-                  "request": {
-                    "auth": {
-                      "type": "bearer",
-                      "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }]
-                    },
-                    "method": "POST",
-                    "header": [{ "key": "Content-Type", "value": "application/json" }],
-                    "body": {
-                      "mode": "raw",
-                      "raw": "{\n  \"reason\": \"OTHER\",\n  \"note\": \"\"\n}"
-                    },
-                    "url": {
-                      "raw": "{{baseUrl}}/api/showtimes/{{showtimeId}}/cancellation",
-                      "host": ["{{baseUrl}}"],
-                      "path": ["api", "showtimes", "{{showtimeId}}", "cancellation"]
-                    }
-                  }
-                },
-                {
-                  "name": "Cancel Showtime - Already Cancelled (409)",
-                  "event": [
-                    {
-                      "listen": "test",
-                      "script": {
-                        "exec": [
-                          "pm.test('Status code is 409', () => pm.response.to.have.status(409));"
-                        ],
-                        "type": "text/javascript"
-                      }
-                    }
-                  ],
-                  "request": {
-                    "auth": {
-                      "type": "bearer",
-                      "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }]
-                    },
-                    "method": "POST",
-                    "header": [{ "key": "Content-Type", "value": "application/json" }],
-                    "body": {
-                      "mode": "raw",
-                      "raw": "{\n  \"reason\": \"EQUIPMENT_FAILURE\",\n  \"note\": \"Duplicate cancel\"\n}"
-                    },
-                    "url": {
-                      "raw": "{{baseUrl}}/api/showtimes/{{showtimeId}}/cancellation",
-                      "host": ["{{baseUrl}}"],
-                      "path": ["api", "showtimes", "{{showtimeId}}", "cancellation"]
-                    }
-                  }
-                },
-                {
-                  "name": "Delete Showtime - Has Live Bookings (409)",
+                  "name": "Delete Auditorium - Has Showtimes Conflict (409)",
                   "event": [
                     {
                       "listen": "test",
@@ -1265,11 +1233,37 @@
                     "method": "DELETE",
                     "header": [],
                     "url": {
-                      "raw": "{{baseUrl}}/api/showtimes/{{showtimeId}}",
+                      "raw": "{{baseUrl}}/api/auditoriums/{{auditoriumId}}",
                       "host": ["{{baseUrl}}"],
-                      "path": ["api", "showtimes", "{{showtimeId}}"]
+                      "path": ["api", "auditoriums", "{{auditoriumId}}"]
+                    }
+                  }
+                },
+                {
+                  "name": "Delete Movie - Has Showtimes Conflict (409)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "exec": [
+                          "pm.test('Status code is 409', () => pm.response.to.have.status(409));"
+                        ],
+                        "type": "text/javascript"
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }]
                     },
-                    "description": "Requires showtimeId to have at least one booking in history (PENDING, EXPIRED, CANCELLED, CONFIRMED, or REFUNDED)."
+                    "method": "DELETE",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/movies/{{movieId}}",
+                      "host": ["{{baseUrl}}"],
+                      "path": ["api", "movies", "{{movieId}}"]
+                    }
                   }
                 }
               ]
@@ -1279,16 +1273,26 @@
       ]
     },
     {
-      "name": "USER Flow",
-      "description": "Public browsing and authenticated CUSTOMER booking flows.",
+      "name": "USER Flow (Auth, Browse, Booking & Checkout)",
+      "description": "Public browsing and authenticated CUSTOMER flows including role-based 403 checks, seat hold, abandon, checkout creation, and idempotent reuse.",
       "item": [
         {
           "name": "1. Accounts & Auth",
-          "description": "Customer registration, login, and profile retrieval.",
+          "description": "Customer registration (unique email per collection run), login, profile retrieval, and cross-role 403 guards.",
           "item": [
             {
               "name": "Register Customer",
               "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "const uniqueEmail = 'alice+' + Date.now() + '@example.com';",
+                      "pm.environment.set('customerEmail', uniqueEmail);"
+                    ],
+                    "type": "text/javascript"
+                  }
+                },
                 {
                   "listen": "test",
                   "script": {
@@ -1511,6 +1515,68 @@
                       "raw": "{{baseUrl}}/api/me",
                       "host": ["{{baseUrl}}"],
                       "path": ["api", "me"]
+                    }
+                  }
+                },
+                {
+                  "name": "Create Cinema - Customer Token Forbidden (403)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "exec": [
+                          "pm.test('Status code is 403', () => pm.response.to.have.status(403));"
+                        ],
+                        "type": "text/javascript"
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [{ "key": "token", "value": "{{customerToken}}", "type": "string" }]
+                    },
+                    "method": "POST",
+                    "header": [{ "key": "Content-Type", "value": "application/json" }],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"name\": \"Forbidden Cinema\",\n  \"address\": \"1 Example Street\"\n}"
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/cinemas",
+                      "host": ["{{baseUrl}}"],
+                      "path": ["api", "cinemas"]
+                    }
+                  }
+                },
+                {
+                  "name": "Create Movie - Customer Token Forbidden (403)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "exec": [
+                          "pm.test('Status code is 403', () => pm.response.to.have.status(403));"
+                        ],
+                        "type": "text/javascript"
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [{ "key": "token", "value": "{{customerToken}}", "type": "string" }]
+                    },
+                    "method": "POST",
+                    "header": [{ "key": "Content-Type", "value": "application/json" }],
+                    "body": {
+                      "mode": "raw",
+                      "raw": "{\n  \"title\": \"Customer Movie\",\n  \"description\": \"Forbidden\",\n  \"durationMinutes\": 120,\n  \"genre\": \"Drama\",\n  \"ageRating\": \"T13\",\n  \"releaseDate\": \"2026-05-01\",\n  \"posterUrl\": \"https://example.com/poster.jpg\"\n}"
+                    },
+                    "url": {
+                      "raw": "{{baseUrl}}/api/movies",
+                      "host": ["{{baseUrl}}"],
+                      "path": ["api", "movies"]
                     }
                   }
                 }
@@ -1831,37 +1897,6 @@
                       "path": ["api", "movies", "00000000-0000-0000-0000-000000000000"]
                     }
                   }
-                },
-                {
-                  "name": "Create Movie as Customer - Forbidden (403)",
-                  "event": [
-                    {
-                      "listen": "test",
-                      "script": {
-                        "exec": [
-                          "pm.test('Status code is 403', () => pm.response.to.have.status(403));"
-                        ],
-                        "type": "text/javascript"
-                      }
-                    }
-                  ],
-                  "request": {
-                    "auth": {
-                      "type": "bearer",
-                      "bearer": [{ "key": "token", "value": "{{customerToken}}", "type": "string" }]
-                    },
-                    "method": "POST",
-                    "header": [{ "key": "Content-Type", "value": "application/json" }],
-                    "body": {
-                      "mode": "raw",
-                      "raw": "{\n  \"title\": \"Customer Movie\",\n  \"description\": \"Forbidden\",\n  \"durationMinutes\": 120,\n  \"genre\": \"Drama\",\n  \"ageRating\": \"T13\",\n  \"releaseDate\": \"2026-05-01\",\n  \"posterUrl\": \"https://example.com/poster.jpg\"\n}"
-                    },
-                    "url": {
-                      "raw": "{{baseUrl}}/api/movies",
-                      "host": ["{{baseUrl}}"],
-                      "path": ["api", "movies"]
-                    }
-                  }
                 }
               ]
             }
@@ -1869,7 +1904,7 @@
         },
         {
           "name": "4. Browse Showtimes & Seat Map (Public)",
-          "description": "Public showtime lookup and seat availability.",
+          "description": "Public showtime lookup and seat availability while showtime is SCHEDULED.",
           "item": [
             {
               "name": "List Showtimes by Date",
@@ -2028,39 +2063,76 @@
                       "path": ["api", "showtimes", "00000000-0000-0000-0000-000000000000"]
                     }
                   }
-                },
-                {
-                  "name": "Get Seat Map - Cancelled Showtime (409)",
-                  "event": [
-                    {
-                      "listen": "test",
-                      "script": {
-                        "exec": [
-                          "pm.test('Status code is 409', () => pm.response.to.have.status(409));"
-                        ],
-                        "type": "text/javascript"
-                      }
-                    }
-                  ],
-                  "request": {
-                    "method": "GET",
-                    "header": [],
-                    "url": {
-                      "raw": "{{baseUrl}}/api/showtimes/{{showtimeId}}/seats",
-                      "host": ["{{baseUrl}}"],
-                      "path": ["api", "showtimes", "{{showtimeId}}", "seats"]
-                    },
-                    "description": "Requires showtimeId to be in CANCELLED state."
-                  }
                 }
               ]
             }
           ]
         },
         {
-          "name": "5. Bookings (Customer)",
-          "description": "Customer-owned seat holds, payment, and booking management.",
+          "name": "5. Bookings & Checkout (Customer)",
+          "description": "Tests abandoning a pending hold (204), booking the main hold, PAYMENT_NOT_FOUND (404) before checkout, initiating & reusing checkout (201/200), and validation/conflict error cases.",
           "item": [
+            {
+              "name": "Book Seats (Temp Hold for Abandon Test)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('Status code is 201', () => pm.response.to.have.status(201));",
+                      "const data = pm.response.json();",
+                      "pm.test('Temp booking is PENDING', () => pm.expect(data.status).to.eql('PENDING'));",
+                      "if (data.id) pm.environment.set('tempBookingId', data.id);"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [{ "key": "token", "value": "{{customerToken}}", "type": "string" }]
+                },
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"showtimeId\": \"{{showtimeId}}\",\n  \"seatIds\": [\n    \"{{seatId}}\"\n  ]\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/bookings",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "bookings"]
+                }
+              }
+            },
+            {
+              "name": "Abandon Pending Booking",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('Status code is 204', () => pm.response.to.have.status(204));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [{ "key": "token", "value": "{{customerToken}}", "type": "string" }]
+                },
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/bookings/{{tempBookingId}}",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "bookings", "{{tempBookingId}}"]
+                }
+              }
+            },
             {
               "name": "Book Seats",
               "event": [
@@ -2092,6 +2164,34 @@
                   "raw": "{{baseUrl}}/api/bookings",
                   "host": ["{{baseUrl}}"],
                   "path": ["api", "bookings"]
+                }
+              }
+            },
+            {
+              "name": "Get Payment Status - No Attempt Yet (404 PAYMENT_NOT_FOUND)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('Status code is 404', () => pm.response.to.have.status(404));",
+                      "pm.test('Returns PAYMENT_NOT_FOUND code', () => pm.expect(pm.response.json().code).to.eql('PAYMENT_NOT_FOUND'));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [{ "key": "token", "value": "{{customerToken}}", "type": "string" }]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/bookings/{{bookingId}}/payment",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "bookings", "{{bookingId}}", "payment"]
                 }
               }
             },
@@ -2152,7 +2252,7 @@
               }
             },
             {
-              "name": "Pay for My Booking (Create/Reuse Checkout)",
+              "name": "Pay for My Booking (Create Checkout 201)",
               "event": [
                 {
                   "listen": "test",
@@ -2168,7 +2268,8 @@
                       "});",
                       "if (data.attemptId) pm.environment.set('attemptId', data.attemptId);",
                       "if (data.merchantReference) pm.environment.set('merchantReference', data.merchantReference);",
-                      "if (data.checkoutUrl) pm.environment.set('checkoutUrl', data.checkoutUrl);"
+                      "if (data.checkoutUrl) pm.environment.set('checkoutUrl', data.checkoutUrl);",
+                      "if (data.amount) pm.environment.set('paymentAmount', String(data.amount));"
                     ],
                     "type": "text/javascript"
                   }
@@ -2189,7 +2290,7 @@
               }
             },
             {
-              "name": "Get Payment Status",
+              "name": "Pay for My Booking (Idempotent Reuse 200)",
               "event": [
                 {
                   "listen": "test",
@@ -2197,7 +2298,36 @@
                     "exec": [
                       "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
                       "const data = pm.response.json();",
-                      "pm.test('Returns authoritative booking & payment status', () => {",
+                      "pm.test('Reuses same merchantReference', () => pm.expect(data.merchantReference).to.eql(pm.environment.get('merchantReference')));"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [{ "key": "token", "value": "{{customerToken}}", "type": "string" }]
+                },
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/bookings/{{bookingId}}/payment",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "bookings", "{{bookingId}}", "payment"]
+                }
+              }
+            },
+            {
+              "name": "Get Payment Status (Pending)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                      "const data = pm.response.json();",
+                      "pm.test('Returns PENDING payment & booking status', () => {",
                       "    pm.expect(data.bookingId).to.eql(pm.environment.get('bookingId'));",
                       "    pm.expect(data.attemptId).to.be.a('string').and.not.empty;",
                       "    pm.expect(data.currency).to.eql('VND');",
@@ -2218,33 +2348,6 @@
                   "raw": "{{baseUrl}}/api/bookings/{{bookingId}}/payment",
                   "host": ["{{baseUrl}}"],
                   "path": ["api", "bookings", "{{bookingId}}", "payment"]
-                }
-              }
-            },
-            {
-              "name": "Abandon Pending Booking",
-              "event": [
-                {
-                  "listen": "test",
-                  "script": {
-                    "exec": [
-                      "pm.test('Status code is 204', () => pm.response.to.have.status(204));"
-                    ],
-                    "type": "text/javascript"
-                  }
-                }
-              ],
-              "request": {
-                "auth": {
-                  "type": "bearer",
-                  "bearer": [{ "key": "token", "value": "{{customerToken}}", "type": "string" }]
-                },
-                "method": "DELETE",
-                "header": [],
-                "url": {
-                  "raw": "{{baseUrl}}/api/bookings/{{bookingId}}",
-                  "host": ["{{baseUrl}}"],
-                  "path": ["api", "bookings", "{{bookingId}}"]
                 }
               }
             },
@@ -2460,63 +2563,6 @@
                       "path": ["api", "bookings", "00000000-0000-0000-0000-000000000000"]
                     }
                   }
-                },
-                {
-                  "name": "Get Payment Status - No Attempt Yet (404 PAYMENT_NOT_FOUND)",
-                  "event": [
-                    {
-                      "listen": "test",
-                      "script": {
-                        "exec": [
-                          "pm.test('Status code is 404', () => pm.response.to.have.status(404));",
-                          "pm.test('Returns PAYMENT_NOT_FOUND code', () => pm.expect(pm.response.json().code).to.eql('PAYMENT_NOT_FOUND'));"
-                        ],
-                        "type": "text/javascript"
-                      }
-                    }
-                  ],
-                  "request": {
-                    "auth": {
-                      "type": "bearer",
-                      "bearer": [{ "key": "token", "value": "{{customerToken}}", "type": "string" }]
-                    },
-                    "method": "GET",
-                    "header": [],
-                    "url": {
-                      "raw": "{{baseUrl}}/api/bookings/{{bookingId}}/payment",
-                      "host": ["{{baseUrl}}"],
-                      "path": ["api", "bookings", "{{bookingId}}", "payment"]
-                    },
-                    "description": "Requires bookingId to exist for the customer without any payment attempt yet."
-                  }
-                },
-                {
-                  "name": "Abandon Booking - Confirmed Booking Cannot Cancel (409)",
-                  "event": [
-                    {
-                      "listen": "test",
-                      "script": {
-                        "exec": [
-                          "pm.test('Status code is 409', () => pm.response.to.have.status(409));"
-                        ],
-                        "type": "text/javascript"
-                      }
-                    }
-                  ],
-                  "request": {
-                    "auth": {
-                      "type": "bearer",
-                      "bearer": [{ "key": "token", "value": "{{customerToken}}", "type": "string" }]
-                    },
-                    "method": "DELETE",
-                    "header": [],
-                    "url": {
-                      "raw": "{{baseUrl}}/api/bookings/{{bookingId}}",
-                      "host": ["{{baseUrl}}"],
-                      "path": ["api", "bookings", "{{bookingId}}"]
-                    },
-                    "description": "Requires bookingId to be in CONFIRMED, CANCELLED, EXPIRED, or REFUNDED status."
-                  }
                 }
               ]
             }
@@ -2525,8 +2571,8 @@
       ]
     },
     {
-      "name": "Webhook & Reconciliation (Fake Provider)",
-      "description": "Signed webhook/IPN verification, duplicate deduplication, and invalid signature checks.",
+      "name": "Phase 2/B E2E (Webhook, Showtime Cancellation & Refund)",
+      "description": "Completes the asynchronous payment lifecycle via HMAC-SHA256 signed webhook, verifies booking confirmation, tests Admin Showtime Cancellation & history delete guards, and checks Refund progression.",
       "item": [
         {
           "name": "Simulate Webhook Payment Succeeded",
@@ -2536,7 +2582,21 @@
               "script": {
                 "exec": [
                   "const eventId = 'evt-' + Date.now();",
-                  "pm.environment.set('webhookEventId', eventId);"
+                  "const merchantReference = pm.environment.get('merchantReference');",
+                  "const amount = Number(pm.environment.get('paymentAmount') || 100000);",
+                  "const secret = pm.environment.get('fakeWebhookSecret') || 'change-me-to-a-random-string-of-at-least-32-bytes';",
+                  "const payload = JSON.stringify({",
+                  "    eventId: eventId,",
+                  "    merchantReference: merchantReference,",
+                  "    providerTransactionId: 'fake_tx_' + Date.now(),",
+                  "    status: 'SUCCEEDED',",
+                  "    amount: amount,",
+                  "    currency: 'VND'",
+                  "});",
+                  "const signature = CryptoJS.HmacSHA256(payload, secret).toString(CryptoJS.enc.Hex);",
+                  "pm.environment.set('webhookEventId', eventId);",
+                  "pm.environment.set('webhookPayload', payload);",
+                  "pm.environment.set('webhookSignature', signature);"
                 ],
                 "type": "text/javascript"
               }
@@ -2547,7 +2607,7 @@
                 "exec": [
                   "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
                   "const data = pm.response.json();",
-                  "pm.test('Outcome is APPLIED or IGNORED_DUPLICATE', () => pm.expect(data.outcome).to.be.oneOf(['APPLIED', 'IGNORED_DUPLICATE']));"
+                  "pm.test('Outcome is APPLIED', () => pm.expect(data.outcome).to.eql('APPLIED'));"
                 ],
                 "type": "text/javascript"
               }
@@ -2562,14 +2622,47 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"eventId\": \"{{webhookEventId}}\",\n  \"merchantReference\": \"{{merchantReference}}\",\n  \"providerTransactionId\": \"fake_tx_postman\",\n  \"status\": \"SUCCEEDED\",\n  \"amount\": 100000,\n  \"currency\": \"VND\"\n}"
+              "raw": "{{webhookPayload}}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/payments/webhook/{{paymentProvider}}",
               "host": ["{{baseUrl}}"],
               "path": ["api", "payments", "webhook", "{{paymentProvider}}"]
             },
-            "description": "Compute HMAC-SHA256 hex of the raw body using FAKE_PAYMENT_WEBHOOK_SECRET and set webhookSignature before sending."
+            "description": "Automatically builds the raw JSON payload and signs it with HMAC-SHA256 using {{fakeWebhookSecret}}."
+          }
+        },
+        {
+          "name": "Simulate Webhook Duplicate Replay (IGNORED_DUPLICATE)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test('Outcome is IGNORED_DUPLICATE', () => pm.expect(data.outcome).to.eql('IGNORED_DUPLICATE'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Fake-Signature", "value": "{{webhookSignature}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{webhookPayload}}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/payments/webhook/{{paymentProvider}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "payments", "webhook", "{{paymentProvider}}"]
+            }
           }
         },
         {
@@ -2594,7 +2687,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"eventId\": \"evt-invalid-sig\",\n  \"merchantReference\": \"{{merchantReference}}\",\n  \"status\": \"SUCCEEDED\",\n  \"amount\": 100000,\n  \"currency\": \"VND\"\n}"
+              "raw": "{\n  \"eventId\": \"evt-invalid-sig\",\n  \"merchantReference\": \"{{merchantReference}}\",\n  \"status\": \"SUCCEEDED\",\n  \"amount\": {{paymentAmount}},\n  \"currency\": \"VND\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/payments/webhook/{{paymentProvider}}",
@@ -2604,7 +2697,35 @@
           }
         },
         {
-          "name": "Get Payment Status (Verify Refund Status)",
+          "name": "Webhook - Unknown Provider (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 404', () => pm.response.to.have.status(404));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/payments/webhook/unknown-provider",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "payments", "webhook", "unknown-provider"]
+            }
+          }
+        },
+        {
+          "name": "Get Payment Status (After Webhook Confirmed)",
           "event": [
             {
               "listen": "test",
@@ -2612,11 +2733,9 @@
                 "exec": [
                   "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
                   "const data = pm.response.json();",
-                  "pm.test('Includes refund object after cancellation or late payment', () => {",
-                  "    pm.expect(data.bookingId).to.eql(pm.environment.get('bookingId'));",
-                  "    if (data.refund) {",
-                  "        pm.expect(data.refund.status).to.be.oneOf(['REQUESTED', 'PROCESSING', 'SUCCEEDED', 'FAILED']);",
-                  "    }",
+                  "pm.test('Booking CONFIRMED and payment SUCCEEDED', () => {",
+                  "    pm.expect(data.bookingStatus).to.eql('CONFIRMED');",
+                  "    pm.expect(data.paymentStatus).to.eql('SUCCEEDED');",
                   "});"
                 ],
                 "type": "text/javascript"
@@ -2634,8 +2753,212 @@
               "raw": "{{baseUrl}}/api/bookings/{{bookingId}}/payment",
               "host": ["{{baseUrl}}"],
               "path": ["api", "bookings", "{{bookingId}}", "payment"]
+            }
+          }
+        },
+        {
+          "name": "Abandon Booking - Confirmed Booking Cannot Cancel (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 409', () => pm.response.to.have.status(409));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{customerToken}}", "type": "string" }]
             },
-            "description": "Run after Admin Cancel Showtime to observe refund.status transition from REQUESTED to SUCCEEDED."
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/{{bookingId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "bookings", "{{bookingId}}"]
+            }
+          }
+        },
+        {
+          "name": "ADMIN: Cancel Showtime - Reason OTHER Without Note (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', () => pm.response.to.have.status(400));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"OTHER\",\n  \"note\": \"\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/showtimes/{{showtimeId}}/cancellation",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "showtimes", "{{showtimeId}}", "cancellation"]
+            }
+          }
+        },
+        {
+          "name": "ADMIN: Cancel Showtime (Triggers RefundRequest)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Status is CANCELLED', () => pm.expect(pm.response.json().status).to.eql('CANCELLED'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"EQUIPMENT_FAILURE\",\n  \"note\": \"Projector failure\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/showtimes/{{showtimeId}}/cancellation",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "showtimes", "{{showtimeId}}", "cancellation"]
+            }
+          }
+        },
+        {
+          "name": "ADMIN: Cancel Showtime - Already Cancelled (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 409', () => pm.response.to.have.status(409));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"EQUIPMENT_FAILURE\",\n  \"note\": \"Duplicate cancel\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/showtimes/{{showtimeId}}/cancellation",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "showtimes", "{{showtimeId}}", "cancellation"]
+            }
+          }
+        },
+        {
+          "name": "Get Seat Map - Cancelled Showtime (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 409', () => pm.response.to.have.status(409));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/showtimes/{{showtimeId}}/seats",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "showtimes", "{{showtimeId}}", "seats"]
+            }
+          }
+        },
+        {
+          "name": "ADMIN: Delete Showtime - Has Booking History Conflict (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 409', () => pm.response.to.have.status(409));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{adminToken}}", "type": "string" }]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/showtimes/{{showtimeId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "showtimes", "{{showtimeId}}"]
+            }
+          }
+        },
+        {
+          "name": "Get Payment Status (Verify Refund Status)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test('Includes refund object after showtime cancellation', () => {",
+                  "    pm.expect(data.bookingId).to.eql(pm.environment.get('bookingId'));",
+                  "    pm.expect(data.refund).to.be.an('object');",
+                  "    pm.expect(data.refund.reason).to.eql('SHOWTIME_CANCELLED');",
+                  "    pm.expect(data.refund.status).to.be.oneOf(['REQUESTED', 'PROCESSING', 'SUCCEEDED', 'FAILED']);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{customerToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/{{bookingId}}/payment",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "bookings", "{{bookingId}}", "payment"]
+            }
           }
         }
       ]
