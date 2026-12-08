@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -32,9 +33,11 @@ import vn.edu.uet.cinema.config.OpenApiConfig;
 class BookingController {
 
 	private final BookingService bookings;
+	private final Clock clock;
 
-	BookingController(BookingService bookings) {
+	BookingController(BookingService bookings, Clock clock) {
 		this.bookings = bookings;
+		this.clock = clock;
 	}
 
 	@PostMapping("/api/bookings")
@@ -45,7 +48,7 @@ class BookingController {
 	@ResponseStatus(HttpStatus.CREATED)
 	@SecurityRequirement(name = OpenApiConfig.BEARER_AUTH)
 	BookingResponse book(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody BookingRequest request) {
-		Instant now = Instant.now();
+		Instant now = clock.instant();
 		return BookingResponse.from(bookings.book(customerId(jwt), request.showtimeId(), request.seatIds(), now), now);
 	}
 
@@ -54,7 +57,7 @@ class BookingController {
 		+ "Requires CUSTOMER.")
 	@SecurityRequirement(name = OpenApiConfig.BEARER_AUTH)
 	List<BookingResponse> list(@AuthenticationPrincipal Jwt jwt) {
-		Instant now = Instant.now();
+		Instant now = clock.instant();
 		return bookings.list(customerId(jwt)).stream().map(booking -> BookingResponse.from(booking, now)).toList();
 	}
 
@@ -65,19 +68,7 @@ class BookingController {
 	BookingResponse get(@AuthenticationPrincipal Jwt jwt,
 		@Parameter(description = "Booking UUID owned by the authenticated customer.",
 			example = "550e8400-e29b-41d4-a716-446655440030") @PathVariable UUID id) {
-		return BookingResponse.from(bookings.get(customerId(jwt), id), Instant.now());
-	}
-
-	@PostMapping("/api/bookings/{id}/payment")
-	@Operation(summary = "Pay for my booking", description = "Simulates payment for a live Pending booking. An expired hold "
-		+ "returns 409; retrying payment for an already Confirmed booking returns it unchanged. Missing or another customer's "
-		+ "booking returns 404. Requires CUSTOMER.")
-	@SecurityRequirement(name = OpenApiConfig.BEARER_AUTH)
-	BookingResponse pay(@AuthenticationPrincipal Jwt jwt,
-		@Parameter(description = "Booking UUID owned by the authenticated customer.",
-			example = "550e8400-e29b-41d4-a716-446655440030") @PathVariable UUID id) {
-		Instant now = Instant.now();
-		return BookingResponse.from(bookings.pay(customerId(jwt), id, now), now);
+		return BookingResponse.from(bookings.get(customerId(jwt), id), clock.instant());
 	}
 
 	@DeleteMapping("/api/bookings/{id}")

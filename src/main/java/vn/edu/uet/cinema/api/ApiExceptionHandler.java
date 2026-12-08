@@ -37,6 +37,7 @@ import vn.edu.uet.cinema.business.account.InvalidCredentialsException;
 import vn.edu.uet.cinema.business.auditorium.InvalidSeatLayoutException;
 import vn.edu.uet.cinema.business.booking.InvalidBookingException;
 import vn.edu.uet.cinema.business.booking.SeatsTakenException;
+import vn.edu.uet.cinema.business.payment.PaymentNotFoundException;
 import vn.edu.uet.cinema.business.showtime.InvalidShowtimeException;
 
 /**
@@ -204,6 +205,13 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 	}
 
 	record ValidationError(String field, String message) {
+	}
+
+	@ExceptionHandler
+	ProblemDetail paymentNotFound(PaymentNotFoundException e) {
+		ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
+		problem.setProperty("code", e.errorCode());
+		return problem;
 	}
 
 	@ExceptionHandler

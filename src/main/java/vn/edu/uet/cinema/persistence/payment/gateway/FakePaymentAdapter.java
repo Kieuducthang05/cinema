@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicReference;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import tools.jackson.core.JacksonException;
@@ -62,6 +63,7 @@ public class FakePaymentAdapter implements PaymentGateway {
 	private final Map<String, FakeRefundRecord> refundsByIdempotencyKey = new ConcurrentHashMap<>();
 	private final Map<String, CheckoutBehavior> checkoutBehaviors = new ConcurrentHashMap<>();
 	private final Map<String, RefundBehavior> refundBehaviors = new ConcurrentHashMap<>();
+	private final AtomicReference<CheckoutBehavior> nextCheckoutBehavior = new AtomicReference<>();
 
 	public FakePaymentAdapter(Clock clock, String webhookSecret, String checkoutBaseUrl, ObjectMapper objectMapper) {
 		this.clock = Objects.requireNonNull(clock, "clock is required");
@@ -86,7 +88,13 @@ public class FakePaymentAdapter implements PaymentGateway {
 	@Override
 	public CheckoutSession createCheckout(CreateCheckoutCommand command) {
 		Objects.requireNonNull(command, "command is required");
-		CheckoutBehavior behavior = checkoutBehaviors.getOrDefault(command.merchantReference(), CheckoutBehavior.NORMAL);
+		CheckoutBehavior behavior = checkoutBehaviors.get(command.merchantReference());
+		if (behavior == null) {
+			behavior = nextCheckoutBehavior.getAndSet(null);
+		}
+		if (behavior == null) {
+			behavior = CheckoutBehavior.NORMAL;
+		}
 		if (behavior == CheckoutBehavior.TERMINAL_REJECT) {
 			throw new PaymentGatewayException(PaymentGatewayErrorType.TERMINAL_FAILURE, "FAKE_REJECTED",
 				"Simulated terminal checkout rejection for " + command.merchantReference());
@@ -223,6 +231,10 @@ public class FakePaymentAdapter implements PaymentGateway {
 		checkoutBehaviors.put(merchantReference, behavior);
 	}
 
+	public void setNextCheckoutBehavior(CheckoutBehavior behavior) {
+		nextCheckoutBehavior.set(behavior);
+	}
+
 	public void setRefundBehavior(String refundIdempotencyKey, RefundBehavior behavior) {
 		refundBehaviors.put(refundIdempotencyKey, behavior);
 	}
@@ -250,6 +262,7 @@ public class FakePaymentAdapter implements PaymentGateway {
 		refundsByIdempotencyKey.clear();
 		checkoutBehaviors.clear();
 		refundBehaviors.clear();
+		nextCheckoutBehavior.set(null);
 	}
 
 	private String sanitizePayload(String eventId, String merchantReference, String providerTransactionId,

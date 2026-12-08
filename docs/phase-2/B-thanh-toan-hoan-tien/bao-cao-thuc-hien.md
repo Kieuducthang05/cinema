@@ -9,7 +9,7 @@ Báo cáo ghi những thay đổi thực tế và kết quả đã xác minh. Đ
 | Lần cập nhật gần nhất | 2026-12-08 |
 | Người phụ trách | Đang thực hiện (nhánh `phase2-b`) |
 | Nhánh hoặc PR | `phase2-b` |
-| Commit được kiểm thử | `0ab24ab` (working tree chưa commit) |
+| Commit được kiểm thử | `df532db` (working tree chưa commit) |
 | Môi trường và cấu hình | Windows 11, Java 21, Docker 28.5.1 (Testcontainers PostgreSQL 17), `PAYMENT_PROVIDER=fake`, `workers.enabled=false`, `redis.enabled=false` |
 
 ## B1 · Chốt sandbox và hợp đồng adapter
@@ -44,15 +44,15 @@ Báo cáo ghi những thay đổi thực tế và kết quả đã xác minh. Đ
 
 | Nội dung cần ghi | Kết quả thực tế |
 | --- | --- |
-| Phần đã thực hiện | Chưa ghi nhận |
-| File, API hoặc dữ liệu đã thay đổi | Chưa ghi nhận |
-| Quyết định thiết kế và lý do | Chưa ghi nhận |
-| PR và commit | Chưa ghi nhận |
+| Phần đã thực hiện | Hoàn thành `PaymentService` (`initiatePayment`, `getPayment`, `reconcileAttempt`), `PaymentTransactionPort`, `JpaPaymentTransactionAdapter` (lock ordering `Showtime -> Booking -> PaymentAttempt`, rollback-then-read khi đua unique), `PaymentController` (`POST`/`GET /api/bookings/{id}/payment`), inject `Clock` vào controllers, handler `PAYMENT_NOT_FOUND`, cập nhật OpenAPI (29 operations) và Postman collection/environment. |
+| File, API hoặc dữ liệu đã thay đổi | `business/payment/PaymentService.java`, `PaymentTransactionPort.java`, `PaymentSummary.java`, `PrepareAttemptResult.java`, `api/payment/PaymentController.java`, `BookingController.java`, `ShowtimeController.java`, `ApiExceptionHandler.java`, `JpaPaymentTransactionAdapter.java`, `PaymentAttemptEntityRepository.java`, `FakePaymentAdapter.java`, `PaymentConfig.java`, `OpenApiConfig.java`, `OpenApiContractTest.java`, `BookingApiTest.java`, `PaymentApiAndConcurrencyTest.java`, `postman/cinema.postman_*.json`. |
+| Quyết định thiết kế và lý do | Tách tuyệt đối Tx1 (`CREATED`) → HTTP `createCheckout` ngoài DB transaction → Tx2 conditional update (`PENDING`/`UNKNOWN`/`FAILED`) không ghi đè trạng thái cuối; trả `201` khi tạo mới và `200` khi tái sử dụng hoặc phục hồi `UNKNOWN`. |
+| PR và commit | Working tree trên nhánh `phase2-b` (HEAD `df532db`) |
 | Ca cần đối chiếu | BT-03, BT-04 |
-| Kết quả kiểm thử và ngày chạy | Chưa chạy |
-| Liên kết bằng chứng | Chưa có |
-| Phần còn thiếu hoặc lỗi cần sửa | Chưa đánh giá |
-| Bước tiếp theo và người nhận | Chưa phân công |
+| Kết quả kiểm thử và ngày chạy | `2026-12-08`: `mvn -B clean verify "-DforkCount=0"` PASS **146/146** tests trên Testcontainers PostgreSQL (`PaymentApiAndConcurrencyTest` 3/3, `OpenApiContractTest` 5/5, `ArchitectureTest` 2/2, `BookingApiTest` 9/9). |
+| Liên kết bằng chứng | [`2026-12-08-BT-03-BT-04-lan-01.md`](minh-chung/2026-12-08-BT-03-BT-04-lan-01.md) |
+| Phần còn thiếu hoặc lỗi cần sửa | Sẵn sàng review B3; xuất lại `docs/openapi.json` tổng hợp sau khi xong B4 webhook. |
+| Bước tiếp theo và người nhận | Triển khai B4 (`PaymentWebhookController`, `payment_event` inbox, late payment, `PaymentReconciliationJob`, `BT-05`–`BT-07`). |
 
 ## B4 · Webhook và đối soát
 
@@ -90,3 +90,4 @@ Thêm một dòng mỗi lần có thay đổi hoặc kết quả mới. Dùng li
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-08 | B1 (và cơ sở B2) | Hoàn thiện `PaymentGateway`, `FakePaymentAdapter`, `PaymentConfig`, `payment-provider-contract.md`, bổ sung B2 repository ports; chạy `BT-01` + `ArchitectureTest` + `OpenApiContractTest` PASS (39/39) | Nostagi | [`2026-12-08-BT-01-lan-01.md`](minh-chung/2026-12-08-BT-01-lan-01.md) | Triển khai B2 (Flyway `V10`, `booking_item`/`booked_seat`, `BT-02`) |
 | 2026-12-08 | B2 | Hoàn thiện `V10`, tách `booking_item`/`booked_seat`, bỏ xóa vật lý `booking`, cài đặt JPA payment/event/refund adapters; chạy `mvn -B verify` PASS 143/143 trên Testcontainers PostgreSQL | Nostagi | [`2026-12-08-BT-02-lan-01.md`](minh-chung/2026-12-08-BT-02-lan-01.md) | Review ranh giới A/C và triển khai B3 (`BT-03`, `BT-04`) |
+| 2026-12-08 | B3 | Hoàn thiện `PaymentService`, `JpaPaymentTransactionAdapter`, `PaymentController` (`POST`/`GET /payment`), `Clock`, OpenAPI (29 ops), Postman; `mvn -B clean verify` PASS 146/146 (`BT-03`, `BT-04`) | Nostagi | [`2026-12-08-BT-03-BT-04-lan-01.md`](minh-chung/2026-12-08-BT-03-BT-04-lan-01.md) | Triển khai B4 (Webhook inbox, late payment, reconciliation, `BT-05`–`BT-07`) |

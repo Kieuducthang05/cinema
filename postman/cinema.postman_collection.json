@@ -1269,7 +1269,7 @@
                       "host": ["{{baseUrl}}"],
                       "path": ["api", "showtimes", "{{showtimeId}}"]
                     },
-                    "description": "Requires showtimeId to have a live Pending, Confirmed, or Refunded booking."
+                    "description": "Requires showtimeId to have at least one booking in history (PENDING, EXPIRED, CANCELLED, CONFIRMED, or REFUNDED)."
                   }
                 }
               ]
@@ -2152,14 +2152,23 @@
               }
             },
             {
-              "name": "Pay for My Booking",
+              "name": "Pay for My Booking (Create/Reuse Checkout)",
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "exec": [
-                      "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
-                      "pm.test('Booking is CONFIRMED', () => pm.expect(pm.response.json().status).to.eql('CONFIRMED'));"
+                      "pm.test('Status code is 201 or 200', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+                      "const data = pm.response.json();",
+                      "pm.test('Returns payment attempt in VND', () => {",
+                      "    pm.expect(data.attemptId).to.be.a('string').and.not.empty;",
+                      "    pm.expect(data.merchantReference).to.be.a('string').and.not.empty;",
+                      "    pm.expect(data.currency).to.eql('VND');",
+                      "    pm.expect(data.paymentStatus).to.be.oneOf(['CREATED', 'PENDING', 'UNKNOWN', 'SUCCEEDED']);",
+                      "});",
+                      "if (data.attemptId) pm.environment.set('attemptId', data.attemptId);",
+                      "if (data.merchantReference) pm.environment.set('merchantReference', data.merchantReference);",
+                      "if (data.checkoutUrl) pm.environment.set('checkoutUrl', data.checkoutUrl);"
                     ],
                     "type": "text/javascript"
                   }
@@ -2171,6 +2180,39 @@
                   "bearer": [{ "key": "token", "value": "{{customerToken}}", "type": "string" }]
                 },
                 "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/bookings/{{bookingId}}/payment",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "bookings", "{{bookingId}}", "payment"]
+                }
+              }
+            },
+            {
+              "name": "Get Payment Status",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('Status code is 200', () => pm.response.to.have.status(200));",
+                      "const data = pm.response.json();",
+                      "pm.test('Returns authoritative booking & payment status', () => {",
+                      "    pm.expect(data.bookingId).to.eql(pm.environment.get('bookingId'));",
+                      "    pm.expect(data.attemptId).to.be.a('string').and.not.empty;",
+                      "    pm.expect(data.currency).to.eql('VND');",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [{ "key": "token", "value": "{{customerToken}}", "type": "string" }]
+                },
+                "method": "GET",
                 "header": [],
                 "url": {
                   "raw": "{{baseUrl}}/api/bookings/{{bookingId}}/payment",
@@ -2420,6 +2462,35 @@
                   }
                 },
                 {
+                  "name": "Get Payment Status - No Attempt Yet (404 PAYMENT_NOT_FOUND)",
+                  "event": [
+                    {
+                      "listen": "test",
+                      "script": {
+                        "exec": [
+                          "pm.test('Status code is 404', () => pm.response.to.have.status(404));",
+                          "pm.test('Returns PAYMENT_NOT_FOUND code', () => pm.expect(pm.response.json().code).to.eql('PAYMENT_NOT_FOUND'));"
+                        ],
+                        "type": "text/javascript"
+                      }
+                    }
+                  ],
+                  "request": {
+                    "auth": {
+                      "type": "bearer",
+                      "bearer": [{ "key": "token", "value": "{{customerToken}}", "type": "string" }]
+                    },
+                    "method": "GET",
+                    "header": [],
+                    "url": {
+                      "raw": "{{baseUrl}}/api/bookings/{{bookingId}}/payment",
+                      "host": ["{{baseUrl}}"],
+                      "path": ["api", "bookings", "{{bookingId}}", "payment"]
+                    },
+                    "description": "Requires bookingId to exist for the customer without any payment attempt yet."
+                  }
+                },
+                {
                   "name": "Abandon Booking - Confirmed Booking Cannot Cancel (409)",
                   "event": [
                     {
@@ -2444,7 +2515,7 @@
                       "host": ["{{baseUrl}}"],
                       "path": ["api", "bookings", "{{bookingId}}"]
                     },
-                    "description": "Requires bookingId to be in CONFIRMED or REFUNDED status."
+                    "description": "Requires bookingId to be in CONFIRMED, CANCELLED, EXPIRED, or REFUNDED status."
                   }
                 }
               ]

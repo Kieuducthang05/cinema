@@ -7,6 +7,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import tools.jackson.databind.ObjectMapper;
 import vn.edu.uet.cinema.business.payment.PaymentGateway;
+import vn.edu.uet.cinema.business.payment.PaymentService;
+import vn.edu.uet.cinema.business.payment.PaymentTransactionPort;
 import vn.edu.uet.cinema.persistence.payment.gateway.FakePaymentAdapter;
 
 /**
@@ -42,6 +44,16 @@ public class PaymentConfig {
 			}
 			default -> throw new IllegalStateException("Unsupported app.payment.provider: " + provider);
 		};
+	}
+
+	@Bean
+	public PaymentService paymentService(
+		PaymentTransactionPort transactions,
+		PaymentGateway gateway,
+		@Value("${app.payment.return-url:http://localhost:8080/payment-result}") String returnUrl,
+		@Value("${app.payment.webhook-base-url:http://localhost:8080}") String webhookBaseUrl
+	) {
+		return new PaymentService(transactions, gateway, returnUrl, webhookBaseUrl);
 	}
 
 	private static void validateFakeSecret(String secret) {

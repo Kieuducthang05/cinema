@@ -65,6 +65,7 @@ public class OpenApiConfig {
 		Map.entry("GET /api/bookings", Set.of("401", "403")),
 		Map.entry("GET /api/bookings/{id}", Set.of("400", "401", "403", "404")),
 		Map.entry("POST /api/bookings/{id}/payment", Set.of("400", "401", "403", "404", "409")),
+		Map.entry("GET /api/bookings/{id}/payment", Set.of("400", "401", "403", "404")),
 		Map.entry("DELETE /api/bookings/{id}", Set.of("400", "401", "403", "404", "409")));
 
 	@Bean
@@ -144,6 +145,9 @@ public class OpenApiConfig {
 		seatIds.setItems(seatId);
 		seatIds.setDescription("Seat IDs that were already held or sold; only present for seat-taken conflicts.");
 		problem.addProperty("seatIds", seatIds);
+		StringSchema code = new StringSchema();
+		code.setDescription("Optional machine-readable business error code (for example PAYMENT_NOT_FOUND).");
+		problem.addProperty("code", code);
 		problem.setRequired(List.of("title", "status"));
 		problem.setDescription("RFC 9457 problem details. Validation errors and seatIds are optional extensions.");
 		openApi.getComponents().addSchemas("ValidationProblem", problem);
@@ -183,7 +187,9 @@ public class OpenApiConfig {
 			Map.entry("auditorium", example("Auditorium not found", 404, "Auditorium not found")),
 			Map.entry("movie", example("Movie not found", 404, "Movie not found")),
 			Map.entry("showtime", example("Showtime not found", 404, "Showtime not found")),
-			Map.entry("booking", example("Booking not found", 404, "Booking not found")))));
+			Map.entry("booking", example("Booking not found", 404, "Booking not found")),
+			Map.entry("paymentNotFound", example("Payment attempt not found", 404,
+				"Payment attempt not found for booking", Map.of("code", "PAYMENT_NOT_FOUND"))))));
 		components.addResponses("Conflict", problemResponse("The request conflicts with the current business state.",
 			Map.ofEntries(
 				Map.entry("emailTaken", example("Email already registered", 409, "Email already registered")),

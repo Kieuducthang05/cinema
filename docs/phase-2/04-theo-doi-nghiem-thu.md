@@ -25,7 +25,7 @@ PR đã merge vẫn có thể ở trạng thái **Chờ nghiệm thu**. Nếu co
 | A4 | Báo cáo trước/sau với mục tiêu đã chốt, đối chiếu không trùng ghế | AT-06, AT-02, AT-03 | Chưa có bằng chứng | — | — | Chờ A1–A3 |
 | B1 | Hợp đồng adapter, cổng sandbox, chính sách hết Hold, sơ đồ trạng thái | BT-01 | Chờ nghiệm thu | Nostagi / — | `phase2-b` (`17e6b66`) · [`2026-12-08-BT-01-lan-01.md`](B-thanh-toan-hoan-tien/minh-chung/2026-12-08-BT-01-lan-01.md) | Chờ reviewer duyệt B1; bắt đầu B2 (Flyway `V10`) |
 | B2 | Migration, giữ dữ liệu thanh toán khi Hold bị dọn, tương thích dữ liệu pha 1 | BT-02, BT-06 | Chờ nghiệm thu | Nostagi / — | `phase2-b` (`0ab24ab`) · [`2026-12-08-BT-02-lan-01.md`](B-thanh-toan-hoan-tien/minh-chung/2026-12-08-BT-02-lan-01.md) | Chờ reviewer duyệt B2 & ranh giới A/C; tiếp tục B3 |
-| B3 | Khởi tạo, đọc trạng thái, retry cùng mã và kiểm tra quyền sở hữu | BT-03, BT-04 | Chưa có bằng chứng | — | — | Chờ B1/B2 |
+| B3 | Khởi tạo, đọc trạng thái, retry cùng mã và kiểm tra quyền sở hữu | BT-03, BT-04 | Chờ nghiệm thu | Nostagi / — | `phase2-b` (`df532db`) · [`2026-12-08-BT-03-BT-04-lan-01.md`](B-thanh-toan-hoan-tien/minh-chung/2026-12-08-BT-03-BT-04-lan-01.md) | Chờ reviewer duyệt B3; tiếp tục B4 (Webhook & đối soát) |
 | B4 | Webhook hợp lệ, khử trùng, xác nhận đúng ghế, đối soát | BT-05, BT-06, BT-07 | Chưa có bằng chứng | — | — | Chờ B3 |
 | B5 | Worker hoàn tiền, xử lý hủy suất và minh chứng sandbox | BT-07, BT-08, BT-09 | Chưa có bằng chứng | — | — | Chờ B4 và quyền truy cập sandbox |
 | C1 | Giới hạn login/đặt vé, Problem Details và Retry-After | CT-01, CT-02, CT-03 | Chưa có bằng chứng | — | — | Xác nhận ngưỡng và profile chạy |
