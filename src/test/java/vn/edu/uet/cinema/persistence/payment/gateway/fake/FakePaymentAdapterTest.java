@@ -1,4 +1,4 @@
-package vn.edu.uet.cinema.persistence.payment.gateway;
+package vn.edu.uet.cinema.persistence.payment.gateway.fake;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -26,8 +26,8 @@ import vn.edu.uet.cinema.business.payment.RefundGatewayResult;
 import vn.edu.uet.cinema.business.payment.RefundReason;
 import vn.edu.uet.cinema.business.payment.RefundStatus;
 import vn.edu.uet.cinema.business.payment.VerifiedPaymentNotification;
-import vn.edu.uet.cinema.persistence.payment.gateway.FakePaymentAdapter.CheckoutBehavior;
-import vn.edu.uet.cinema.persistence.payment.gateway.FakePaymentAdapter.RefundBehavior;
+import vn.edu.uet.cinema.persistence.payment.gateway.fake.FakePaymentAdapter.CheckoutBehavior;
+import vn.edu.uet.cinema.persistence.payment.gateway.fake.FakePaymentAdapter.RefundBehavior;
 
 class FakePaymentAdapterTest {
 

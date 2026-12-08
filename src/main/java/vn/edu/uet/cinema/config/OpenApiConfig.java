@@ -66,6 +66,7 @@ public class OpenApiConfig {
 		Map.entry("GET /api/bookings/{id}", Set.of("400", "401", "403", "404")),
 		Map.entry("POST /api/bookings/{id}/payment", Set.of("400", "401", "403", "404", "409")),
 		Map.entry("GET /api/bookings/{id}/payment", Set.of("400", "401", "403", "404")),
+		Map.entry("POST /api/payments/webhook/{provider}", Set.of("400", "401", "404")),
 		Map.entry("DELETE /api/bookings/{id}", Set.of("400", "401", "403", "404", "409")));
 
 	@Bean

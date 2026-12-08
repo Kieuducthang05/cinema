@@ -9,7 +9,7 @@ Báo cáo ghi những thay đổi thực tế và kết quả đã xác minh. Đ
 | Lần cập nhật gần nhất | 2026-12-08 |
 | Người phụ trách | Đang thực hiện (nhánh `phase2-b`) |
 | Nhánh hoặc PR | `phase2-b` |
-| Commit được kiểm thử | `df532db` (working tree chưa commit) |
+| Commit được kiểm thử | `73c6383` (working tree chưa commit) |
 | Môi trường và cấu hình | Windows 11, Java 21, Docker 28.5.1 (Testcontainers PostgreSQL 17), `PAYMENT_PROVIDER=fake`, `workers.enabled=false`, `redis.enabled=false` |
 
 ## B1 · Chốt sandbox và hợp đồng adapter
@@ -58,29 +58,29 @@ Báo cáo ghi những thay đổi thực tế và kết quả đã xác minh. Đ
 
 | Nội dung cần ghi | Kết quả thực tế |
 | --- | --- |
-| Phần đã thực hiện | Chưa ghi nhận |
-| File, API hoặc dữ liệu đã thay đổi | Chưa ghi nhận |
-| Quyết định thiết kế và lý do | Chưa ghi nhận |
-| PR và commit | Chưa ghi nhận |
+| Phần đã thực hiện | Hoàn thành `PaymentWebhookController` (`POST /api/payments/webhook/{provider}`), mở `permitAll()` trong `SecurityConfig`, xử lý `payment_event` inbox (khử trùng `(provider, event_id)`, chống lùi trạng thái, đối chiếu amount/currency), xử lý late payment (`now == expiresAt`, đã bỏ đơn, ghế thuộc khách khác) tạo `RefundRequest` cùng commit, `PaymentReconciliationJob`, cập nhật OpenAPI (30 operations) và Postman. |
+| File, API hoặc dữ liệu đã thay đổi | `WebhookProcessingResult.java`, `PaymentTransactionPort.java`, `PaymentService.java`, `PaymentWebhookController.java`, `ApiExceptionHandler.java`, `JpaPaymentTransactionAdapter.java`, `PaymentAttemptEntityRepository.java`, `PaymentReconciliationJob.java`, `SchedulingConfig.java`, `SecurityConfig.java`, `OpenApiConfig.java`, `OpenApiContractTest.java`, `PaymentWebhookAndReconciliationTest.java`, `postman/cinema.postman_*.json`. |
+| Quyết định thiết kế và lý do | Khóa `Showtime (FOR SHARE) -> Booking (FOR UPDATE) -> PaymentAttempt (FOR UPDATE)`, lấy `now` sau khi giữ đủ khóa, bật `clearAutomatically = true, flushAutomatically = true` cho native `@Modifying` updates; dùng chung hàm `confirmOrCreateRefund` cho cả webhook lẫn reconciliation job. |
+| PR và commit | Working tree trên nhánh `phase2-b` (HEAD `8e6aed6`) |
 | Ca cần đối chiếu | BT-05, BT-06, BT-07 |
-| Kết quả kiểm thử và ngày chạy | Chưa chạy |
-| Liên kết bằng chứng | Chưa có |
-| Phần còn thiếu hoặc lỗi cần sửa | Chưa đánh giá |
-| Bước tiếp theo và người nhận | Chưa phân công |
+| Kết quả kiểm thử và ngày chạy | `2026-12-08`: `mvn -B verify "-DforkCount=0"` PASS **150/150** tests trên Testcontainers PostgreSQL (`PaymentWebhookAndReconciliationTest` 4/4, `PaymentApiAndConcurrencyTest` 3/3, `OpenApiContractTest` 5/5, `ArchitectureTest` 2/2). |
+| Liên kết bằng chứng | [`2026-12-08-BT-05-BT-06-BT-07-lan-01.md`](minh-chung/2026-12-08-BT-05-BT-06-BT-07-lan-01.md) |
+| Phần còn thiếu hoặc lỗi cần sửa | Sẵn sàng review B4. |
+| Bước tiếp theo và người nhận | Triển khai B5 (`RefundService`, `RefundWorker` claim/lease/retry, `BT-08`, `BT-09`, xuất `docs/openapi.json`). |
 
 ## B5 · Worker hoàn tiền và demo sandbox
 
 | Nội dung cần ghi | Kết quả thực tế |
 | --- | --- |
-| Phần đã thực hiện | Chưa ghi nhận |
-| File, API hoặc dữ liệu đã thay đổi | Chưa ghi nhận |
-| Quyết định thiết kế và lý do | Chưa ghi nhận |
-| PR và commit | Chưa ghi nhận |
+| Phần đã thực hiện | Hoàn thành `RefundService` (claim/lease, query-before-retry, exponential backoff), `RefundTransactionPort`, `ClaimedRefund`, `JpaRefundTransactionAdapter` (`FOR UPDATE SKIP LOCKED` + conditional updates theo `lease_token`), `RefundWorker`, cập nhật `.env.example`, `application.yml`, `PaymentConfig`, Postman và kiểm chứng `BT-08` & `BT-09`. |
+| File, API hoặc dữ liệu đã thay đổi | `ClaimedRefund.java`, `RefundTransactionPort.java`, `RefundService.java`, `JpaRefundTransactionAdapter.java`, `RefundWorker.java`, `PaymentConfig.java`, `application.yml`, `.env.example`, `RefundWorkerAndEndToEndTest.java`, `postman/cinema.postman_collection.json`. |
+| Quyết định thiết kế và lý do | Dùng PostgreSQL `refund_request` làm persistent job store với `lease_token` + `lease_expires_at`; query cổng theo `idempotency_key` cũ trước khi retry; dùng `FakePaymentAdapter` làm demo mặc định và giữ `SePayPaymentAdapter`/Redis làm tùy chọn mở rộng về sau. |
+| PR và commit | Working tree trên nhánh `phase2-b` (HEAD `73c6383`) |
 | Ca cần đối chiếu | BT-07, BT-08, BT-09 |
-| Kết quả kiểm thử và ngày chạy | Chưa chạy |
-| Liên kết bằng chứng | Chưa có |
-| Phần còn thiếu hoặc lỗi cần sửa | Chưa đánh giá |
-| Bước tiếp theo và người nhận | Chưa phân công |
+| Kết quả kiểm thử và ngày chạy | `2026-12-08`: `mvn -B verify "-DforkCount=0"` PASS **152/152** tests trên Testcontainers PostgreSQL (`RefundWorkerAndEndToEndTest` 2/2, `PaymentWebhookAndReconciliationTest` 4/4, `PaymentApiAndConcurrencyTest` 3/3, `OpenApiContractTest` 5/5, `ArchitectureTest` 2/2). |
+| Liên kết bằng chứng | [`2026-12-08-BT-08-BT-09-lan-01.md`](minh-chung/2026-12-08-BT-08-BT-09-lan-01.md) |
+| Phần còn thiếu hoặc lỗi cần sửa | Đã hoàn tất phạm vi Demo `FakePaymentAdapter` cho B1–B5; `SePayPaymentAdapter` thật hoặc Redis chỉ bật thêm nếu bổ sung credentials/hạ tầng tương ứng. |
+| Bước tiếp theo và người nhận | Reviewer nghiệm thu B1–B5 và ghép nhánh B với A/C (`INT`). |
 
 ## Nhật ký thực hiện
 
@@ -91,3 +91,5 @@ Thêm một dòng mỗi lần có thay đổi hoặc kết quả mới. Dùng li
 | 2026-12-08 | B1 (và cơ sở B2) | Hoàn thiện `PaymentGateway`, `FakePaymentAdapter`, `PaymentConfig`, `payment-provider-contract.md`, bổ sung B2 repository ports; chạy `BT-01` + `ArchitectureTest` + `OpenApiContractTest` PASS (39/39) | Nostagi | [`2026-12-08-BT-01-lan-01.md`](minh-chung/2026-12-08-BT-01-lan-01.md) | Triển khai B2 (Flyway `V10`, `booking_item`/`booked_seat`, `BT-02`) |
 | 2026-12-08 | B2 | Hoàn thiện `V10`, tách `booking_item`/`booked_seat`, bỏ xóa vật lý `booking`, cài đặt JPA payment/event/refund adapters; chạy `mvn -B verify` PASS 143/143 trên Testcontainers PostgreSQL | Nostagi | [`2026-12-08-BT-02-lan-01.md`](minh-chung/2026-12-08-BT-02-lan-01.md) | Review ranh giới A/C và triển khai B3 (`BT-03`, `BT-04`) |
 | 2026-12-08 | B3 | Hoàn thiện `PaymentService`, `JpaPaymentTransactionAdapter`, `PaymentController` (`POST`/`GET /payment`), `Clock`, OpenAPI (29 ops), Postman; `mvn -B clean verify` PASS 146/146 (`BT-03`, `BT-04`) | Nostagi | [`2026-12-08-BT-03-BT-04-lan-01.md`](minh-chung/2026-12-08-BT-03-BT-04-lan-01.md) | Triển khai B4 (Webhook inbox, late payment, reconciliation, `BT-05`–`BT-07`) |
+| 2026-12-08 | B4 | Hoàn thiện `PaymentWebhookController`, `payment_event` inbox, late payment, `PaymentReconciliationJob`, OpenAPI (30 ops), Postman; `mvn -B verify` PASS 150/150 (`BT-05`–`BT-07`) | Nostagi | [`2026-12-08-BT-05-BT-06-BT-07-lan-01.md`](minh-chung/2026-12-08-BT-05-BT-06-BT-07-lan-01.md) | Triển khai B5 (`RefundWorker`, `BT-08`, `BT-09`, bàn giao) |
+| 2026-12-08 | B5 | Hoàn thiện `RefundService`, `JpaRefundTransactionAdapter`, `RefundWorker`, `.env.example`, Postman; `mvn -B verify` PASS 152/152 (`BT-08`, `BT-09`) | Nostagi | [`2026-12-08-BT-08-BT-09-lan-01.md`](minh-chung/2026-12-08-BT-08-BT-09-lan-01.md) | Reviewer nghiệm thu B1–B5 & tích hợp A/C (`INT`) |

@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Supplier;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
@@ -19,16 +20,22 @@ import vn.edu.uet.cinema.business.booking.Booking;
 import vn.edu.uet.cinema.business.booking.BookingRepository;
 import vn.edu.uet.cinema.business.booking.BookingStatus;
 import vn.edu.uet.cinema.business.payment.PaymentAttempt;
+import vn.edu.uet.cinema.business.payment.PaymentEventOutcome;
 import vn.edu.uet.cinema.business.payment.PaymentNotFoundException;
 import vn.edu.uet.cinema.business.payment.PaymentStatus;
 import vn.edu.uet.cinema.business.payment.PaymentSummary;
 import vn.edu.uet.cinema.business.payment.PaymentTransactionPort;
 import vn.edu.uet.cinema.business.payment.PrepareAttemptResult;
+import vn.edu.uet.cinema.business.payment.ProviderPaymentStatus;
+import vn.edu.uet.cinema.business.payment.RefundReason;
 import vn.edu.uet.cinema.business.payment.RefundRequest;
+import vn.edu.uet.cinema.business.payment.VerifiedPaymentNotification;
+import vn.edu.uet.cinema.business.payment.WebhookProcessingResult;
+import vn.edu.uet.cinema.persistence.payment.cache.PaymentStatusCache;
 
 /**
- * PostgreSQL transaction adapter for B3 checkout preparation and conditional status updates.
- * Enforces global lock ordering: Showtime (FOR SHARE) -> Booking (FOR UPDATE) -> PaymentAttempt.
+ * PostgreSQL transaction adapter for B3/B4 payment operations.
+ * Enforces global lock ordering: Showtime (FOR SHARE) -> Booking (FOR UPDATE) -> PaymentAttempt (FOR UPDATE).
  */
 @Component
 class JpaPaymentTransactionAdapter implements PaymentTransactionPort {
@@ -37,15 +44,20 @@ class JpaPaymentTransactionAdapter implements PaymentTransactionPort {
 	private final JdbcTemplate jdbc;
 	private final BookingRepository bookings;
 	private final PaymentAttemptEntityRepository attempts;
+	private final PaymentEventEntityRepository events;
 	private final RefundRequestEntityRepository refunds;
+	private final PaymentStatusCache cache;
 
 	JpaPaymentTransactionAdapter(TransactionOperations transaction, JdbcTemplate jdbc, BookingRepository bookings,
-		PaymentAttemptEntityRepository attempts, RefundRequestEntityRepository refunds) {
+		PaymentAttemptEntityRepository attempts, PaymentEventEntityRepository events,
+		RefundRequestEntityRepository refunds, PaymentStatusCache cache) {
 		this.transaction = transaction;
 		this.jdbc = jdbc;
 		this.bookings = bookings;
 		this.attempts = attempts;
+		this.events = events;
 		this.refunds = refunds;
+		this.cache = cache;
 	}
 
 	@Override
@@ -62,7 +74,6 @@ class JpaPaymentTransactionAdapter implements PaymentTransactionPort {
 					return new PrepareAttemptResult(owned, existing.get(), false);
 				}
 
-				// Global lock ordering: Showtime (FOR SHARE) -> Booking (FOR UPDATE) -> PaymentAttempt.
 				List<Map<String, Object>> showtimeRows = jdbc.queryForList(
 					"select status, starts_at from showtime where id = ? for share",
 					owned.showtimeId());
@@ -115,6 +126,7 @@ class JpaPaymentTransactionAdapter implements PaymentTransactionPort {
 					truncatedNow,
 					truncatedNow);
 				PaymentAttempt saved = attempts.saveAndFlush(PaymentAttemptEntity.from(created)).toDomain();
+				cache.evict(bookingId);
 				return new PrepareAttemptResult(lockedBooking, saved, true);
 			});
 		} catch (DataIntegrityViolationException e) {
@@ -138,19 +150,23 @@ class JpaPaymentTransactionAdapter implements PaymentTransactionPort {
 		Instant checkoutExpiresAt, Instant now) {
 		Instant truncatedNow = now.truncatedTo(ChronoUnit.MICROS);
 		Instant truncatedExpires = checkoutExpiresAt == null ? null : checkoutExpiresAt.truncatedTo(ChronoUnit.MICROS);
-		return transaction.execute(status -> {
+		PaymentAttempt updated = transaction.execute(status -> {
 			attempts.markPending(attemptId, providerReference, checkoutUrl, truncatedExpires, truncatedNow);
 			return attempts.findById(attemptId).orElseThrow().toDomain();
 		});
+		cache.evict(updated.bookingId());
+		return updated;
 	}
 
 	@Override
 	public PaymentAttempt recordCheckoutUnknown(UUID attemptId, String errorCode, String errorMessage, Instant now) {
 		Instant truncatedNow = now.truncatedTo(ChronoUnit.MICROS);
-		return transaction.execute(status -> {
+		PaymentAttempt updated = transaction.execute(status -> {
 			attempts.markUnknown(attemptId, errorCode, errorMessage, truncatedNow);
 			return attempts.findById(attemptId).orElseThrow().toDomain();
 		});
+		cache.evict(updated.bookingId());
+		return updated;
 	}
 
 	@Override
@@ -166,10 +182,12 @@ class JpaPaymentTransactionAdapter implements PaymentTransactionPort {
 	private PaymentAttempt recordTerminalFailure(UUID attemptId, PaymentStatus targetStatus, String errorCode,
 		String errorMessage, Instant now) {
 		Instant truncatedNow = now.truncatedTo(ChronoUnit.MICROS);
-		return transaction.execute(status -> {
+		PaymentAttempt updated = transaction.execute(status -> {
 			attempts.markTerminalFailure(attemptId, targetStatus.name(), errorCode, errorMessage, truncatedNow);
 			return attempts.findById(attemptId).orElseThrow().toDomain();
 		});
+		cache.evict(updated.bookingId());
+		return updated;
 	}
 
 	@Override
@@ -178,6 +196,12 @@ class JpaPaymentTransactionAdapter implements PaymentTransactionPort {
 			Booking owned = bookings.findById(bookingId)
 				.filter(b -> b.customerId().equals(customerId))
 				.orElseThrow(() -> new NotFoundException("Booking not found"));
+			BookingStatus currentStatus = owned.statusAt(now);
+			Optional<PaymentSummary> cached = cache.get(bookingId);
+			if (cached.isPresent()) {
+				PaymentSummary hit = cached.get();
+				return new PaymentSummary(owned.id(), currentStatus, hit.attempt(), hit.refund(), false);
+			}
 			PaymentAttempt attempt = attempts.findActiveByBookingId(bookingId)
 				.or(() -> attempts.findFirstByBookingIdOrderByCreatedAtDesc(bookingId))
 				.map(PaymentAttemptEntity::toDomain)
@@ -185,12 +209,257 @@ class JpaPaymentTransactionAdapter implements PaymentTransactionPort {
 			RefundRequest refund = refunds.findByPaymentAttemptId(attempt.id())
 				.map(RefundRequestEntity::toDomain)
 				.orElse(null);
-			return new PaymentSummary(owned.id(), owned.statusAt(now), attempt, refund, false);
+			PaymentSummary summary = new PaymentSummary(owned.id(), currentStatus, attempt, refund, false);
+			cache.put(bookingId, summary);
+			return summary;
 		});
 	}
 
 	@Override
 	public Optional<PaymentAttempt> findAttemptById(UUID attemptId) {
 		return attempts.findById(attemptId).map(PaymentAttemptEntity::toDomain);
+	}
+
+	@Override
+	public WebhookProcessingResult applyWebhookNotification(VerifiedPaymentNotification notification,
+		Supplier<Instant> nowSupplier) {
+		return transaction.execute(txStatus -> {
+			if (events.findByProviderAndEventId(notification.provider(), notification.eventId()).isPresent()) {
+				return new WebhookProcessingResult(notification.provider(), notification.eventId(),
+					PaymentEventOutcome.IGNORED_DUPLICATE, null, null);
+			}
+
+			Optional<PaymentAttempt> unlockedAttempt = attempts.findByMerchantReference(notification.merchantReference())
+				.map(PaymentAttemptEntity::toDomain);
+			if (unlockedAttempt.isEmpty()) {
+				Instant now = nowSupplier.get().truncatedTo(ChronoUnit.MICROS);
+				PaymentEventOutcome outcome = insertEvent(notification, null, PaymentEventOutcome.REJECTED, now);
+				return new WebhookProcessingResult(notification.provider(), notification.eventId(), outcome, null, null);
+			}
+
+			UUID attemptId = unlockedAttempt.get().id();
+			UUID bookingId = unlockedAttempt.get().bookingId();
+			UUID showtimeId = jdbc.queryForObject(
+				"select showtime_id from booking where id = ?", UUID.class, bookingId);
+
+			// Global lock ordering: Showtime (FOR SHARE) -> Booking (FOR UPDATE) -> PaymentAttempt (FOR UPDATE)
+			Map<String, Object> showtimeRow = jdbc.queryForMap(
+				"select status, starts_at from showtime where id = ? for share", showtimeId);
+			Map<String, Object> bookingRow = jdbc.queryForMap(
+				"select status, expires_at from booking where id = ? for update", bookingId);
+			jdbc.queryForMap("select id from payment_attempt where id = ? for update", attemptId);
+
+			if (events.findByProviderAndEventId(notification.provider(), notification.eventId()).isPresent()) {
+				return new WebhookProcessingResult(notification.provider(), notification.eventId(),
+					PaymentEventOutcome.IGNORED_DUPLICATE, attemptId, bookingId);
+			}
+
+			Instant now = nowSupplier.get().truncatedTo(ChronoUnit.MICROS);
+			PaymentAttempt attempt = attempts.findById(attemptId).orElseThrow().toDomain();
+
+			if (!matchesAttempt(attempt, notification)) {
+				PaymentEventOutcome outcome = insertEvent(notification, attemptId,
+					PaymentEventOutcome.MISMATCH_REVIEW, now);
+				return new WebhookProcessingResult(notification.provider(), notification.eventId(),
+					outcome, attemptId, bookingId);
+			}
+
+			if (attempt.status().isTerminal()) {
+				PaymentEventOutcome outcome = insertEvent(notification, attemptId,
+					PaymentEventOutcome.IGNORED_STALE, now);
+				return new WebhookProcessingResult(notification.provider(), notification.eventId(),
+					outcome, attemptId, bookingId);
+			}
+
+			applyTransition(
+				attempt,
+				notification.normalizedStatus(),
+				notification.providerReference(),
+				notification.providerTransactionId(),
+				notification.providerOccurredAt(),
+				null,
+				null,
+				showtimeRow,
+				bookingRow,
+				now);
+
+			PaymentEventOutcome outcome = insertEvent(notification, attemptId, PaymentEventOutcome.APPLIED, now);
+			cache.evict(bookingId);
+			return new WebhookProcessingResult(notification.provider(), notification.eventId(),
+				outcome, attemptId, bookingId);
+		});
+	}
+
+	@Override
+	public PaymentAttempt applyProviderQueryStatus(UUID attemptId, ProviderPaymentStatus queried,
+		Supplier<Instant> nowSupplier) {
+		return transaction.execute(txStatus -> {
+			PaymentAttempt unlocked = attempts.findById(attemptId).orElseThrow().toDomain();
+			if (unlocked.status().isTerminal()) {
+				return unlocked;
+			}
+			UUID bookingId = unlocked.bookingId();
+			UUID showtimeId = jdbc.queryForObject(
+				"select showtime_id from booking where id = ?", UUID.class, bookingId);
+
+			Map<String, Object> showtimeRow = jdbc.queryForMap(
+				"select status, starts_at from showtime where id = ? for share", showtimeId);
+			Map<String, Object> bookingRow = jdbc.queryForMap(
+				"select status, expires_at from booking where id = ? for update", bookingId);
+			jdbc.queryForMap("select id from payment_attempt where id = ? for update", attemptId);
+
+			Instant now = nowSupplier.get().truncatedTo(ChronoUnit.MICROS);
+			PaymentAttempt attempt = attempts.findById(attemptId).orElseThrow().toDomain();
+			if (attempt.status().isTerminal()) {
+				return attempt;
+			}
+
+			if (queried.normalizedStatus() == PaymentStatus.SUCCEEDED
+				&& (!attempt.provider().equalsIgnoreCase(queried.provider())
+					|| attempt.amount() != queried.amount()
+					|| !attempt.currency().equalsIgnoreCase(queried.currency()))) {
+				return attempt;
+			}
+
+			applyTransition(
+				attempt,
+				queried.normalizedStatus(),
+				queried.providerReference(),
+				queried.providerTransactionId(),
+				queried.providerPaidAt(),
+				queried.rawCode(),
+				queried.rawMessage(),
+				showtimeRow,
+				bookingRow,
+				now);
+
+			PaymentAttempt updated = attempts.findById(attemptId).orElseThrow().toDomain();
+			cache.evict(bookingId);
+			return updated;
+		});
+	}
+
+	@Override
+	public List<UUID> findStaleAttemptIds(Instant updatedBefore, int limit) {
+		return attempts.findStaleAttemptIds(updatedBefore.truncatedTo(ChronoUnit.MICROS), limit);
+	}
+
+	private void applyTransition(
+		PaymentAttempt attempt,
+		PaymentStatus targetStatus,
+		String providerReference,
+		String providerTransactionId,
+		Instant providerPaidAt,
+		String errorCode,
+		String errorMessage,
+		Map<String, Object> showtimeRow,
+		Map<String, Object> bookingRow,
+		Instant now
+	) {
+		switch (targetStatus) {
+			case SUCCEEDED -> {
+				attempts.markSucceeded(attempt.id(), providerTransactionId,
+					providerPaidAt == null ? now : providerPaidAt.truncatedTo(ChronoUnit.MICROS), now);
+				confirmOrCreateRefund(attempt, showtimeRow, bookingRow, now);
+			}
+			case FAILED, EXPIRED -> attempts.markTerminalFailure(
+				attempt.id(), targetStatus.name(), errorCode, errorMessage, now);
+			case PENDING -> attempts.markPending(
+				attempt.id(), providerReference, attempt.checkoutUrl(), attempt.checkoutExpiresAt(), now);
+			case CREATED, UNKNOWN -> {
+				// No forward state transition
+			}
+		}
+	}
+
+	private void confirmOrCreateRefund(PaymentAttempt attempt, Map<String, Object> showtimeRow,
+		Map<String, Object> bookingRow, Instant now) {
+		String showtimeStatus = (String) showtimeRow.get("status");
+		Instant startsAt = ((Timestamp) showtimeRow.get("starts_at")).toInstant();
+		String bookingStatus = (String) bookingRow.get("status");
+		Instant expiresAt = ((Timestamp) bookingRow.get("expires_at")).toInstant();
+
+		boolean showtimeEligible = "SCHEDULED".equals(showtimeStatus) && now.isBefore(startsAt);
+		boolean holdEligible = "PENDING".equals(bookingStatus) && now.isBefore(expiresAt);
+
+		Integer itemCount = jdbc.queryForObject(
+			"select count(*) from booking_item where booking_id = ?", Integer.class, attempt.bookingId());
+		Integer heldCount = jdbc.queryForObject(
+			"select count(*) from booked_seat where booking_id = ?", Integer.class, attempt.bookingId());
+		boolean seatsStillHeld = itemCount != null && itemCount > 0 && itemCount.equals(heldCount);
+
+		if (showtimeEligible && holdEligible && seatsStillHeld) {
+			int updated = jdbc.update(
+				"update booking set status = 'CONFIRMED' where id = ? and status = 'PENDING' and expires_at > ?",
+				attempt.bookingId(), Timestamp.from(now));
+			if (updated == 1) {
+				return;
+			}
+		}
+
+		// Late payment or cancelled showtime/booking: preserve seat ownership of others, release only our own seats.
+		if ("PENDING".equals(bookingStatus)) {
+			String nextBookingStatus = "CANCELLED".equals(showtimeStatus) ? "CANCELLED" : "EXPIRED";
+			jdbc.update("update booking set status = ? where id = ? and status = 'PENDING'",
+				nextBookingStatus, attempt.bookingId());
+			jdbc.update("delete from booked_seat where booking_id = ?", attempt.bookingId());
+		}
+
+		RefundReason reason = "CANCELLED".equals(showtimeStatus)
+			? RefundReason.SHOWTIME_CANCELLED
+			: RefundReason.LATE_PAYMENT;
+		jdbc.update("""
+			insert into refund_request (
+				id, booking_id, payment_attempt_id, provider, idempotency_key,
+				amount, currency, reason, status, attempt_count, next_attempt_at,
+				created_at, updated_at
+			) values (?, ?, ?, ?, ?, ?, ?, ?, 'REQUESTED', 0, ?, ?, ?)
+			on conflict (payment_attempt_id) do nothing
+			""",
+			UUID.randomUUID(),
+			attempt.bookingId(),
+			attempt.id(),
+			attempt.provider(),
+			"refund-" + attempt.id(),
+			attempt.amount(),
+			attempt.currency(),
+			reason.name(),
+			Timestamp.from(now),
+			Timestamp.from(now),
+			Timestamp.from(now));
+	}
+
+	private static boolean matchesAttempt(PaymentAttempt attempt, VerifiedPaymentNotification notification) {
+		if (!attempt.provider().equalsIgnoreCase(notification.provider())) {
+			return false;
+		}
+		if (attempt.amount() != notification.amount()) {
+			return false;
+		}
+		if (!attempt.currency().equalsIgnoreCase(notification.currency())) {
+			return false;
+		}
+		if (attempt.providerReference() != null && notification.providerReference() != null
+			&& !attempt.providerReference().equals(notification.providerReference())) {
+			return false;
+		}
+		return true;
+	}
+
+	private PaymentEventOutcome insertEvent(VerifiedPaymentNotification notification, UUID attemptId,
+		PaymentEventOutcome outcome, Instant now) {
+		int inserted = events.insertIfAbsent(
+			UUID.randomUUID(),
+			notification.provider(),
+			notification.eventId(),
+			attemptId,
+			notification.merchantReference(),
+			notification.providerTransactionId(),
+			notification.normalizedStatus().name(),
+			outcome.name(),
+			notification.sanitizedPayload(),
+			now,
+			now);
+		return inserted == 1 ? outcome : PaymentEventOutcome.IGNORED_DUPLICATE;
 	}
 }

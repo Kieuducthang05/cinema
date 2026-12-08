@@ -1,8 +1,10 @@
 package vn.edu.uet.cinema.business.payment;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Supplier;
 
 /**
  * Outbound transaction boundary for B3/B4 payment operations so {@link PaymentService} stays framework-free.
@@ -23,4 +25,12 @@ public interface PaymentTransactionPort {
 	PaymentSummary loadPaymentSummary(UUID customerId, UUID bookingId, Instant now);
 
 	Optional<PaymentAttempt> findAttemptById(UUID attemptId);
+
+	WebhookProcessingResult applyWebhookNotification(VerifiedPaymentNotification notification,
+		Supplier<Instant> nowSupplier);
+
+	PaymentAttempt applyProviderQueryStatus(UUID attemptId, ProviderPaymentStatus status,
+		Supplier<Instant> nowSupplier);
+
+	List<UUID> findStaleAttemptIds(Instant updatedBefore, int limit);
 }

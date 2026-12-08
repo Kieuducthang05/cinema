@@ -1,8 +1,11 @@
 package vn.edu.uet.cinema.business.payment;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.function.Supplier;
+import vn.edu.uet.cinema.business.NotFoundException;
 import vn.edu.uet.cinema.business.booking.Booking;
 
 /**
@@ -76,12 +79,42 @@ public class PaymentService {
 	}
 
 	public PaymentAttempt reconcileAttempt(UUID attemptId, Instant now) {
+		return reconcileAttempt(attemptId, () -> now);
+	}
+
+	public PaymentAttempt reconcileAttempt(UUID attemptId, Supplier<Instant> nowSupplier) {
 		PaymentAttempt attempt = transactions.findAttemptById(attemptId)
 			.orElseThrow(() -> new PaymentNotFoundException("Payment attempt not found"));
 		if (attempt.status() != PaymentStatus.UNKNOWN && attempt.status() != PaymentStatus.PENDING) {
 			return attempt;
 		}
-		return queryAndReconcile(attempt, now);
+		try {
+			ProviderPaymentStatus queried = gateway.queryPayment(
+				attempt.merchantReference(), attempt.providerReference());
+			return transactions.applyProviderQueryStatus(attemptId, queried, nowSupplier);
+		} catch (RuntimeException e) {
+			return attempt;
+		}
+	}
+
+	public WebhookProcessingResult handleWebhook(String provider, RawWebhookRequest rawRequest,
+		Supplier<Instant> nowSupplier) {
+		String normalizedProvider = provider == null ? "" : provider.trim().toLowerCase();
+		if (!gateway.providerCode().equalsIgnoreCase(normalizedProvider)) {
+			throw new NotFoundException("Unsupported payment provider: " + provider);
+		}
+		VerifiedPaymentNotification notification = gateway.verifyAndParseWebhook(rawRequest);
+		return transactions.applyWebhookNotification(notification, nowSupplier);
+	}
+
+	public int reconcileStaleAttempts(Instant staleBefore, int batchSize, Supplier<Instant> nowSupplier) {
+		List<UUID> ids = transactions.findStaleAttemptIds(staleBefore, batchSize);
+		int processed = 0;
+		for (UUID id : ids) {
+			reconcileAttempt(id, nowSupplier);
+			processed++;
+		}
+		return processed;
 	}
 
 	private PaymentAttempt queryAndReconcile(PaymentAttempt attempt, Instant now) {

@@ -37,6 +37,9 @@ import vn.edu.uet.cinema.business.account.InvalidCredentialsException;
 import vn.edu.uet.cinema.business.auditorium.InvalidSeatLayoutException;
 import vn.edu.uet.cinema.business.booking.InvalidBookingException;
 import vn.edu.uet.cinema.business.booking.SeatsTakenException;
+import vn.edu.uet.cinema.business.payment.InvalidWebhookSignatureException;
+import vn.edu.uet.cinema.business.payment.PaymentGatewayErrorType;
+import vn.edu.uet.cinema.business.payment.PaymentGatewayException;
 import vn.edu.uet.cinema.business.payment.PaymentNotFoundException;
 import vn.edu.uet.cinema.business.showtime.InvalidShowtimeException;
 
@@ -249,5 +252,18 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 	@ExceptionHandler
 	ProblemDetail invalidCredentials(InvalidCredentialsException e) {
 		return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, e.getMessage());
+	}
+
+	@ExceptionHandler
+	ProblemDetail invalidWebhookSignature(InvalidWebhookSignatureException e) {
+		return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, e.getMessage());
+	}
+
+	@ExceptionHandler
+	ProblemDetail paymentGatewayException(PaymentGatewayException e) {
+		HttpStatus status = e.errorType() == PaymentGatewayErrorType.INVALID_PAYLOAD
+			? HttpStatus.BAD_REQUEST
+			: HttpStatus.BAD_GATEWAY;
+		return ProblemDetail.forStatusAndDetail(status, e.getMessage());
 	}
 }

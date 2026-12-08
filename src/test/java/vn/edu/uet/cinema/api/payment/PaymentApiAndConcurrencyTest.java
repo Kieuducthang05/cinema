@@ -41,8 +41,8 @@ import vn.edu.uet.cinema.business.payment.PaymentAttemptRepository;
 import vn.edu.uet.cinema.business.payment.PaymentService;
 import vn.edu.uet.cinema.business.payment.PaymentStatus;
 import vn.edu.uet.cinema.business.showtime.ShowtimeService;
-import vn.edu.uet.cinema.persistence.payment.gateway.FakePaymentAdapter;
-import vn.edu.uet.cinema.persistence.payment.gateway.FakePaymentAdapter.CheckoutBehavior;
+import vn.edu.uet.cinema.persistence.payment.gateway.fake.FakePaymentAdapter;
+import vn.edu.uet.cinema.persistence.payment.gateway.fake.FakePaymentAdapter.CheckoutBehavior;
 
 @SpringBootTest
 @AutoConfigureMockMvc

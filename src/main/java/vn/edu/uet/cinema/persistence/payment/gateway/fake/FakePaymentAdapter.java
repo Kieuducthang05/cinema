@@ -1,25 +1,17 @@
-package vn.edu.uet.cinema.persistence.payment.gateway;
+package vn.edu.uet.cinema.persistence.payment.gateway.fake;
 
 import java.nio.charset.StandardCharsets;
-import java.security.GeneralSecurityException;
-import java.security.MessageDigest;
 import java.time.Clock;
 import java.time.Instant;
-import java.util.HexFormat;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReference;
-import javax.crypto.Mac;
-import javax.crypto.spec.SecretKeySpec;
-import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import vn.edu.uet.cinema.business.payment.CheckoutSession;
 import vn.edu.uet.cinema.business.payment.CreateCheckoutCommand;
-import vn.edu.uet.cinema.business.payment.InvalidWebhookSignatureException;
 import vn.edu.uet.cinema.business.payment.PaymentGateway;
 import vn.edu.uet.cinema.business.payment.PaymentGatewayErrorType;
 import vn.edu.uet.cinema.business.payment.PaymentGatewayException;
@@ -30,12 +22,13 @@ import vn.edu.uet.cinema.business.payment.RefundCommand;
 import vn.edu.uet.cinema.business.payment.RefundGatewayResult;
 import vn.edu.uet.cinema.business.payment.RefundStatus;
 import vn.edu.uet.cinema.business.payment.VerifiedPaymentNotification;
+import vn.edu.uet.cinema.persistence.payment.gateway.AbstractPaymentGatewayAdapter;
 
 /**
- * Deterministic in-memory {@link PaymentGateway} for local development, demos, and automated tests (BT-01..BT-08).
+ * Deterministic in-memory {@link PaymentGateway} for local development, demos, and automated tests (BT-01..BT-09).
  * Supports HMAC-SHA256 webhook signature verification and fault injection without network I/O.
  */
-public class FakePaymentAdapter implements PaymentGateway {
+public class FakePaymentAdapter extends AbstractPaymentGatewayAdapter {
 
 	public static final String PROVIDER_CODE = "fake";
 	public static final String SIGNATURE_HEADER = "X-Fake-Signature";
@@ -57,7 +50,6 @@ public class FakePaymentAdapter implements PaymentGateway {
 	private final Clock clock;
 	private final String webhookSecret;
 	private final String checkoutBaseUrl;
-	private final ObjectMapper objectMapper;
 
 	private final Map<String, FakePaymentRecord> paymentsByMerchantRef = new ConcurrentHashMap<>();
 	private final Map<String, FakeRefundRecord> refundsByIdempotencyKey = new ConcurrentHashMap<>();
@@ -66,18 +58,13 @@ public class FakePaymentAdapter implements PaymentGateway {
 	private final AtomicReference<CheckoutBehavior> nextCheckoutBehavior = new AtomicReference<>();
 
 	public FakePaymentAdapter(Clock clock, String webhookSecret, String checkoutBaseUrl, ObjectMapper objectMapper) {
+		super(objectMapper);
 		this.clock = Objects.requireNonNull(clock, "clock is required");
 		if (webhookSecret == null || webhookSecret.isBlank()) {
 			throw new IllegalArgumentException("webhookSecret must not be blank");
 		}
-		if (checkoutBaseUrl == null || checkoutBaseUrl.isBlank()) {
-			throw new IllegalArgumentException("checkoutBaseUrl must not be blank");
-		}
 		this.webhookSecret = webhookSecret;
-		this.checkoutBaseUrl = checkoutBaseUrl.endsWith("/")
-			? checkoutBaseUrl.substring(0, checkoutBaseUrl.length() - 1)
-			: checkoutBaseUrl;
-		this.objectMapper = Objects.requireNonNull(objectMapper, "objectMapper is required");
+		this.checkoutBaseUrl = normalizeBaseUrl(checkoutBaseUrl, "checkoutBaseUrl");
 	}
 
 	@Override
@@ -136,32 +123,16 @@ public class FakePaymentAdapter implements PaymentGateway {
 	@Override
 	public VerifiedPaymentNotification verifyAndParseWebhook(RawWebhookRequest request) {
 		Objects.requireNonNull(request, "request is required");
-		String signature = request.header(SIGNATURE_HEADER);
-		if (signature == null || signature.isBlank()) {
-			throw new InvalidWebhookSignatureException("Missing " + SIGNATURE_HEADER + " header");
-		}
-		String expected = signWebhookPayload(request.rawBody());
-		if (!MessageDigest.isEqual(
-			expected.getBytes(StandardCharsets.UTF_8),
-			signature.trim().toLowerCase().getBytes(StandardCharsets.UTF_8))) {
-			throw new InvalidWebhookSignatureException("Invalid webhook signature");
-		}
+		verifyHmacSha256(request.rawBody(), request.header(SIGNATURE_HEADER), webhookSecret, SIGNATURE_HEADER);
 
-		JsonNode root;
-		try {
-			root = objectMapper.readTree(request.rawBody());
-		} catch (JacksonException e) {
-			throw new PaymentGatewayException(PaymentGatewayErrorType.INVALID_PAYLOAD, "FAKE_INVALID_JSON",
-				"Invalid webhook JSON payload", e);
-		}
-
-		String eventId = textOrThrow(root, "eventId");
-		String merchantReference = textOrThrow(root, "merchantReference");
+		JsonNode root = readJson(request.rawBody(), "FAKE_INVALID_JSON");
+		String eventId = requiredText(root, "eventId", "FAKE_MISSING_FIELD");
+		String merchantReference = requiredText(root, "merchantReference", "FAKE_MISSING_FIELD");
 		String providerReference = nullableText(root, "providerReference");
 		String providerTransactionId = nullableText(root, "providerTransactionId");
-		PaymentStatus status = parseStatus(textOrThrow(root, "status"));
-		long amount = longOrThrow(root, "amount");
-		String currency = textOrThrow(root, "currency");
+		PaymentStatus status = parseStatus(requiredText(root, "status", "FAKE_MISSING_FIELD"));
+		long amount = requiredLong(root, "amount", "FAKE_INVALID_AMOUNT");
+		String currency = requiredText(root, "currency", "FAKE_MISSING_FIELD");
 		String occurredAtRaw = nullableText(root, "occurredAt");
 		Instant occurredAt = occurredAtRaw != null ? Instant.parse(occurredAtRaw) : clock.instant();
 
@@ -218,13 +189,7 @@ public class FakePaymentAdapter implements PaymentGateway {
 	// --- Test / Demo helpers ---
 
 	public String signWebhookPayload(byte[] rawBody) {
-		try {
-			Mac mac = Mac.getInstance("HmacSHA256");
-			mac.init(new SecretKeySpec(webhookSecret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
-			return HexFormat.of().formatHex(mac.doFinal(rawBody));
-		} catch (GeneralSecurityException e) {
-			throw new IllegalStateException("Failed to compute HMAC-SHA256 signature", e);
-		}
+		return computeHmacSha256Hex(rawBody, webhookSecret);
 	}
 
 	public void setCheckoutBehavior(String merchantReference, CheckoutBehavior behavior) {
@@ -263,47 +228,6 @@ public class FakePaymentAdapter implements PaymentGateway {
 		checkoutBehaviors.clear();
 		refundBehaviors.clear();
 		nextCheckoutBehavior.set(null);
-	}
-
-	private String sanitizePayload(String eventId, String merchantReference, String providerTransactionId,
-		PaymentStatus status, long amount, String currency, Instant occurredAt) {
-		Map<String, Object> safe = new LinkedHashMap<>();
-		safe.put("eventId", eventId);
-		safe.put("merchantReference", merchantReference);
-		if (providerTransactionId != null) {
-			safe.put("providerTransactionId", providerTransactionId);
-		}
-		safe.put("status", status.name());
-		safe.put("amount", amount);
-		safe.put("currency", currency);
-		safe.put("occurredAt", occurredAt.toString());
-		return objectMapper.writeValueAsString(safe);
-	}
-
-	private static String textOrThrow(JsonNode root, String field) {
-		JsonNode node = root.get(field);
-		if (node == null || !node.isString() || node.asString().isBlank()) {
-			throw new PaymentGatewayException(PaymentGatewayErrorType.INVALID_PAYLOAD, "FAKE_MISSING_FIELD",
-				"Missing or blank field: " + field);
-		}
-		return node.asString();
-	}
-
-	private static String nullableText(JsonNode root, String field) {
-		JsonNode node = root.get(field);
-		if (node == null || node.isNull()) {
-			return null;
-		}
-		return node.asString();
-	}
-
-	private static long longOrThrow(JsonNode root, String field) {
-		JsonNode node = root.get(field);
-		if (node == null || !node.isNumber()) {
-			throw new PaymentGatewayException(PaymentGatewayErrorType.INVALID_PAYLOAD, "FAKE_INVALID_AMOUNT",
-				"Missing or non-numeric field: " + field);
-		}
-		return node.asLong();
 	}
 
 	private static PaymentStatus parseStatus(String raw) {
