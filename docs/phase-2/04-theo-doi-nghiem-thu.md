@@ -23,7 +23,7 @@ PR đã merge vẫn có thể ở trạng thái **Chờ nghiệm thu**. Nếu co
 | A2 | Truy vấn ghế xung đột theo tập ID, giữ ràng buộc DB | AT-02, AT-03 | Chưa có bằng chứng | — | — | Đo SQL hiện tại dựa trên A1 |
 | A3 | Cache sơ đồ tĩnh có giới hạn, vô hiệu hóa đúng khi phòng đổi | AT-04, AT-05 | Chưa có bằng chứng | — | — | Xác định điểm đọc và vô hiệu hóa |
 | A4 | Báo cáo trước/sau với mục tiêu đã chốt, đối chiếu không trùng ghế | AT-06, AT-02, AT-03 | Chưa có bằng chứng | — | — | Chờ A1–A3 |
-| B1 | Hợp đồng adapter, cổng sandbox, chính sách hết Hold, sơ đồ trạng thái | BT-01 | Chưa có bằng chứng | — | — | Chọn sandbox và người giữ thông tin cấu hình |
+| B1 | Hợp đồng adapter, cổng sandbox, chính sách hết Hold, sơ đồ trạng thái | BT-01 | Chờ nghiệm thu | Nostagi / — | `phase2-b` (`17e6b66`) · [`2026-12-08-BT-01-lan-01.md`](B-thanh-toan-hoan-tien/minh-chung/2026-12-08-BT-01-lan-01.md) | Chờ reviewer duyệt B1; bắt đầu B2 (Flyway `V10`) |
 | B2 | Migration, giữ dữ liệu thanh toán khi Hold bị dọn, tương thích dữ liệu pha 1 | BT-02, BT-06 | Chưa có bằng chứng | — | — | Áp dụng trạng thái và thứ tự khóa đã chốt, phối hợp C2 khi sửa transaction |
 | B3 | Khởi tạo, đọc trạng thái, retry cùng mã và kiểm tra quyền sở hữu | BT-03, BT-04 | Chưa có bằng chứng | — | — | Chờ B1/B2 |
 | B4 | Webhook hợp lệ, khử trùng, xác nhận đúng ghế, đối soát | BT-05, BT-06, BT-07 | Chưa có bằng chứng | — | — | Chờ B3 |

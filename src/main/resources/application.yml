@@ -24,6 +24,27 @@ app:
     password: ${ADMIN_PASSWORD}
   jwt:
     secret: ${JWT_SECRET}
+  payment:
+    provider: ${PAYMENT_PROVIDER:fake}
+    return-url: ${PAYMENT_RETURN_URL:http://localhost:8080/payment-result}
+    webhook-base-url: ${PAYMENT_WEBHOOK_BASE_URL:http://localhost:8080}
+    reconcile-stale-after: ${PAYMENT_RECONCILE_STALE_AFTER:PT2M}
+    reconcile-interval: ${PAYMENT_RECONCILE_INTERVAL:PT1M}
+    refund:
+      lease-duration: ${REFUND_LEASE_DURATION:PT2M}
+      max-attempts: ${REFUND_MAX_ATTEMPTS:5}
+      worker-interval: ${REFUND_WORKER_INTERVAL:PT15S}
+    workers:
+      enabled: ${PAYMENT_WORKERS_ENABLED:true}
+    redis:
+      enabled: ${PAYMENT_REDIS_ENABLED:false}
+    fake:
+      checkout-base-url: ${FAKE_PAYMENT_CHECKOUT_BASE_URL:http://localhost:8080/fake-checkout}
+      webhook-secret: ${FAKE_PAYMENT_WEBHOOK_SECRET:local-dev-fake-webhook-secret-32b}
+    sepay:
+      base-url: ${SEPAY_SANDBOX_BASE_URL:https://pay-sandbox.sepay.vn}
+      merchant-id: ${SEPAY_MERCHANT_ID:}
+      secret-key: ${SEPAY_SECRET_KEY:}
 
 management:
   endpoints:

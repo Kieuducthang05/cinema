@@ -1,5 +1,6 @@
 package vn.edu.uet.cinema.config;
 
+import java.time.Clock;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Bean;
@@ -22,6 +23,11 @@ import vn.edu.uet.cinema.business.showtime.ShowtimeService;
 /** Business services carry no Spring annotations (ADR 0001), so they are wired here. */
 @Configuration
 class BusinessConfig {
+
+	@Bean
+	Clock clock() {
+		return Clock.systemUTC();
+	}
 
 	@Bean
 	AccountService accountService(AccountRepository accounts, PasswordHasher passwordHasher) {

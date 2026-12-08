@@ -6,4 +6,4 @@ Hợp đồng adapter, sơ đồ trạng thái, kết quả migration, log kiể
 
 | Ngày | Mã việc hoặc ca | Tệp hoặc link | Commit | Người chạy | Kết quả |
 | --- | --- | --- | --- | --- | --- |
-| — | — | Chưa có | — | — | Chưa chạy |
+| 2026-12-08 | B1 / BT-01 | [`2026-12-08-BT-01-lan-01.md`](2026-12-08-BT-01-lan-01.md) | `17e6b66` (working tree `phase2-b`) | Nostagi | PASS (39/39 unit & contract tests) |

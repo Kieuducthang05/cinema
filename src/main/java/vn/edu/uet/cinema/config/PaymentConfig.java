@@ -1,0 +1,52 @@
+package vn.edu.uet.cinema.config;
+
+import java.nio.charset.StandardCharsets;
+import java.time.Clock;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import tools.jackson.databind.ObjectMapper;
+import vn.edu.uet.cinema.business.payment.PaymentGateway;
+import vn.edu.uet.cinema.persistence.payment.gateway.FakePaymentAdapter;
+
+/**
+ * Wires the active {@link PaymentGateway} adapter (B1) and fails fast on missing provider credentials.
+ */
+@Configuration
+public class PaymentConfig {
+
+	@Bean
+	public PaymentGateway paymentGateway(
+		Clock clock,
+		ObjectMapper objectMapper,
+		@Value("${app.payment.provider:fake}") String provider,
+		@Value("${app.payment.fake.webhook-secret:}") String fakeWebhookSecret,
+		@Value("${app.payment.fake.checkout-base-url:http://localhost:8080/fake-checkout}") String fakeCheckoutBaseUrl,
+		@Value("${app.payment.sepay.merchant-id:}") String sepayMerchantId,
+		@Value("${app.payment.sepay.secret-key:}") String sepaySecretKey
+	) {
+		String normalized = provider == null ? "" : provider.trim().toLowerCase();
+		return switch (normalized) {
+			case "fake" -> {
+				validateFakeSecret(fakeWebhookSecret);
+				yield new FakePaymentAdapter(clock, fakeWebhookSecret, fakeCheckoutBaseUrl, objectMapper);
+			}
+			case "sepay" -> {
+				if (sepayMerchantId == null || sepayMerchantId.isBlank()
+					|| sepaySecretKey == null || sepaySecretKey.isBlank()) {
+					throw new IllegalStateException(
+						"SEPAY_MERCHANT_ID and SEPAY_SECRET_KEY must be set when app.payment.provider=sepay");
+				}
+				throw new IllegalStateException(
+					"SePayPaymentAdapter is scheduled for B5 after B2-B4 core payment persistence is complete");
+			}
+			default -> throw new IllegalStateException("Unsupported app.payment.provider: " + provider);
+		};
+	}
+
+	private static void validateFakeSecret(String secret) {
+		if (secret == null || secret.isBlank() || secret.getBytes(StandardCharsets.UTF_8).length < 16) {
+			throw new IllegalStateException("FAKE_PAYMENT_WEBHOOK_SECRET must be at least 16 bytes");
+		}
+	}
+}
