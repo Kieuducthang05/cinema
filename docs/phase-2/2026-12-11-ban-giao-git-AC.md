@@ -22,3 +22,5 @@ JAR C đã verify có SHA-256 `a74ec479190f9f43520100115b223e820e9a5603ff363e7b7
 Workflow image trước đây dùng github.repository có owner viết hoa; Docker từ chối reference đó. Bước Set lowercase image name chuyển tên sang chữ thường trước khi tạo tag latest/SHA. Đã kiểm tra script với Kieuducthang05/cinema → ghcr.io/kieuducthang05/cinema. Push main sẽ chạy workflow verify/image hiện có; trạng thái thực tế xem GitHub Actions của commit, không suy từ kiểm thử local.
 
 A1/A4 và C1–C3 giữ Chờ nghiệm thu theo bảng theo dõi, không tự ghi chữ ký người duyệt từ thao tác merge. Phần B và nghiệm thu đầu cuối thanh toán vẫn theo nhánh/biên bản riêng. Commit bàn giao Git không thay các quyết định nghiệm thu sản phẩm.
+
+CI đầu tiên của main ef305c4 đã chạy phần load-test PASS, sau đó dừng trước Java tests vì Maven Wrapper chưa có executable bit trong Git (exit 126). Bản sửa ghi mvnw thành mode 100755; nội dung wrapper và source ứng dụng giữ nguyên. Kết quả CI mới được kiểm tra sau khi push bản sửa.
