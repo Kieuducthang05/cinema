@@ -1,5 +1,13 @@
+# Select explicitly for an A-only benchmark. Never use for security acceptance or production.
 app:
-  rate-limit:
-    enabled: false
-  hold-quota:
-    enabled: false
+  security:
+    rate:
+      enabled: false
+    hold:
+      quota-enabled: false
+
+# This profile uses memory delivery; SMTP is not a dependency of the A benchmark.
+management:
+  health:
+    mail:
+      enabled: false

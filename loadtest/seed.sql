@@ -99,8 +99,7 @@ SELECT gen_random_uuid(),
        'loadtest-' || g || '@loadtest.local',
        '$2a$10$HxPCwAysCl/cAKxpANoI2uw2Re2f4s8cSN4ZDMkOkP.EVhE1FO6yi',
        'Loadtest Customer ' || g,
-       'CUSTOMER',
-       now()
+       'CUSTOMER', now()
 FROM generate_series(1, 6000) AS g;
 
 COMMIT;

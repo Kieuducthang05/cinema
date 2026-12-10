@@ -1,5 +1,7 @@
 <div align="center">
 
+**Phase 2 · security C:** new holds require verified email. Login, booking and resend have request limits; successful holds also have a rolling quota. See the [configuration and test guide (Vietnamese)](docs/phase-2/C-bao-mat/van-hanh-va-kiem-thu.md).
+
 # Cinema Booking API
 
 English | [Tiếng Việt](README.vi.md)

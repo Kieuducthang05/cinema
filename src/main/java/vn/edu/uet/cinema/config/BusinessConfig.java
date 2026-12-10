@@ -3,15 +3,14 @@ package vn.edu.uet.cinema.config;
 import java.time.Clock;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationRunner;
-import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.scheduling.annotation.EnableScheduling;
 import vn.edu.uet.cinema.business.account.AccountRepository;
 import vn.edu.uet.cinema.business.account.AccountService;
 import vn.edu.uet.cinema.business.account.PasswordHasher;
 import vn.edu.uet.cinema.business.auditorium.AuditoriumRepository;
 import vn.edu.uet.cinema.business.auditorium.AuditoriumService;
+import vn.edu.uet.cinema.business.auditorium.SeatLayoutReader;
 import vn.edu.uet.cinema.business.booking.BookingRepository;
 import vn.edu.uet.cinema.business.booking.BookingService;
 import vn.edu.uet.cinema.business.cinema.CinemaRepository;
@@ -21,17 +20,13 @@ import vn.edu.uet.cinema.business.movie.MovieService;
 import vn.edu.uet.cinema.business.showtime.SeatOccupancyReader;
 import vn.edu.uet.cinema.business.showtime.ShowtimeRepository;
 import vn.edu.uet.cinema.business.showtime.ShowtimeService;
-import vn.edu.uet.cinema.persistence.account.EmailVerificationProperties;
-import vn.edu.uet.cinema.persistence.booking.HoldQuotaProperties;
 
 /** Business services carry no Spring annotations (ADR 0001), so they are wired here. */
 @Configuration
-@EnableScheduling
-@EnableConfigurationProperties({HoldQuotaProperties.class, EmailVerificationProperties.class})
 class BusinessConfig {
 
 	@Bean
-	Clock applicationClock() {
+	Clock clock() {
 		return Clock.systemUTC();
 	}
 
@@ -58,8 +53,8 @@ class BusinessConfig {
 
 	@Bean
 	ShowtimeService showtimeService(MovieService movies, AuditoriumService auditoriums, ShowtimeRepository showtimes,
-		SeatOccupancyReader occupancy) {
-		return new ShowtimeService(movies, auditoriums, showtimes, occupancy);
+		SeatOccupancyReader occupancy, SeatLayoutReader layouts) {
+		return new ShowtimeService(movies, auditoriums, showtimes, occupancy, layouts);
 	}
 
 	@Bean

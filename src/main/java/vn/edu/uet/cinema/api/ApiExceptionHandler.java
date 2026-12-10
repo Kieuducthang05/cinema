@@ -24,7 +24,6 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.RequestAttributes;
-import org.springframework.web.context.request.ServletWebRequest;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -32,14 +31,10 @@ import org.springframework.web.servlet.HandlerMapping;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.exc.InvalidFormatException;
-import vn.edu.uet.cinema.api.ratelimit.ApiRateLimiter;
 import vn.edu.uet.cinema.business.ConflictException;
 import vn.edu.uet.cinema.business.NotFoundException;
-import vn.edu.uet.cinema.business.RequestLimitExceededException;
 import vn.edu.uet.cinema.business.account.InvalidCredentialsException;
-import vn.edu.uet.cinema.business.account.InvalidVerificationTokenException;
 import vn.edu.uet.cinema.business.auditorium.InvalidSeatLayoutException;
-import vn.edu.uet.cinema.business.booking.EmailNotVerifiedException;
 import vn.edu.uet.cinema.business.booking.InvalidBookingException;
 import vn.edu.uet.cinema.business.booking.SeatsTakenException;
 import vn.edu.uet.cinema.business.showtime.InvalidShowtimeException;
@@ -54,34 +49,6 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 	private static final String VALIDATION_DETAIL = "Request validation failed.";
 	private static final String LOGIN_VALIDATION_DETAIL = "Invalid request.";
 	private static final String UNREADABLE_DETAIL = "Request body could not be read.";
-
-	private final ApiRateLimiter limits;
-
-	ApiExceptionHandler(ApiRateLimiter limits) {
-		this.limits = limits;
-	}
-
-	@Override
-	protected ResponseEntity<Object> handleExceptionInternal(Exception exception, Object body, HttpHeaders headers,
-		HttpStatusCode status, WebRequest request) {
-		// A login that never reached the controller still consumes the direct IP budget.
-		if (status.is4xxClientError() && isLogin(request) && request instanceof ServletWebRequest servlet) {
-			try {
-				limits.login(servlet.getRequest().getRemoteAddr(), null);
-			} catch (RequestLimitExceededException limited) {
-				return tooManyRequests(limited);
-			}
-		}
-		return super.handleExceptionInternal(exception, body, headers, status, request);
-	}
-
-	@ExceptionHandler
-	ResponseEntity<Object> tooManyRequests(RequestLimitExceededException e) {
-		ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS, e.getMessage());
-		problem.setProperty("code", e.code());
-		return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
-			.header(HttpHeaders.RETRY_AFTER, Long.toString(e.retryAfter())).body(problem);
-	}
 
 	@Override
 	protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException e, HttpHeaders headers,
@@ -137,7 +104,7 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 		if (!errors.isEmpty()) {
 			problem.setProperty("errors", errors);
 		}
-		return handleExceptionInternal(exception, problem, headers, status, request);
+		return super.handleExceptionInternal(exception, problem, headers, status, request);
 	}
 
 	private static List<ValidationError> validationErrors(Errors result) {
@@ -236,21 +203,21 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 			HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE, RequestAttributes.SCOPE_REQUEST));
 	}
 
+    @ExceptionHandler
+    ResponseEntity<ProblemDetail> limited(vn.edu.uet.cinema.business.security.RateLimitException e) {
+        ProblemDetail p=ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS,e.getMessage());p.setProperty("code",e.code());
+        return ResponseEntity.status(429).header("Retry-After",Long.toString(e.retryAfter())).body(p);
+    }
+    @ExceptionHandler
+    ProblemDetail unverified(vn.edu.uet.cinema.business.security.EmailNotVerifiedException e) {
+        ProblemDetail p=ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN,e.getMessage());p.setProperty("code","EMAIL_NOT_VERIFIED");return p;
+    }
+    @ExceptionHandler
+    ProblemDetail invalidVerification(vn.edu.uet.cinema.business.security.InvalidVerificationException e) {
+        ProblemDetail p=ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,e.getMessage());p.setProperty("code","INVALID_VERIFICATION_TOKEN");return p;
+    }
+
 	record ValidationError(String field, String message) {
-	}
-
-	@ExceptionHandler
-	ProblemDetail invalidVerificationToken(InvalidVerificationTokenException e) {
-		ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage());
-		problem.setProperty("code", "VERIFICATION_TOKEN_INVALID");
-		return problem;
-	}
-
-	@ExceptionHandler
-	ProblemDetail emailNotVerified(EmailNotVerifiedException e) {
-		ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, e.getMessage());
-		problem.setProperty("code", "EMAIL_NOT_VERIFIED");
-		return problem;
 	}
 
 	@ExceptionHandler

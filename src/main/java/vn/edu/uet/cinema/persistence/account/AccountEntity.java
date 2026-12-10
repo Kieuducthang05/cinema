@@ -5,7 +5,6 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import java.time.Instant;
 import java.util.UUID;
 import vn.edu.uet.cinema.business.account.Account;
 import vn.edu.uet.cinema.business.account.Role;
@@ -17,11 +16,11 @@ class AccountEntity {
 	@Id
 	private UUID id;
 	private String email;
+    private java.time.Instant emailVerifiedAt;
 	private String passwordHash;
 	private String fullName;
 	@Enumerated(EnumType.STRING)
 	private Role role;
-	private Instant emailVerifiedAt;
 
 	protected AccountEntity() {
 	}
@@ -30,10 +29,10 @@ class AccountEntity {
 		AccountEntity entity = new AccountEntity();
 		entity.id = account.id();
 		entity.email = account.email();
+        entity.emailVerifiedAt = account.emailVerifiedAt();
 		entity.passwordHash = account.passwordHash();
 		entity.fullName = account.fullName();
 		entity.role = account.role();
-		entity.emailVerifiedAt = account.emailVerifiedAt();
 		return entity;
 	}
 

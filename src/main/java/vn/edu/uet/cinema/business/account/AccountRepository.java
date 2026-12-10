@@ -11,9 +11,8 @@ public interface AccountRepository {
 
 	boolean existsByEmail(String email);
 
-	/** Saves the new customer and their verification delivery in one transaction. */
-	Account registerCustomer(Account account);
-
 	/** @throws EmailTakenException if the email is already taken */
 	Account save(Account account);
+
+    default Account register(Account account) { return save(account); }
 }

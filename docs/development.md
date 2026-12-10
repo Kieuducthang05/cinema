@@ -1,5 +1,7 @@
 # Development guide
 
+**Security C update:** verify email after registration before creating new holds. Use SMTP for real delivery; the default in-memory sender is for dev/test. See the [C guide (Vietnamese)](phase-2/C-bao-mat/van-hanh-va-kiem-thu.md) for endpoints, limits, outbox and profiles.
+
 English | [Tiếng Việt](development.vi.md)
 
 For the Docker Compose quick start, see the [README](../README.md#getting-started).
@@ -39,16 +41,6 @@ The service reads its configuration from environment variables. Secrets have no 
 | `ADMIN_PASSWORD` | ✓ | | The Admin's password, reset at every startup; change it and restart to rotate |
 
 Without `JWT_SECRET` or `ADMIN_PASSWORD` the app refuses to start. Without `DB_PASSWORD` it fails to connect to the database. Docker Compose checks all three before it starts anything.
-
-## Email verification
-
-Run the API with the `dev-mail` profile to deliver verification messages to a local SMTP capture service on port 1025. With the capture service running and the application environment loaded, run `./mvnw spring-boot:run -Dspring-boot.run.profiles=dev-mail`.
-
-Registration returns 201 and queues the email in the same database transaction. Submit the code from the email as `{"token":"…"}` to `POST /api/auth/email-verification`. After a 204, check `emailVerified` in `GET /api/me` or use the existing JWT to create a Hold. `POST /api/me/email-verification/resend` requires a CUSTOMER JWT. A verified customer receives 204 without another email. The request still counts against the resend limit.
-
-Configure `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT` and `EMAIL_VERIFICATION_FROM` for a relay. For authenticated SMTP, also set `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD` and `SMTP_AUTH=true`. The default configuration requires STARTTLS. The `dev-mail` profile uses loopback SMTP. Docker Compose accepts relay settings from the environment or `.env`. With no SMTP relay configured, requests stay queued until their tokens expire.
-
-Set `EMAIL_VERIFICATION_OUTBOX_KEY` to a Base64-encoded 32-byte key to manage outbox encryption separately from JWT signing. The default derives a purpose-specific key from `JWT_SECRET`. Use the same outbox key on each instance and keep it stable while mail is queued. Customers can request a fresh token after a key rotation. The default token lifetime is 30 minutes.
 
 ## Authentication
 

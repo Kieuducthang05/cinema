@@ -19,18 +19,18 @@ PR đã merge vẫn có thể ở trạng thái **Chờ nghiệm thu**. Nếu co
 
 | Mã | Đầu ra cần duyệt | Ca hoặc minh chứng | Trạng thái | Người làm / duyệt | PR và bằng chứng | Còn thiếu hoặc bước tiếp theo |
 | --- | --- | --- | --- | --- | --- | --- |
-| A1 | Baseline tái lập, môi trường và mục tiêu cải thiện đã ghi | AT-01 | Chưa có bằng chứng | — | — | Gán người và lịch chạy |
-| A2 | Truy vấn ghế xung đột theo tập ID, giữ ràng buộc DB | AT-02, AT-03 | Chưa có bằng chứng | — | — | Đo SQL hiện tại dựa trên A1 |
-| A3 | Cache sơ đồ tĩnh có giới hạn, vô hiệu hóa đúng khi phòng đổi | AT-04, AT-05 | Chưa có bằng chứng | — | — | Xác định điểm đọc và vô hiệu hóa |
-| A4 | Báo cáo trước/sau với mục tiêu đã chốt, đối chiếu không trùng ghế | AT-06, AT-02, AT-03 | Chưa có bằng chứng | — | — | Chờ A1–A3 |
+| A1 | Hai lượt baseline F5 đủ bốn scenario, môi trường/hash và mốc SQL | AT-01 | Chờ nghiệm thu | Chủ việc A/C, chạy Codex / Chờ duyệt | [A1 lịch sử](A-toi-uu-ghe/minh-chung/2026-12-01-A1-baseline.md), [đối chứng F5](A-toi-uu-ghe/minh-chung/2026-12-11-A4-F5-connection-va-nghiem-thu.md), nhánh phase2-a | Chủ việc duyệt mốc common100, dao động p95/môi trường và bản bàn giao trong biên bản F5 |
+| A2 | Đã thu hẹp SQL, giảm 89,12% rows/call và giữ tính đúng | AT-02, AT-03 | Hoàn thành | Chủ việc A/C đã nghiệm thu 01/12/2026 | [Báo cáo A2](A-toi-uu-ghe/minh-chung/2026-12-01-A2-truy-van-tranh-ghe.md), mã 188a54c | Đã chốt AT-02/AT-03, tiếp theo A3 |
+| A3 | Cache tĩnh có TTL/giới hạn, vô hiệu hóa sau commit, giá/trạng thái đúng | AT-04, AT-05 | Hoàn thành | Chủ việc A/C đã nghiệm thu 02/12/2026 | [Báo cáo A3](A-toi-uu-ghe/minh-chung/2026-12-01-A3-cache-so-do-ghe.md), mã 819aea9 | Đã chốt A3 trong chat, tiếp theo A4 |
+| A4 | AT-01–AT-06 đạt kỹ thuật; nhánh A có gate mới 158 PASS | AT-01 đến AT-06 | Chờ nghiệm thu | Chủ việc A/C, chạy Codex / Chưa có xác nhận A1/A4 mới | [F5](A-toi-uu-ghe/minh-chung/2026-12-11-A4-F5-connection-va-nghiem-thu.md), [bàn giao A](A-toi-uu-ghe/minh-chung/2026-12-11-ban-giao-git-A.md), phase2-a 44d86f1 | Đã commit/push A; full F5, SQL/guardrail/DB/collector PASS. Gate A+C hiện tại 189 PASS trên V12, giữ bằng chứng F5 V10 theo thời điểm đo. Còn chủ việc duyệt A1/A4; B/INT riêng |
 | B1 | Hợp đồng adapter, cổng sandbox, chính sách hết Hold, sơ đồ trạng thái | BT-01 | Chưa có bằng chứng | — | — | Chọn sandbox và người giữ thông tin cấu hình |
 | B2 | Migration, giữ dữ liệu thanh toán khi Hold bị dọn, tương thích dữ liệu pha 1 | BT-02, BT-06 | Chưa có bằng chứng | — | — | Áp dụng trạng thái và thứ tự khóa đã chốt, phối hợp C2 khi sửa transaction |
 | B3 | Khởi tạo, đọc trạng thái, retry cùng mã và kiểm tra quyền sở hữu | BT-03, BT-04 | Chưa có bằng chứng | — | — | Chờ B1/B2 |
 | B4 | Webhook hợp lệ, khử trùng, xác nhận đúng ghế, đối soát | BT-05, BT-06, BT-07 | Chưa có bằng chứng | — | — | Chờ B3 |
 | B5 | Worker hoàn tiền, xử lý hủy suất và minh chứng sandbox | BT-07, BT-08, BT-09 | Chưa có bằng chứng | — | — | Chờ B4 và quyền truy cập sandbox |
-| C1 | Giới hạn login/đặt vé, Problem Details và Retry-After | CT-01, CT-02, CT-03 | Chờ nghiệm thu | Codex / chờ người duyệt | [Minh chứng C1](C-bao-mat/minh-chung/2026-12-07-C1-lan-01.md) | Chờ người duyệt. Kiểm tra cấu hình proxy trước khi dùng ở môi trường triển khai. |
-| C2 | Quota Hold nguyên tử và lịch sử độc lập với dọn booking | CT-04, CT-05 | Chờ nghiệm thu | Codex / chờ người duyệt | [Minh chứng C2](C-bao-mat/minh-chung/2026-12-07-C2-lan-01.md) | Chờ nghiệm thu và chạy lại với giao dịch B2 sau khi tích hợp. |
-| C3 | Email xác minh, token một lần, resend, API và seed mới | CT-06, CT-07, CT-08 | Chờ nghiệm thu | Codex / chờ người duyệt | [Minh chứng C3](C-bao-mat/minh-chung/2026-12-07-C3-lan-01.md) | Chờ nghiệm thu. SMTP đã thử với trình nhận cục bộ, cấu hình relay môi trường triển khai cần kiểm chứng. |
+| C1 | Giới hạn API bằng counter PostgreSQL nguyên tử, TTL/giới hạn khóa và IP đúng nguồn | CT-01, CT-02, CT-03 | Chờ nghiệm thu | Codex triển khai/kiểm thử / Chưa duyệt | [Tích hợp 11/12](C-bao-mat/minh-chung/2026-12-11-C-tich-hop.md), phase2-c | Verify 189 PASS, counter cạnh tranh/kho chung/rơi cửa sổ và phản hồi lỗi đạt; cần chủ việc duyệt và đánh giá ngưỡng/tải deploy |
+| C2 | Quota Hold nguyên tử, lịch sử độc lập booking và nâng cấp dữ liệu cũ | CT-04, CT-05 | Chờ nghiệm thu | Codex triển khai/kiểm thử / Chưa duyệt | [Tích hợp 11/12](C-bao-mat/minh-chung/2026-12-11-C-tich-hop.md), phase2-c | Giữ V10/V11 đã công bố, V12 giữ history/backfill; rollback/cạnh tranh PASS trong gate 189; chờ duyệt, phối hợp B khi tích hợp |
+| C3 | Xác minh email một lần, outbox mã hóa/retry và chuyển token/mail V11 | CT-06, CT-07, CT-08 | Chờ nghiệm thu | Codex triển khai/kiểm thử / Chưa duyệt | [Tích hợp 11/12](C-bao-mat/minh-chung/2026-12-11-C-tich-hop.md), phase2-c | Gate 189 PASS gồm hai kiểu khóa legacy, token cũ/outbox/lease và client boolean cũ; còn SMTP thật tại deploy và chủ việc duyệt |
 | INT | OpenAPI, migration, CI và demo đầu cuối trên commit chung | IT-01, IT-02, IT-03 | Chưa có bằng chứng | — | — | Chờ các đầu ra A–C |
 
 [Kịch bản kiểm thử theo mã ca](05-kich-ban-kiem-thu.md)

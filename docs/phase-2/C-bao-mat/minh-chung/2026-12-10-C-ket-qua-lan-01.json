@@ -1,0 +1,148 @@
+{
+  "date": "2026-12-10",
+  "timezone": "Asia/Bangkok",
+  "branch": "phase2-a",
+  "baseCommit": "80546f4c9b5944530620f56d0764577bf56677ac",
+  "source": "Uncommitted working tree including pre-existing A4/F4 changes",
+  "java": "21.0.12.1",
+  "maven": "3.9.11",
+  "postgresImage": "postgres:17-alpine",
+  "profile": "default",
+  "baseline": {
+    "exitCode": 0,
+    "finishedAt": "2026-12-10T16:35:56+07:00",
+    "tests": 60,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "suites": [
+      {
+        "class": "vn.edu.uet.cinema.api.account.AuthenticationApiTest",
+        "tests": 11,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 57.687
+      },
+      {
+        "class": "vn.edu.uet.cinema.api.account.RegistrationPasswordLimitTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.242
+      },
+      {
+        "class": "vn.edu.uet.cinema.api.ApiExceptionHandlerTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.474
+      },
+      {
+        "class": "vn.edu.uet.cinema.api.booking.BookingApiTest",
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 6.693
+      },
+      {
+        "class": "vn.edu.uet.cinema.api.OpenApiContractTest",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 18.969
+      },
+      {
+        "class": "vn.edu.uet.cinema.ArchitectureTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 11.478
+      },
+      {
+        "class": "vn.edu.uet.cinema.business.account.AccountServiceTest",
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.13
+      },
+      {
+        "class": "vn.edu.uet.cinema.business.booking.BookingServiceTest",
+        "tests": 21,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "seconds": 0.262
+      }
+    ]
+  },
+  "acceptance": {
+    "exitCode": 1,
+    "finishedAt": "2026-12-10T16:37:35+07:00",
+    "tests": 5,
+    "failures": 5,
+    "errors": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "test": "ct01SixthLoginForNormalizedEmailIsRateLimited",
+        "result": "FAIL",
+        "message": "Status expected:<429> but was:<401>"
+      },
+      {
+        "test": "ct01TwentyFirstLoginFromSameIpIsRateLimited",
+        "result": "FAIL",
+        "message": "Status expected:<429> but was:<401>"
+      },
+      {
+        "test": "ct04FourthHoldAfterThreeAbandonsExceedsQuota",
+        "result": "FAIL",
+        "message": "Status expected:<429> but was:<201>"
+      },
+      {
+        "test": "ct06UnverifiedCustomerCannotCreateHold",
+        "result": "FAIL",
+        "message": "Status expected:<403> but was:<201>"
+      },
+      {
+        "test": "ct07InvalidVerificationTokenIsBadRequest",
+        "result": "FAIL",
+        "message": "Status expected:<400> but was:<404>"
+      }
+    ],
+    "source": "Surefire Maven failure summary in target/c-security-acceptance.log"
+  },
+  "optInGuard": {
+    "exitCode": 0,
+    "finishedAt": "2026-12-10T16:38:08+07:00",
+    "tests": 5,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 5
+  },
+  "hashes": [
+    {
+      "file": "./target/c-security-baseline-maven.log",
+      "sha256": "9a4fda7ce2ec87229abbb89ab79ee3497b8808e0d6013b8fe27c834b30a41712"
+    },
+    {
+      "file": "./target/c-security-acceptance.log",
+      "sha256": "bedfda306e16a6cc16cd80c86e40dff795baf75da7cd7e262e1c5c2b9179ca0e"
+    },
+    {
+      "file": "./target/c-security-opt-in-check.log",
+      "sha256": "c4962aab7874cb509af9017d1ccb6e6c8c148a12a003ba093a80c882b2f562f3"
+    },
+    {
+      "file": "./src/test/java/vn/edu/uet/cinema/api/Phase2CSecurityAcceptanceTest.java",
+      "sha256": "1844d5a924d1eec3f4ed1092452d0ac6ab618aad13d47d4bb2b2d0f5cbbdf620"
+    }
+  ],
+  "conclusion": "C not accepted; CT-02/03/05/08 and remaining branches are not executed"
+}

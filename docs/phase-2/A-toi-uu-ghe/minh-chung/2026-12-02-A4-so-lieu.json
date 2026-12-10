@@ -1,0 +1,4964 @@
+{
+  "measuredCommit": "9732c4b33912fd831299433b6f3ca03d8dec18fe",
+  "environment": {
+    "started": "2026-12-01T17:15:15.874Z",
+    "commit": "9732c4b33912fd831299433b6f3ca03d8dec18fe",
+    "seedSha256": "d07c5705af0822194d9d61e9acd76e94b8263ec9d69197c474f0b2b079627fa4",
+    "jarSha256": "9b62fe076b4c3ade2fb7bdb910fae1bcc36afce3d7cc16cb0567389172ffe3a9",
+    "node": "v22.14.0",
+    "k6": "k6.exe v2.3.0 (commit/e088784614, go1.26.8, windows/amd64)",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+    "logicalCpus": 12,
+    "memoryBytes": 16674521088,
+    "platform": "win32",
+    "release": "10.0.26200",
+    "maxRate": 800,
+    "duration": 60,
+    "repeats": 2,
+    "container": "cinema-a4-baseline",
+    "scenarios": [
+      "browse",
+      "contention",
+      "race",
+      "book"
+    ],
+    "measurement": "A4",
+    "javaAffinity": "logical CPUs 0-3 (mask 15)",
+    "k6Affinity": "logical CPUs 4-5 (mask 48)",
+    "postgres": "postgres:17-alpine, 2 CPU quota, 1536m RAM",
+    "javaHeap": "512m-1536m, ActiveProcessorCount=4",
+    "hikariMax": 10,
+    "instrumentation": "copied k6 scripts under target; endpoint tags and summary submetrics only",
+    "backgroundContainers": "banking-qa-m7-backend-1 digitalbanking-backend:passcode-qa-c1092cc\nbanking-qa-m6-browser-backend-1 digitalbanking-backend:0.1.0-SNAPSHOT\nbanking-qa-m6-browser-postgres-1 postgres:16-alpine\nbanking-qa-m6-browser-sms-1 python:3.12-alpine\nbanking-qa-m7-postgres-1 postgres:16-alpine\nbanking-qa-m7-sms-1 python:3.12-alpine\nbanking-qa-m5-backend-1 871b2e7e12e8\nbanking-qa-m5-postgres-1 postgres:16-alpine\ndigitalbanking-backend-postgres-1 postgres:16-alpine\ncloude-postgres-1 postgres:16",
+    "postgresVersion": "PostgreSQL 17.11 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit",
+    "postgresImage": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+    "snapshotSha256": "4bae21036e1b49a27e6b2b697209e209fec3c938f9e2f5370a011357b8061bf6",
+    "finished": "2026-12-01T18:07:39.503Z"
+  },
+  "inputSnapshot": {
+    "file": "input-seed-snapshot.sql",
+    "sha256": "d7a5134a39d182d6d7e15291947b8e0bce3ee93228fa4e8d740a71eef12fba77",
+    "source": "A1 2026-11-30T20-39-28-199Z/seed-snapshot.sql"
+  },
+  "sourceComparison": {
+    "measuredCommit": "9732c4b33912fd831299433b6f3ca03d8dec18fe",
+    "coreReference": "819aea9",
+    "coreChanged": false,
+    "workloadReference": "17e6b66",
+    "k6OrSeedChanged": false,
+    "postLoadValidation": "Runner adds book verification after all timed steps; k6 workload unchanged",
+    "identicalToA3Jar": true,
+    "a3JarSha256": "9b62fe076b4c3ade2fb7bdb910fae1bcc36afce3d7cc16cb0567389172ffe3a9"
+  },
+  "independentCheck": {
+    "tests": {
+      "tests": 148,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "steps": 33,
+    "requests": 444436,
+    "warmupRequests": 35997,
+    "warmups": [
+      {
+        "run": "run-1",
+        "scenario": "browse",
+        "rate": 50,
+        "achieved": 50.0,
+        "rps": 100.0,
+        "p50": 5.5417,
+        "p95": 15.387490000000001,
+        "p99": 31.53382500000008,
+        "errors": 0,
+        "checks": 1,
+        "dropped": 0,
+        "exhausted": 0,
+        "busy": 0,
+        "reasons": [],
+        "status": "held"
+      },
+      {
+        "run": "run-1",
+        "scenario": "contention",
+        "rate": 50,
+        "achieved": 49.9,
+        "rps": 49.9,
+        "p50": 18.3641,
+        "p95": 118.4096999999999,
+        "p99": 684.1736990000009,
+        "errors": 0,
+        "checks": 1,
+        "dropped": 6,
+        "exhausted": 0,
+        "busy": 0,
+        "reasons": [
+          "dropped iterations"
+        ],
+        "status": "broke"
+      },
+      {
+        "run": "run-1",
+        "scenario": "race",
+        "rate": 50,
+        "achieved": 50.0,
+        "rps": 50.0,
+        "p50": 17.676250000000003,
+        "p95": 58.48837999999987,
+        "p99": 180.73418699999996,
+        "errors": 0,
+        "checks": 1,
+        "dropped": 0,
+        "exhausted": 0,
+        "busy": 0,
+        "reasons": [],
+        "status": "held"
+      },
+      {
+        "run": "run-1",
+        "scenario": "book",
+        "rate": 50,
+        "achieved": 50.0,
+        "rps": 100.0,
+        "p50": 15.155899999999999,
+        "p95": 62.69433500000002,
+        "p99": 138.5763980000003,
+        "errors": 0,
+        "checks": 1,
+        "dropped": 0,
+        "exhausted": 0,
+        "busy": 0,
+        "reasons": [],
+        "status": "held"
+      },
+      {
+        "run": "run-2",
+        "scenario": "browse",
+        "rate": 50,
+        "achieved": 50.0,
+        "rps": 100.0,
+        "p50": 5.5206,
+        "p95": 52.17961500000004,
+        "p99": 375.37290900000244,
+        "errors": 0,
+        "checks": 1,
+        "dropped": 0,
+        "exhausted": 0,
+        "busy": 0,
+        "reasons": [],
+        "status": "held"
+      },
+      {
+        "run": "run-2",
+        "scenario": "contention",
+        "rate": 50,
+        "achieved": 50.016666666666666,
+        "rps": 50.016666666666666,
+        "p50": 15.8195,
+        "p95": 88.3612,
+        "p99": 588.273,
+        "errors": 0,
+        "checks": 1,
+        "dropped": 0,
+        "exhausted": 0,
+        "busy": 0,
+        "reasons": [],
+        "status": "held"
+      },
+      {
+        "run": "run-2",
+        "scenario": "race",
+        "rate": 50,
+        "achieved": 50.0,
+        "rps": 50.0,
+        "p50": 16.542749999999998,
+        "p95": 42.128399999999985,
+        "p99": 98.86685999999978,
+        "errors": 0,
+        "checks": 1,
+        "dropped": 0,
+        "exhausted": 0,
+        "busy": 0,
+        "reasons": [],
+        "status": "held"
+      },
+      {
+        "run": "run-2",
+        "scenario": "book",
+        "rate": 50,
+        "achieved": 50.016666666666666,
+        "rps": 100.03333333333333,
+        "p50": 14.2875,
+        "p95": 45.2464,
+        "p99": 114.14441299999996,
+        "errors": 0,
+        "checks": 1,
+        "dropped": 0,
+        "exhausted": 0,
+        "busy": 0,
+        "reasons": [],
+        "status": "held"
+      }
+    ],
+    "baselineSteps": 37,
+    "baselineSqlChecks": 18,
+    "sqlChecks": 16,
+    "bookChecks": [
+      {
+        "run": "run-1",
+        "passed": true,
+        "held": 26899,
+        "paid": 26899,
+        "bookings": 26899,
+        "confirmed": 26899,
+        "pending": 0,
+        "seats": 26899,
+        "duplicateGroups": 0,
+        "partialBookings": 0,
+        "priceMismatches": 0,
+        "scope": "Book customers 1-2000 including warm-up and every capacity step; duplicates/partial bookings checked globally"
+      },
+      {
+        "run": "run-2",
+        "passed": true,
+        "held": 16502,
+        "paid": 16502,
+        "bookings": 16502,
+        "confirmed": 16502,
+        "pending": 0,
+        "seats": 16502,
+        "duplicateGroups": 0,
+        "partialBookings": 0,
+        "priceMismatches": 0,
+        "scope": "Book customers 1-2000 including warm-up and every capacity step; duplicates/partial bookings checked globally"
+      }
+    ],
+    "capacities": [
+      {
+        "run": "run-1",
+        "scenario": "browse",
+        "baselineTarget": 200,
+        "target": 300,
+        "achieved": 300.01666666666665,
+        "p95": 105.45275999999997,
+        "atCap": false
+      },
+      {
+        "run": "run-1",
+        "scenario": "contention",
+        "baselineTarget": 150,
+        "target": 150,
+        "achieved": 150.03333333333333,
+        "p95": 87.31562999999996,
+        "atCap": false
+      },
+      {
+        "run": "run-1",
+        "scenario": "race",
+        "baselineTarget": 150,
+        "target": 100,
+        "achieved": 100,
+        "p95": 98.24822,
+        "atCap": false
+      },
+      {
+        "run": "run-1",
+        "scenario": "book",
+        "baselineTarget": 100,
+        "target": 100,
+        "achieved": 100,
+        "p95": 134.09403999999998,
+        "atCap": false
+      },
+      {
+        "run": "run-2",
+        "scenario": "browse",
+        "baselineTarget": 400,
+        "target": 300,
+        "achieved": 300,
+        "p95": 136.23685499999942,
+        "atCap": false
+      },
+      {
+        "run": "run-2",
+        "scenario": "contention",
+        "baselineTarget": 200,
+        "target": 100,
+        "achieved": 100.01666666666667,
+        "p95": 68.5794,
+        "atCap": false
+      },
+      {
+        "run": "run-2",
+        "scenario": "race",
+        "baselineTarget": 200,
+        "target": 150,
+        "achieved": 150,
+        "p95": 187.94319499999995,
+        "atCap": false
+      },
+      {
+        "run": "run-2",
+        "scenario": "book",
+        "baselineTarget": 150,
+        "target": 75,
+        "achieved": 75,
+        "p95": 72.35759499999989,
+        "atCap": false
+      }
+    ],
+    "p95GuardrailPassed": false,
+    "commonLoadComplete": true,
+    "layoutGoalPassed": true,
+    "conflictGoalPassed": true,
+    "minimumLayoutReductionPercent": 99.98333611064822,
+    "minimumConflictRowReductionPercent": 89.11541918089614,
+    "commonLoadChecksPassed": false,
+    "allStepChecks100Percent": true,
+    "allStepUnexpectedErrorsZero": true,
+    "totalDropped": 7714,
+    "deadlocks": 0,
+    "resources": {
+      "java.exe": {
+        "samples": 805,
+        "meanCpuAffinityPercent": 16.61108707366151,
+        "peakCpuAffinityPercent": 56.415934357150725,
+        "peakWorkingSetMB": 787.28515625
+      },
+      "k6.exe": {
+        "samples": 770,
+        "meanCpuAffinityPercent": 6.890124490945167,
+        "peakCpuAffinityPercent": 55.22302619363778,
+        "peakWorkingSetMB": 4512.9140625
+      }
+    }
+  },
+  "results": [
+    {
+      "run": "run-1",
+      "scenario": "browse",
+      "directory": "run-1\\browse\\50",
+      "target": 50,
+      "achieved": 50.016666666666666,
+      "p95": 51.742944999999914,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "iterations": 3001,
+      "sql": {
+        "layout": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        },
+        "occupancy": {
+          "calls": 3001,
+          "rows": 0,
+          "totalMs": 53.09528900000001,
+          "meanMs": 0.01769253215594802,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 3001,
+          "rows": 360120,
+          "totalMs": 553.5968289999989,
+          "meanMs": 0.1844707860713092,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 3001,
+          "rows": 0,
+          "totalMs": 50.99285799999986,
+          "meanMs": 0.016991955348217215,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "showtimes": {
+          "p95": 49.9116,
+          "baselineP95": 13.9
+        },
+        "seatmap": {
+          "p95": 53.6349,
+          "baselineP95": 28.8496
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 0
+      },
+      "resources": {
+        "java.exe": {
+          "samples": 16,
+          "meanCpuAffinityPercent": 9.772276475419522,
+          "peakCpuAffinityPercent": 25.08856559303829,
+          "peakWorkingSetMB": 691.4921875
+        },
+        "k6.exe": {
+          "samples": 16,
+          "meanCpuAffinityPercent": 5.044234198387604,
+          "peakCpuAffinityPercent": 8.95231379753587,
+          "peakWorkingSetMB": 61.875
+        }
+      }
+    },
+    {
+      "run": "run-1",
+      "scenario": "browse",
+      "directory": "run-1\\browse\\100",
+      "target": 100,
+      "achieved": 100.01666666666667,
+      "p95": 14.55197499999998,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "iterations": 6001,
+      "sql": {
+        "layout": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        },
+        "occupancy": {
+          "calls": 6001,
+          "rows": 0,
+          "totalMs": 98.89625899999999,
+          "meanMs": 0.01647996317280453,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 6001,
+          "rows": 720120,
+          "totalMs": 1104.7771629999988,
+          "meanMs": 0.18409884402599547,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 6001,
+          "rows": 0,
+          "totalMs": 101.8704120000003,
+          "meanMs": 0.01697557273787707,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "showtimes": {
+          "p95": 12.4622,
+          "baselineP95": 11.7435,
+          "guardrail": 12.91785,
+          "passed": true
+        },
+        "seatmap": {
+          "p95": 15.822,
+          "baselineP95": 31.1114,
+          "guardrail": 34.22254,
+          "passed": true
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 0
+      },
+      "layoutReductionPercent": 100.0,
+      "occupancyFreshReadVerified": true,
+      "resources": {
+        "java.exe": {
+          "samples": 17,
+          "meanCpuAffinityPercent": 9.705572487449148,
+          "peakCpuAffinityPercent": 11.892041763255692,
+          "peakWorkingSetMB": 708.546875
+        },
+        "k6.exe": {
+          "samples": 16,
+          "meanCpuAffinityPercent": 8.839663367102617,
+          "peakCpuAffinityPercent": 11.487793948865402,
+          "peakWorkingSetMB": 83.17578125
+        }
+      }
+    },
+    {
+      "run": "run-1",
+      "scenario": "browse",
+      "directory": "run-1\\browse\\200",
+      "target": 200,
+      "achieved": 200.01666666666668,
+      "p95": 51.40171000000001,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "iterations": 12001,
+      "sql": {
+        "layout": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        },
+        "occupancy": {
+          "calls": 12001,
+          "rows": 0,
+          "totalMs": 189.526949000001,
+          "meanMs": 0.015792596366969502,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 12000,
+          "rows": 1440000,
+          "totalMs": 2575.3636299999966,
+          "meanMs": 0.21461363583333307,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 12000,
+          "rows": 0,
+          "totalMs": 184.42913400000006,
+          "meanMs": 0.015369094500000005,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "showtimes": {
+          "p95": 53.6562,
+          "baselineP95": 87.24467999999999
+        },
+        "seatmap": {
+          "p95": 49.1764,
+          "baselineP95": 116.65537499999999
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 0
+      },
+      "resources": {
+        "java.exe": {
+          "samples": 17,
+          "meanCpuAffinityPercent": 12.688814595118645,
+          "peakCpuAffinityPercent": 16.66157400103467,
+          "peakWorkingSetMB": 717.33203125
+        },
+        "k6.exe": {
+          "samples": 17,
+          "meanCpuAffinityPercent": 16.65829121398902,
+          "peakCpuAffinityPercent": 22.113665419652502,
+          "peakWorkingSetMB": 144.921875
+        }
+      }
+    },
+    {
+      "run": "run-1",
+      "scenario": "browse",
+      "directory": "run-1\\browse\\400",
+      "target": 400,
+      "achieved": 394.25,
+      "p95": 1061.0866999999992,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 363,
+      "exhausted": 0,
+      "reasons": [
+        "p95 > 200ms",
+        "dropped iterations"
+      ],
+      "status": "broke",
+      "iterations": 23655,
+      "sql": {
+        "layout": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        },
+        "occupancy": {
+          "calls": 23655,
+          "rows": 0,
+          "totalMs": 403.99229500000047,
+          "meanMs": 0.017078515958571145,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 20436,
+          "rows": 2452320,
+          "totalMs": 5132.393595000044,
+          "meanMs": 0.2511447247504426,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 20436,
+          "rows": 0,
+          "totalMs": 345.92386000000107,
+          "meanMs": 0.01692718046584464,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "showtimes": {
+          "p95": 992.8676799999995,
+          "baselineP95": 2418.2463749999997
+        },
+        "seatmap": {
+          "p95": 1110.9865299999997,
+          "baselineP95": 2835.6991
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 0
+      },
+      "resources": {
+        "java.exe": {
+          "samples": 17,
+          "meanCpuAffinityPercent": 19.282413806374713,
+          "peakCpuAffinityPercent": 25.120801074294008,
+          "peakWorkingSetMB": 743.8984375
+        },
+        "k6.exe": {
+          "samples": 16,
+          "meanCpuAffinityPercent": 28.33396065018364,
+          "peakCpuAffinityPercent": 43.998929160201484,
+          "peakWorkingSetMB": 366.53515625
+        }
+      }
+    },
+    {
+      "run": "run-1",
+      "scenario": "browse",
+      "directory": "run-1\\browse\\300",
+      "target": 300,
+      "achieved": 300.01666666666665,
+      "p95": 105.45275999999997,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "iterations": 18001,
+      "sql": {
+        "layout": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        },
+        "occupancy": {
+          "calls": 18001,
+          "rows": 0,
+          "totalMs": 297.1713280000003,
+          "meanMs": 0.01650860107771792,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 17584,
+          "rows": 2110080,
+          "totalMs": 4173.52974000001,
+          "meanMs": 0.2373481426296639,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 17584,
+          "rows": 0,
+          "totalMs": 296.81084100000203,
+          "meanMs": 0.016879597418107486,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "showtimes": {
+          "p95": 104.6936,
+          "baselineP95": 836.3730149999992
+        },
+        "seatmap": {
+          "p95": 106.138,
+          "baselineP95": 1143.0405799999996
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 0
+      },
+      "resources": {
+        "java.exe": {
+          "samples": 16,
+          "meanCpuAffinityPercent": 16.786255519969583,
+          "peakCpuAffinityPercent": 18.744650130246626,
+          "peakWorkingSetMB": 749.7421875
+        },
+        "k6.exe": {
+          "samples": 16,
+          "meanCpuAffinityPercent": 23.804332673410745,
+          "peakCpuAffinityPercent": 32.70136771415553,
+          "peakWorkingSetMB": 215.3671875
+        }
+      }
+    },
+    {
+      "run": "run-1",
+      "scenario": "contention",
+      "directory": "run-1\\contention\\50",
+      "target": 50,
+      "achieved": 50.016666666666666,
+      "p95": 41.8392,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "iterations": 3001,
+      "sql": {
+        "layout": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        },
+        "occupancy": {
+          "calls": 1,
+          "rows": 0,
+          "totalMs": 0.039395,
+          "meanMs": 0.039395,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 1903,
+          "rows": 1903,
+          "totalMs": 132.865743,
+          "meanMs": 0.06981909774040988,
+          "rowsPerCall": 1.0
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 3002,
+          "rows": 360240,
+          "totalMs": 595.7602180000009,
+          "meanMs": 0.1984544363757498,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 1843,
+          "rows": 16785,
+          "totalMs": 274.9931569999997,
+          "meanMs": 0.14920952631578932,
+          "rowsPerCall": 9.107433532284318
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "hold": {
+          "p95": 41.8392,
+          "baselineP95": 31.7283
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 1899
+      },
+      "verification": {
+        "passed": true,
+        "showtimeId": "28ac0b63-3716-467a-ba1d-3f0c80a6fe5b",
+        "created": 10,
+        "abandoned": 0,
+        "conflicts": 2991,
+        "classified": 2991,
+        "rows": 10,
+        "distinct": 10
+      },
+      "resources": {
+        "java.exe": {
+          "samples": 17,
+          "meanCpuAffinityPercent": 8.13650735921182,
+          "peakCpuAffinityPercent": 11.743815591517993,
+          "peakWorkingSetMB": 780.40234375
+        },
+        "k6.exe": {
+          "samples": 17,
+          "meanCpuAffinityPercent": 2.243109455802444,
+          "peakCpuAffinityPercent": 5.762709076890705,
+          "peakWorkingSetMB": 69.3515625
+        }
+      }
+    },
+    {
+      "run": "run-1",
+      "scenario": "contention",
+      "directory": "run-1\\contention\\100",
+      "target": 100,
+      "achieved": 100.01666666666667,
+      "p95": 68.9997,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "iterations": 6001,
+      "sql": {
+        "layout": {
+          "calls": 1,
+          "rows": 120,
+          "totalMs": 0.31809699999999996,
+          "meanMs": 0.31809699999999996,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 1,
+          "rows": 0,
+          "totalMs": 0.033405000000000004,
+          "meanMs": 0.033405000000000004,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 4236,
+          "rows": 4236,
+          "totalMs": 291.4524969999995,
+          "meanMs": 0.0688037056185079,
+          "rowsPerCall": 1.0
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 6002,
+          "rows": 720240,
+          "totalMs": 1144.7197790000012,
+          "meanMs": 0.19072305548150637,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 4239,
+          "rows": 38945,
+          "totalMs": 636.2787939999989,
+          "meanMs": 0.15010115451757464,
+          "rowsPerCall": 9.187308327435716
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "hold": {
+          "p95": 68.9997,
+          "baselineP95": 33.3899,
+          "guardrail": 36.72889,
+          "passed": false
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 4213
+      },
+      "layoutReductionPercent": 99.98333888703766,
+      "conflictRowReductionPercent": 89.11541918089614,
+      "verification": {
+        "passed": true,
+        "showtimeId": "56f42447-0a40-4e4c-b0c6-2e1d800a4cd8",
+        "created": 10,
+        "abandoned": 0,
+        "conflicts": 5991,
+        "classified": 5991,
+        "rows": 10,
+        "distinct": 10
+      },
+      "resources": {
+        "java.exe": {
+          "samples": 17,
+          "meanCpuAffinityPercent": 9.671683009421084,
+          "peakCpuAffinityPercent": 12.758475580593222,
+          "peakWorkingSetMB": 780.74609375
+        },
+        "k6.exe": {
+          "samples": 16,
+          "meanCpuAffinityPercent": 3.7095185806494944,
+          "peakCpuAffinityPercent": 5.601893310472962,
+          "peakWorkingSetMB": 97.69921875
+        }
+      }
+    },
+    {
+      "run": "run-1",
+      "scenario": "contention",
+      "directory": "run-1\\contention\\200",
+      "target": 200,
+      "achieved": 200.01666666666668,
+      "p95": 437.985,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [
+        "p95 > 200ms"
+      ],
+      "status": "broke",
+      "iterations": 12001,
+      "sql": {
+        "layout": {
+          "calls": 1,
+          "rows": 120,
+          "totalMs": 0.124687,
+          "meanMs": 0.124687,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 1,
+          "rows": 0,
+          "totalMs": 0.043271,
+          "meanMs": 0.043271,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 9558,
+          "rows": 9558,
+          "totalMs": 762.5152300000004,
+          "meanMs": 0.07977769721699104,
+          "rowsPerCall": 1.0
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 12002,
+          "rows": 1440240,
+          "totalMs": 2778.8119109999952,
+          "meanMs": 0.23152907107148768,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 9596,
+          "rows": 88465,
+          "totalMs": 2216.834423999991,
+          "meanMs": 0.23101650937890694,
+          "rowsPerCall": 9.218945393914131
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "hold": {
+          "p95": 437.985,
+          "baselineP95": 417.6532
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 9515
+      },
+      "verification": {
+        "passed": true,
+        "showtimeId": "5df7d912-2f3a-4441-b938-5b2b448d0a96",
+        "created": 10,
+        "abandoned": 0,
+        "conflicts": 11991,
+        "classified": 11991,
+        "rows": 10,
+        "distinct": 10
+      },
+      "resources": {
+        "java.exe": {
+          "samples": 16,
+          "meanCpuAffinityPercent": 15.140026322351046,
+          "peakCpuAffinityPercent": 19.091916266195724,
+          "peakWorkingSetMB": 783.23828125
+        },
+        "k6.exe": {
+          "samples": 15,
+          "meanCpuAffinityPercent": 6.57567919148614,
+          "peakCpuAffinityPercent": 9.967647343862346,
+          "peakWorkingSetMB": 154.2265625
+        }
+      }
+    },
+    {
+      "run": "run-1",
+      "scenario": "contention",
+      "directory": "run-1\\contention\\150",
+      "target": 150,
+      "achieved": 150.03333333333333,
+      "p95": 87.31562999999996,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "iterations": 9002,
+      "sql": {
+        "layout": {
+          "calls": 1,
+          "rows": 120,
+          "totalMs": 0.21692,
+          "meanMs": 0.21692,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 1,
+          "rows": 0,
+          "totalMs": 0.15393199999999999,
+          "meanMs": 0.15393199999999999,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 6008,
+          "rows": 6008,
+          "totalMs": 437.8748639999986,
+          "meanMs": 0.07288196804260962,
+          "rowsPerCall": 1.0
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 9002,
+          "rows": 1080240,
+          "totalMs": 1763.0782429999972,
+          "meanMs": 0.19585405943123718,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 6022,
+          "rows": 55425,
+          "totalMs": 1327.4565460000044,
+          "meanMs": 0.2204344978412495,
+          "rowsPerCall": 9.203752906011292
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "hold": {
+          "p95": 87.31562999999996,
+          "baselineP95": 31.5245
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 6089
+      },
+      "verification": {
+        "passed": true,
+        "showtimeId": "655cf9dc-a406-4dc1-90a3-2c5dd70ebf54",
+        "created": 10,
+        "abandoned": 0,
+        "conflicts": 8992,
+        "classified": 8992,
+        "rows": 10,
+        "distinct": 10
+      },
+      "resources": {
+        "java.exe": {
+          "samples": 17,
+          "meanCpuAffinityPercent": 11.565912832204187,
+          "peakCpuAffinityPercent": 13.874238434915537,
+          "peakWorkingSetMB": 783.9140625
+        },
+        "k6.exe": {
+          "samples": 16,
+          "meanCpuAffinityPercent": 5.1966263154342816,
+          "peakCpuAffinityPercent": 7.452485535752363,
+          "peakWorkingSetMB": 126.390625
+        }
+      }
+    },
+    {
+      "run": "run-1",
+      "scenario": "race",
+      "directory": "run-1\\race\\50",
+      "target": 50,
+      "achieved": 50.016666666666666,
+      "p95": 82.0736,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "iterations": 3001,
+      "sql": {
+        "layout": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        },
+        "occupancy": {
+          "calls": 1,
+          "rows": 0,
+          "totalMs": 0.048956,
+          "meanMs": 0.048956,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 603,
+          "rows": 599,
+          "totalMs": 52.77689,
+          "meanMs": 0.087523864013267,
+          "rowsPerCall": 0.9933665008291874
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 3002,
+          "rows": 360240,
+          "totalMs": 586.8243820000005,
+          "meanMs": 0.1954778087941374,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 532,
+          "rows": 549,
+          "totalMs": 73.04863499999999,
+          "meanMs": 0.13730946428571428,
+          "rowsPerCall": 1.031954887218045
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "hold": {
+          "p95": 82.0736,
+          "baselineP95": 53.9848
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 600
+      },
+      "verification": {
+        "passed": true,
+        "showtimeId": "a0e24462-850f-47a5-a874-651ec747fb4d",
+        "created": 2398,
+        "abandoned": 2398,
+        "conflicts": 603,
+        "classified": 603,
+        "rows": 0,
+        "distinct": 0
+      },
+      "resources": {
+        "java.exe": {
+          "samples": 17,
+          "meanCpuAffinityPercent": 7.473567891419337,
+          "peakCpuAffinityPercent": 9.866093244951571,
+          "peakWorkingSetMB": 785.5703125
+        },
+        "k6.exe": {
+          "samples": 16,
+          "meanCpuAffinityPercent": 2.5607703960547474,
+          "peakCpuAffinityPercent": 4.059620324561254,
+          "peakWorkingSetMB": 95.93359375
+        }
+      }
+    },
+    {
+      "run": "run-1",
+      "scenario": "race",
+      "directory": "run-1\\race\\100",
+      "target": 100,
+      "achieved": 100,
+      "p95": 98.24822,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "iterations": 6000,
+      "sql": {
+        "layout": {
+          "calls": 1,
+          "rows": 120,
+          "totalMs": 0.152664,
+          "meanMs": 0.152664,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 1,
+          "rows": 0,
+          "totalMs": 0.045479000000000006,
+          "meanMs": 0.045479000000000006,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 3162,
+          "rows": 3154,
+          "totalMs": 248.91464800000006,
+          "meanMs": 0.07872063504111323,
+          "rowsPerCall": 0.9974699557242251
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 6001,
+          "rows": 720120,
+          "totalMs": 1105.0403650000012,
+          "meanMs": 0.18414270371604752,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 3146,
+          "rows": 3258,
+          "totalMs": 403.1855979999992,
+          "meanMs": 0.1281581684678955,
+          "rowsPerCall": 1.0356007628734902
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "hold": {
+          "p95": 98.24822,
+          "baselineP95": 60.03748500000006,
+          "guardrail": 66.04123350000008,
+          "passed": false
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 3146
+      },
+      "layoutReductionPercent": 99.98333611064822,
+      "verification": {
+        "passed": true,
+        "showtimeId": "a7e41365-a365-4120-a4d2-6fd578e606d7",
+        "created": 2838,
+        "abandoned": 2838,
+        "conflicts": 3162,
+        "classified": 3162,
+        "rows": 0,
+        "distinct": 0
+      },
+      "resources": {
+        "java.exe": {
+          "samples": 17,
+          "meanCpuAffinityPercent": 10.098280166053296,
+          "peakCpuAffinityPercent": 13.335104464627388,
+          "peakWorkingSetMB": 785.8125
+        },
+        "k6.exe": {
+          "samples": 17,
+          "meanCpuAffinityPercent": 4.545860836089977,
+          "peakCpuAffinityPercent": 9.084432686230144,
+          "peakWorkingSetMB": 134.5546875
+        }
+      }
+    },
+    {
+      "run": "run-1",
+      "scenario": "race",
+      "directory": "run-1\\race\\200",
+      "target": 200,
+      "achieved": 197.8,
+      "p95": 1854.9029649999998,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 133,
+      "exhausted": 0,
+      "reasons": [
+        "p95 > 200ms",
+        "dropped iterations"
+      ],
+      "status": "broke",
+      "iterations": 11868,
+      "sql": {
+        "layout": {
+          "calls": 1,
+          "rows": 120,
+          "totalMs": 0.216429,
+          "meanMs": 0.216429,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 1,
+          "rows": 0,
+          "totalMs": 0.08091,
+          "meanMs": 0.08091,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 9687,
+          "rows": 9500,
+          "totalMs": 811.3520489999978,
+          "meanMs": 0.08375679250541941,
+          "rowsPerCall": 0.9806957778465986
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 12002,
+          "rows": 1440240,
+          "totalMs": 3026.3042929999997,
+          "meanMs": 0.25214999941676386,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 8738,
+          "rows": 13287,
+          "totalMs": 1481.5921579999997,
+          "meanMs": 0.16955735385671775,
+          "rowsPerCall": 1.52059967956054
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "hold": {
+          "p95": 1854.9029649999998,
+          "baselineP95": 237.7231
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 9643
+      },
+      "verification": {
+        "passed": true,
+        "showtimeId": "ec3192f2-5873-4361-9406-3fb5f3d9be27",
+        "created": 2181,
+        "abandoned": 2181,
+        "conflicts": 9687,
+        "classified": 9687,
+        "rows": 0,
+        "distinct": 0
+      },
+      "resources": {
+        "java.exe": {
+          "samples": 16,
+          "meanCpuAffinityPercent": 15.922344191084838,
+          "peakCpuAffinityPercent": 20.265995240733677,
+          "peakWorkingSetMB": 786.0703125
+        },
+        "k6.exe": {
+          "samples": 16,
+          "meanCpuAffinityPercent": 7.6309919778607815,
+          "peakCpuAffinityPercent": 9.894341293589637,
+          "peakWorkingSetMB": 227.2109375
+        }
+      }
+    },
+    {
+      "run": "run-1",
+      "scenario": "race",
+      "directory": "run-1\\race\\150",
+      "target": 150,
+      "achieved": 150,
+      "p95": 341.13306499999976,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [
+        "p95 > 200ms"
+      ],
+      "status": "broke",
+      "iterations": 9000,
+      "sql": {
+        "layout": {
+          "calls": 1,
+          "rows": 120,
+          "totalMs": 0.146583,
+          "meanMs": 0.146583,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 1,
+          "rows": 0,
+          "totalMs": 0.037995,
+          "meanMs": 0.037995,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 5619,
+          "rows": 5531,
+          "totalMs": 527.245361,
+          "meanMs": 0.09383259672539598,
+          "rowsPerCall": 0.9843388503292401
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 9001,
+          "rows": 1080120,
+          "totalMs": 1915.5456100000008,
+          "meanMs": 0.21281475502721928,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 5225,
+          "rows": 7177,
+          "totalMs": 812.1747550000011,
+          "meanMs": 0.15544014449760787,
+          "rowsPerCall": 1.3735885167464115
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "hold": {
+          "p95": 341.13306499999976,
+          "baselineP95": 154.79404499999993
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 5660
+      },
+      "verification": {
+        "passed": true,
+        "showtimeId": "00149d80-82e9-4194-b743-2e59a9043983",
+        "created": 3381,
+        "abandoned": 3381,
+        "conflicts": 5619,
+        "classified": 5619,
+        "rows": 0,
+        "distinct": 0
+      },
+      "resources": {
+        "java.exe": {
+          "samples": 17,
+          "meanCpuAffinityPercent": 13.075549055197161,
+          "peakCpuAffinityPercent": 16.362071269341733,
+          "peakWorkingSetMB": 786.19140625
+        },
+        "k6.exe": {
+          "samples": 17,
+          "meanCpuAffinityPercent": 7.002380042190731,
+          "peakCpuAffinityPercent": 12.146785663437782,
+          "peakWorkingSetMB": 167.234375
+        }
+      }
+    },
+    {
+      "run": "run-1",
+      "scenario": "book",
+      "directory": "run-1\\book\\50",
+      "target": 50,
+      "achieved": 50.016666666666666,
+      "p95": 45.298669999999994,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "iterations": 3001,
+      "sql": {
+        "layout": {
+          "calls": 1,
+          "rows": 120,
+          "totalMs": 0.156909,
+          "meanMs": 0.156909,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 12,
+          "rows": 0,
+          "totalMs": 2.236414,
+          "meanMs": 0.18636783333333332,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 3013,
+          "rows": 361560,
+          "totalMs": 636.5909760000003,
+          "meanMs": 0.21128143909724537,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 12,
+          "rows": 0,
+          "totalMs": 3.4219399999999998,
+          "meanMs": 0.28516166666666665,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "hold": {
+          "p95": 52.9916,
+          "baselineP95": 53.4184
+        },
+        "payment": {
+          "p95": 32.2663,
+          "baselineP95": 32.4139
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 0
+      },
+      "resources": {
+        "java.exe": {
+          "samples": 16,
+          "meanCpuAffinityPercent": 7.941639836939424,
+          "peakCpuAffinityPercent": 10.947286171558638,
+          "peakWorkingSetMB": 783.21875
+        },
+        "k6.exe": {
+          "samples": 16,
+          "meanCpuAffinityPercent": 3.4129969493055694,
+          "peakCpuAffinityPercent": 4.814684453317918,
+          "peakWorkingSetMB": 289.30078125
+        }
+      }
+    },
+    {
+      "run": "run-1",
+      "scenario": "book",
+      "directory": "run-1\\book\\100",
+      "target": 100,
+      "achieved": 100,
+      "p95": 134.09403999999998,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "iterations": 6000,
+      "sql": {
+        "layout": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        },
+        "occupancy": {
+          "calls": 12,
+          "rows": 0,
+          "totalMs": 4.0763869999999995,
+          "meanMs": 0.33969891666666663,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 6013,
+          "rows": 721560,
+          "totalMs": 1229.288811999999,
+          "meanMs": 0.20443851854315634,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 12,
+          "rows": 0,
+          "totalMs": 5.545679,
+          "meanMs": 0.46213991666666665,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "hold": {
+          "p95": 157.50878500000005,
+          "baselineP95": 132.1115,
+          "guardrail": 145.32265,
+          "passed": false
+        },
+        "payment": {
+          "p95": 100.85686500000006,
+          "baselineP95": 82.0339,
+          "guardrail": 90.23729000000002,
+          "passed": false
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 0
+      },
+      "layoutReductionPercent": 100.0,
+      "resources": {
+        "java.exe": {
+          "samples": 17,
+          "meanCpuAffinityPercent": 10.744444058536992,
+          "peakCpuAffinityPercent": 12.718374276099567,
+          "peakWorkingSetMB": 783.40625
+        },
+        "k6.exe": {
+          "samples": 16,
+          "meanCpuAffinityPercent": 6.313992671080159,
+          "peakCpuAffinityPercent": 18.356439346437522,
+          "peakWorkingSetMB": 566.625
+        }
+      }
+    },
+    {
+      "run": "run-1",
+      "scenario": "book",
+      "directory": "run-1\\book\\200",
+      "target": 200,
+      "achieved": 101.56666666666666,
+      "p95": 12565.823489999999,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 5910,
+      "exhausted": 0,
+      "reasons": [
+        "p95 > 200ms",
+        "dropped iterations",
+        "achieved < 95%"
+      ],
+      "status": "broke",
+      "iterations": 6094,
+      "sql": {
+        "layout": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        },
+        "occupancy": {
+          "calls": 12,
+          "rows": 0,
+          "totalMs": 6.763614,
+          "meanMs": 0.5636344999999999,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 11840,
+          "rows": 1420800,
+          "totalMs": 2490.1980560000025,
+          "meanMs": 0.21032078175675697,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 12,
+          "rows": 0,
+          "totalMs": 10.241252000000001,
+          "meanMs": 0.8534376666666668,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "hold": {
+          "p95": 13302.336514999999,
+          "baselineP95": 1384.7524149999997
+        },
+        "payment": {
+          "p95": 12081.238329999998,
+          "baselineP95": 838.51495
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 0
+      },
+      "resources": {
+        "java.exe": {
+          "samples": 19,
+          "meanCpuAffinityPercent": 9.34838418061506,
+          "peakCpuAffinityPercent": 15.986537361252324,
+          "peakWorkingSetMB": 783.4140625
+        },
+        "k6.exe": {
+          "samples": 18,
+          "meanCpuAffinityPercent": 23.556437643368735,
+          "peakCpuAffinityPercent": 55.22302619363778,
+          "peakWorkingSetMB": 4512.9140625
+        }
+      }
+    },
+    {
+      "run": "run-1",
+      "scenario": "book",
+      "directory": "run-1\\book\\150",
+      "target": 150,
+      "achieved": 146.73333333333332,
+      "p95": 2413.8618599999995,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 197,
+      "exhausted": 0,
+      "reasons": [
+        "p95 > 200ms",
+        "dropped iterations"
+      ],
+      "status": "broke",
+      "iterations": 8804,
+      "sql": {
+        "layout": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        },
+        "occupancy": {
+          "calls": 12,
+          "rows": 0,
+          "totalMs": 10.242811999999999,
+          "meanMs": 0.8535676666666666,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 8993,
+          "rows": 1079160,
+          "totalMs": 2335.3533290000064,
+          "meanMs": 0.25968568097409167,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 12,
+          "rows": 0,
+          "totalMs": 22.250618999999997,
+          "meanMs": 1.8542182499999997,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "hold": {
+          "p95": 2692.6890350000003,
+          "baselineP95": 413.574
+        },
+        "payment": {
+          "p95": 2100.8506650000004,
+          "baselineP95": 240.5076
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 0
+      },
+      "resources": {
+        "java.exe": {
+          "samples": 16,
+          "meanCpuAffinityPercent": 14.255396481725688,
+          "peakCpuAffinityPercent": 17.66290152454795,
+          "peakWorkingSetMB": 489.4453125
+        },
+        "k6.exe": {
+          "samples": 16,
+          "meanCpuAffinityPercent": 9.685511357976031,
+          "peakCpuAffinityPercent": 21.56748844915978,
+          "peakWorkingSetMB": 1299.703125
+        }
+      }
+    },
+    {
+      "run": "run-2",
+      "scenario": "browse",
+      "directory": "run-2\\browse\\50",
+      "target": 50,
+      "achieved": 50.016666666666666,
+      "p95": 14.215814999999994,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "iterations": 3001,
+      "sql": {
+        "layout": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        },
+        "occupancy": {
+          "calls": 3001,
+          "rows": 0,
+          "totalMs": 52.43966499999999,
+          "meanMs": 0.017474063645451513,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 3001,
+          "rows": 360120,
+          "totalMs": 595.9529240000022,
+          "meanMs": 0.19858477974008737,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 3001,
+          "rows": 0,
+          "totalMs": 53.68837399999994,
+          "meanMs": 0.017890161279573456,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "showtimes": {
+          "p95": 12.193,
+          "baselineP95": 7.3249
+        },
+        "seatmap": {
+          "p95": 15.517,
+          "baselineP95": 17.4798
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 0
+      },
+      "resources": {
+        "java.exe": {
+          "samples": 18,
+          "meanCpuAffinityPercent": 9.715167636900416,
+          "peakCpuAffinityPercent": 19.522689770333056,
+          "peakWorkingSetMB": 686.5546875
+        },
+        "k6.exe": {
+          "samples": 15,
+          "meanCpuAffinityPercent": 5.363770278665912,
+          "peakCpuAffinityPercent": 8.076835113672669,
+          "peakWorkingSetMB": 61.3359375
+        }
+      }
+    },
+    {
+      "run": "run-2",
+      "scenario": "browse",
+      "directory": "run-2\\browse\\100",
+      "target": 100,
+      "achieved": 100,
+      "p95": 19.581134999999982,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "iterations": 6000,
+      "sql": {
+        "layout": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        },
+        "occupancy": {
+          "calls": 6000,
+          "rows": 0,
+          "totalMs": 98.15191299999995,
+          "meanMs": 0.016358652166666657,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 6001,
+          "rows": 720120,
+          "totalMs": 1114.936345000001,
+          "meanMs": 0.18579175887352126,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 6001,
+          "rows": 0,
+          "totalMs": 101.25411000000008,
+          "meanMs": 0.01687287285452426,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "showtimes": {
+          "p95": 17.410625000000007,
+          "baselineP95": 5.4802,
+          "guardrail": 12.91785,
+          "passed": false
+        },
+        "seatmap": {
+          "p95": 21.447615000000006,
+          "baselineP95": 14.6442,
+          "guardrail": 34.22254,
+          "passed": true
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 0
+      },
+      "layoutReductionPercent": 100.0,
+      "occupancyFreshReadVerified": true,
+      "resources": {
+        "java.exe": {
+          "samples": 16,
+          "meanCpuAffinityPercent": 9.729306256893866,
+          "peakCpuAffinityPercent": 12.479549069631314,
+          "peakWorkingSetMB": 703.68359375
+        },
+        "k6.exe": {
+          "samples": 15,
+          "meanCpuAffinityPercent": 8.898398252627475,
+          "peakCpuAffinityPercent": 11.155062482245922,
+          "peakWorkingSetMB": 83.984375
+        }
+      }
+    },
+    {
+      "run": "run-2",
+      "scenario": "browse",
+      "directory": "run-2\\browse\\200",
+      "target": 200,
+      "achieved": 200.01666666666668,
+      "p95": 81.94589000000005,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "iterations": 12001,
+      "sql": {
+        "layout": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        },
+        "occupancy": {
+          "calls": 12001,
+          "rows": 0,
+          "totalMs": 189.95492400000072,
+          "meanMs": 0.01582825797850185,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 12000,
+          "rows": 1440000,
+          "totalMs": 2328.7784909999996,
+          "meanMs": 0.19406487424999996,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 12000,
+          "rows": 0,
+          "totalMs": 208.7162740000001,
+          "meanMs": 0.017393022833333344,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "showtimes": {
+          "p95": 76.0879,
+          "baselineP95": 6.467414999999997
+        },
+        "seatmap": {
+          "p95": 85.9483,
+          "baselineP95": 17.608354999999996
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 0
+      },
+      "resources": {
+        "java.exe": {
+          "samples": 17,
+          "meanCpuAffinityPercent": 13.276938503009516,
+          "peakCpuAffinityPercent": 16.969731592063294,
+          "peakWorkingSetMB": 707.5546875
+        },
+        "k6.exe": {
+          "samples": 16,
+          "meanCpuAffinityPercent": 16.552859536990237,
+          "peakCpuAffinityPercent": 20.063155740767225,
+          "peakWorkingSetMB": 142.94140625
+        }
+      }
+    },
+    {
+      "run": "run-2",
+      "scenario": "browse",
+      "directory": "run-2\\browse\\400",
+      "target": 400,
+      "achieved": 392.43333333333334,
+      "p95": 710.6667999999994,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 454,
+      "exhausted": 0,
+      "reasons": [
+        "p95 > 200ms",
+        "dropped iterations"
+      ],
+      "status": "broke",
+      "iterations": 23546,
+      "sql": {
+        "layout": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        },
+        "occupancy": {
+          "calls": 23546,
+          "rows": 0,
+          "totalMs": 376.6199090000016,
+          "meanMs": 0.015995069608426126,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 24001,
+          "rows": 2880120,
+          "totalMs": 6096.3862229999995,
+          "meanMs": 0.2540055090621224,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 24001,
+          "rows": 0,
+          "totalMs": 436.9326189999991,
+          "meanMs": 0.018204767259697476,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "showtimes": {
+          "p95": 643.2469,
+          "baselineP95": 104.0197
+        },
+        "seatmap": {
+          "p95": 770.6577,
+          "baselineP95": 151.6293
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 0
+      },
+      "resources": {
+        "java.exe": {
+          "samples": 16,
+          "meanCpuAffinityPercent": 20.042942705409622,
+          "peakCpuAffinityPercent": 24.148890228264573,
+          "peakWorkingSetMB": 731.22265625
+        },
+        "k6.exe": {
+          "samples": 16,
+          "meanCpuAffinityPercent": 28.115840675522886,
+          "peakCpuAffinityPercent": 42.64900458737853,
+          "peakWorkingSetMB": 378.75
+        }
+      }
+    },
+    {
+      "run": "run-2",
+      "scenario": "browse",
+      "directory": "run-2\\browse\\300",
+      "target": 300,
+      "achieved": 300,
+      "p95": 136.23685499999942,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "iterations": 18000,
+      "sql": {
+        "layout": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        },
+        "occupancy": {
+          "calls": 18000,
+          "rows": 0,
+          "totalMs": 272.642278000001,
+          "meanMs": 0.015146793222222277,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "baselineSql": null,
+      "endpoints": {
+        "showtimes": {
+          "p95": 141.51327499999994,
+          "baselineP95": null
+        },
+        "seatmap": {
+          "p95": 131.09129499999983,
+          "baselineP95": null
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 0
+      },
+      "resources": {
+        "java.exe": {
+          "samples": 17,
+          "meanCpuAffinityPercent": 16.178373760792468,
+          "peakCpuAffinityPercent": 19.754105516565662,
+          "peakWorkingSetMB": 742.66015625
+        },
+        "k6.exe": {
+          "samples": 16,
+          "meanCpuAffinityPercent": 23.92319231966214,
+          "peakCpuAffinityPercent": 33.79828941726637,
+          "peakWorkingSetMB": 202.6796875
+        }
+      }
+    },
+    {
+      "run": "run-2",
+      "scenario": "contention",
+      "directory": "run-2\\contention\\50",
+      "target": 50,
+      "achieved": 50.016666666666666,
+      "p95": 50.1663,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "iterations": 3001,
+      "sql": {
+        "layout": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        },
+        "occupancy": {
+          "calls": 1,
+          "rows": 0,
+          "totalMs": 0.064426,
+          "meanMs": 0.064426,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 1839,
+          "rows": 1839,
+          "totalMs": 156.848534,
+          "meanMs": 0.08529012180532898,
+          "rowsPerCall": 1.0
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 3002,
+          "rows": 360240,
+          "totalMs": 570.151301,
+          "meanMs": 0.18992381778814124,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 1846,
+          "rows": 16815,
+          "totalMs": 249.60242099999968,
+          "meanMs": 0.13521257908992398,
+          "rowsPerCall": 9.108884073672806
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "hold": {
+          "p95": 50.1663,
+          "baselineP95": 32.1851
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 1846
+      },
+      "verification": {
+        "passed": true,
+        "showtimeId": "28ac0b63-3716-467a-ba1d-3f0c80a6fe5b",
+        "created": 10,
+        "abandoned": 0,
+        "conflicts": 2991,
+        "classified": 2991,
+        "rows": 10,
+        "distinct": 10
+      },
+      "resources": {
+        "java.exe": {
+          "samples": 18,
+          "meanCpuAffinityPercent": 7.904625951457182,
+          "peakCpuAffinityPercent": 14.50429729010263,
+          "peakWorkingSetMB": 748.89453125
+        },
+        "k6.exe": {
+          "samples": 17,
+          "meanCpuAffinityPercent": 2.513467735695021,
+          "peakCpuAffinityPercent": 3.4603114457469117,
+          "peakWorkingSetMB": 68.75
+        }
+      }
+    },
+    {
+      "run": "run-2",
+      "scenario": "contention",
+      "directory": "run-2\\contention\\100",
+      "target": 100,
+      "achieved": 100.01666666666667,
+      "p95": 68.5794,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "iterations": 6001,
+      "sql": {
+        "layout": {
+          "calls": 1,
+          "rows": 120,
+          "totalMs": 0.180829,
+          "meanMs": 0.180829,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 1,
+          "rows": 0,
+          "totalMs": 0.037249000000000004,
+          "meanMs": 0.037249000000000004,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 4234,
+          "rows": 4234,
+          "totalMs": 298.56412799999987,
+          "meanMs": 0.07051585451110058,
+          "rowsPerCall": 1.0
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 6002,
+          "rows": 720240,
+          "totalMs": 1132.0671730000017,
+          "meanMs": 0.1886149905031659,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 4239,
+          "rows": 38945,
+          "totalMs": 660.8061599999986,
+          "meanMs": 0.15588727530077817,
+          "rowsPerCall": 9.187308327435716
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "hold": {
+          "p95": 68.5794,
+          "baselineP95": 31.0925,
+          "guardrail": 36.72889,
+          "passed": false
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 4193
+      },
+      "layoutReductionPercent": 99.98333888703766,
+      "conflictRowReductionPercent": 89.11541918089614,
+      "verification": {
+        "passed": true,
+        "showtimeId": "56f42447-0a40-4e4c-b0c6-2e1d800a4cd8",
+        "created": 10,
+        "abandoned": 0,
+        "conflicts": 5991,
+        "classified": 5991,
+        "rows": 10,
+        "distinct": 10
+      },
+      "resources": {
+        "java.exe": {
+          "samples": 17,
+          "meanCpuAffinityPercent": 10.232685949895803,
+          "peakCpuAffinityPercent": 15.415229145164782,
+          "peakWorkingSetMB": 749.82421875
+        },
+        "k6.exe": {
+          "samples": 16,
+          "meanCpuAffinityPercent": 3.3467875728922167,
+          "peakCpuAffinityPercent": 4.947105241031089,
+          "peakWorkingSetMB": 97.88671875
+        }
+      }
+    },
+    {
+      "run": "run-2",
+      "scenario": "contention",
+      "directory": "run-2\\contention\\200",
+      "target": 200,
+      "achieved": 198.88333333333333,
+      "p95": 1041.280739999998,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 68,
+      "exhausted": 0,
+      "reasons": [
+        "p95 > 200ms",
+        "dropped iterations"
+      ],
+      "status": "broke",
+      "iterations": 11933,
+      "sql": {
+        "layout": {
+          "calls": 1,
+          "rows": 120,
+          "totalMs": 0.17729399999999998,
+          "meanMs": 0.17729399999999998,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 1,
+          "rows": 0,
+          "totalMs": 0.061037999999999995,
+          "meanMs": 0.061037999999999995,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 9808,
+          "rows": 9808,
+          "totalMs": 759.0474870000008,
+          "meanMs": 0.07739064916394789,
+          "rowsPerCall": 1.0
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 12001,
+          "rows": 1440120,
+          "totalMs": 2391.041881000003,
+          "meanMs": 0.1992368870094161,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 9615,
+          "rows": 88655,
+          "totalMs": 2172.3162869999983,
+          "meanMs": 0.22592993104524164,
+          "rowsPerCall": 9.220488819552783
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "hold": {
+          "p95": 1041.280739999998,
+          "baselineP95": 45.98213499999993
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 9809
+      },
+      "verification": {
+        "passed": true,
+        "showtimeId": "5df7d912-2f3a-4441-b938-5b2b448d0a96",
+        "created": 10,
+        "abandoned": 0,
+        "conflicts": 11923,
+        "classified": 11923,
+        "rows": 10,
+        "distinct": 10
+      },
+      "resources": {
+        "java.exe": {
+          "samples": 17,
+          "meanCpuAffinityPercent": 13.739818928732266,
+          "peakCpuAffinityPercent": 17.08877871972843,
+          "peakWorkingSetMB": 752.234375
+        },
+        "k6.exe": {
+          "samples": 16,
+          "meanCpuAffinityPercent": 6.401119409379905,
+          "peakCpuAffinityPercent": 8.242279950906783,
+          "peakWorkingSetMB": 178.0546875
+        }
+      }
+    },
+    {
+      "run": "run-2",
+      "scenario": "contention",
+      "directory": "run-2\\contention\\150",
+      "target": 150,
+      "achieved": 148.75,
+      "p95": 365.29477999999995,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 75,
+      "exhausted": 0,
+      "reasons": [
+        "p95 > 200ms",
+        "dropped iterations"
+      ],
+      "status": "broke",
+      "iterations": 8925,
+      "sql": {
+        "layout": {
+          "calls": 1,
+          "rows": 120,
+          "totalMs": 0.125079,
+          "meanMs": 0.125079,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 1,
+          "rows": 0,
+          "totalMs": 0.136268,
+          "meanMs": 0.136268,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 6413,
+          "rows": 6413,
+          "totalMs": 475.4463329999989,
+          "meanMs": 0.0741378969281146,
+          "rowsPerCall": 1.0
+        }
+      },
+      "baselineSql": null,
+      "endpoints": {
+        "hold": {
+          "p95": 365.29477999999995,
+          "baselineP95": null
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 6399
+      },
+      "verification": {
+        "passed": true,
+        "showtimeId": "655cf9dc-a406-4dc1-90a3-2c5dd70ebf54",
+        "created": 10,
+        "abandoned": 0,
+        "conflicts": 8915,
+        "classified": 8915,
+        "rows": 10,
+        "distinct": 10
+      },
+      "resources": {
+        "java.exe": {
+          "samples": 17,
+          "meanCpuAffinityPercent": 10.948998007545388,
+          "peakCpuAffinityPercent": 12.946186541410016,
+          "peakWorkingSetMB": 752.6484375
+        },
+        "k6.exe": {
+          "samples": 16,
+          "meanCpuAffinityPercent": 5.311396139559245,
+          "peakCpuAffinityPercent": 6.846117053684551,
+          "peakWorkingSetMB": 140.34375
+        }
+      }
+    },
+    {
+      "run": "run-2",
+      "scenario": "race",
+      "directory": "run-2\\race\\50",
+      "target": 50,
+      "achieved": 50.016666666666666,
+      "p95": 54.7432,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "iterations": 3001,
+      "sql": {
+        "layout": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        },
+        "occupancy": {
+          "calls": 1,
+          "rows": 0,
+          "totalMs": 0.059641,
+          "meanMs": 0.059641,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 578,
+          "rows": 577,
+          "totalMs": 54.133889,
+          "meanMs": 0.0936572474048443,
+          "rowsPerCall": 0.9982698961937716
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 3002,
+          "rows": 360240,
+          "totalMs": 607.6527929999999,
+          "meanMs": 0.20241598700866084,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 440,
+          "rows": 444,
+          "totalMs": 59.51826999999998,
+          "meanMs": 0.1352687954545454,
+          "rowsPerCall": 1.009090909090909
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "hold": {
+          "p95": 54.7432,
+          "baselineP95": 44.4688
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 574
+      },
+      "verification": {
+        "passed": true,
+        "showtimeId": "a0e24462-850f-47a5-a874-651ec747fb4d",
+        "created": 2423,
+        "abandoned": 2423,
+        "conflicts": 578,
+        "classified": 578,
+        "rows": 0,
+        "distinct": 0
+      },
+      "resources": {
+        "java.exe": {
+          "samples": 16,
+          "meanCpuAffinityPercent": 7.612342525399983,
+          "peakCpuAffinityPercent": 10.134902585798363,
+          "peakWorkingSetMB": 754.12109375
+        },
+        "k6.exe": {
+          "samples": 16,
+          "meanCpuAffinityPercent": 3.084269579445652,
+          "peakCpuAffinityPercent": 3.8657178466484736,
+          "peakWorkingSetMB": 97.76171875
+        }
+      }
+    },
+    {
+      "run": "run-2",
+      "scenario": "race",
+      "directory": "run-2\\race\\100",
+      "target": 100,
+      "achieved": 100.01666666666667,
+      "p95": 191.1934,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "iterations": 6001,
+      "sql": {
+        "layout": {
+          "calls": 1,
+          "rows": 120,
+          "totalMs": 0.134955,
+          "meanMs": 0.134955,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 1,
+          "rows": 0,
+          "totalMs": 0.057664,
+          "meanMs": 0.057664,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 3088,
+          "rows": 3072,
+          "totalMs": 241.26898999999932,
+          "meanMs": 0.07813114961139875,
+          "rowsPerCall": 0.9948186528497409
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 6002,
+          "rows": 720240,
+          "totalMs": 1220.6929160000032,
+          "meanMs": 0.2033810256581145,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 3125,
+          "rows": 3272,
+          "totalMs": 441.00142799999844,
+          "meanMs": 0.1411204569599995,
+          "rowsPerCall": 1.04704
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "hold": {
+          "p95": 191.1934,
+          "baselineP95": 53.3815,
+          "guardrail": 66.04123350000008,
+          "passed": false
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 3080
+      },
+      "layoutReductionPercent": 99.98333888703766,
+      "verification": {
+        "passed": true,
+        "showtimeId": "a7e41365-a365-4120-a4d2-6fd578e606d7",
+        "created": 2913,
+        "abandoned": 2913,
+        "conflicts": 3088,
+        "classified": 3088,
+        "rows": 0,
+        "distinct": 0
+      },
+      "resources": {
+        "java.exe": {
+          "samples": 16,
+          "meanCpuAffinityPercent": 10.514747302825997,
+          "peakCpuAffinityPercent": 12.988178030062933,
+          "peakWorkingSetMB": 754.38671875
+        },
+        "k6.exe": {
+          "samples": 16,
+          "meanCpuAffinityPercent": 5.3003627272727165,
+          "peakCpuAffinityPercent": 7.423490033281669,
+          "peakWorkingSetMB": 134.13671875
+        }
+      }
+    },
+    {
+      "run": "run-2",
+      "scenario": "race",
+      "directory": "run-2\\race\\200",
+      "target": 200,
+      "achieved": 191.43333333333334,
+      "p95": 3303.07985,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 514,
+      "exhausted": 0,
+      "reasons": [
+        "p95 > 200ms",
+        "dropped iterations"
+      ],
+      "status": "broke",
+      "iterations": 11486,
+      "sql": {
+        "layout": {
+          "calls": 1,
+          "rows": 120,
+          "totalMs": 0.135472,
+          "meanMs": 0.135472,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 1,
+          "rows": 0,
+          "totalMs": 0.055244,
+          "meanMs": 0.055244,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 9839,
+          "rows": 9727,
+          "totalMs": 773.2931289999959,
+          "meanMs": 0.07859468736660188,
+          "rowsPerCall": 0.9886167293424128
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 12002,
+          "rows": 1440240,
+          "totalMs": 2729.0864869999937,
+          "meanMs": 0.22738597625395715,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 8774,
+          "rows": 9929,
+          "totalMs": 1392.4055829999986,
+          "meanMs": 0.1586967840209709,
+          "rowsPerCall": 1.131638933211762
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "hold": {
+          "p95": 3303.07985,
+          "baselineP95": 78.5061
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 9782
+      },
+      "verification": {
+        "passed": true,
+        "showtimeId": "ec3192f2-5873-4361-9406-3fb5f3d9be27",
+        "created": 1647,
+        "abandoned": 1647,
+        "conflicts": 9839,
+        "classified": 9839,
+        "rows": 0,
+        "distinct": 0
+      },
+      "resources": {
+        "java.exe": {
+          "samples": 17,
+          "meanCpuAffinityPercent": 14.0567963881282,
+          "peakCpuAffinityPercent": 18.78709885714608,
+          "peakWorkingSetMB": 755.48828125
+        },
+        "k6.exe": {
+          "samples": 16,
+          "meanCpuAffinityPercent": 7.348334984868177,
+          "peakCpuAffinityPercent": 9.133754644558891,
+          "peakWorkingSetMB": 269.890625
+        }
+      }
+    },
+    {
+      "run": "run-2",
+      "scenario": "race",
+      "directory": "run-2\\race\\150",
+      "target": 150,
+      "achieved": 150,
+      "p95": 187.94319499999995,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "iterations": 9000,
+      "sql": {
+        "layout": {
+          "calls": 1,
+          "rows": 120,
+          "totalMs": 0.13029200000000002,
+          "meanMs": 0.13029200000000002,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 1,
+          "rows": 0,
+          "totalMs": 0.054209999999999994,
+          "meanMs": 0.054209999999999994,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 5796,
+          "rows": 5749,
+          "totalMs": 464.4403930000004,
+          "meanMs": 0.0801311927191167,
+          "rowsPerCall": 0.9918909592822637
+        }
+      },
+      "baselineSql": null,
+      "endpoints": {
+        "hold": {
+          "p95": 187.94319499999995,
+          "baselineP95": null
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 5816
+      },
+      "verification": {
+        "passed": true,
+        "showtimeId": "00149d80-82e9-4194-b743-2e59a9043983",
+        "created": 3204,
+        "abandoned": 3204,
+        "conflicts": 5796,
+        "classified": 5796,
+        "rows": 0,
+        "distinct": 0
+      },
+      "resources": {
+        "java.exe": {
+          "samples": 17,
+          "meanCpuAffinityPercent": 12.892850485594373,
+          "peakCpuAffinityPercent": 16.64569785301134,
+          "peakWorkingSetMB": 755.62890625
+        },
+        "k6.exe": {
+          "samples": 16,
+          "meanCpuAffinityPercent": 6.248499015303951,
+          "peakCpuAffinityPercent": 8.330577842645775,
+          "peakWorkingSetMB": 164.6484375
+        }
+      }
+    },
+    {
+      "run": "run-2",
+      "scenario": "book",
+      "directory": "run-2\\book\\50",
+      "target": 50,
+      "achieved": 50.016666666666666,
+      "p95": 51.71536499999999,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "iterations": 3001,
+      "sql": {
+        "layout": {
+          "calls": 1,
+          "rows": 120,
+          "totalMs": 0.223263,
+          "meanMs": 0.223263,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 12,
+          "rows": 0,
+          "totalMs": 2.2469620000000003,
+          "meanMs": 0.18724683333333336,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 3013,
+          "rows": 361560,
+          "totalMs": 608.014959000002,
+          "meanMs": 0.20179719847328312,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 12,
+          "rows": 0,
+          "totalMs": 2.883755,
+          "meanMs": 0.24031291666666665,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "hold": {
+          "p95": 64.0303,
+          "baselineP95": 38.0309
+        },
+        "payment": {
+          "p95": 37.096,
+          "baselineP95": 20.6292
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 0
+      },
+      "resources": {
+        "java.exe": {
+          "samples": 17,
+          "meanCpuAffinityPercent": 8.07699005917489,
+          "peakCpuAffinityPercent": 10.862471496199845,
+          "peakWorkingSetMB": 757.90625
+        },
+        "k6.exe": {
+          "samples": 16,
+          "meanCpuAffinityPercent": 3.840021293223378,
+          "peakCpuAffinityPercent": 8.966582986384175,
+          "peakWorkingSetMB": 301.40234375
+        }
+      }
+    },
+    {
+      "run": "run-2",
+      "scenario": "book",
+      "directory": "run-2\\book\\100",
+      "target": 100,
+      "achieved": 100,
+      "p95": 206.04480499999966,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [
+        "p95 > 200ms"
+      ],
+      "status": "broke",
+      "iterations": 6000,
+      "sql": {
+        "layout": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        },
+        "occupancy": {
+          "calls": 12,
+          "rows": 0,
+          "totalMs": 4.35666,
+          "meanMs": 0.36305499999999996,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 6013,
+          "rows": 721560,
+          "totalMs": 1237.5468629999973,
+          "meanMs": 0.20581188474970852,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 12,
+          "rows": 0,
+          "totalMs": 5.3562080000000005,
+          "meanMs": 0.44635066666666673,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "hold": {
+          "p95": 242.965675,
+          "baselineP95": 65.017,
+          "guardrail": 145.32265,
+          "passed": false
+        },
+        "payment": {
+          "p95": 163.59002500000008,
+          "baselineP95": 43.403,
+          "guardrail": 90.23729000000002,
+          "passed": false
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 0
+      },
+      "layoutReductionPercent": 100.0,
+      "resources": {
+        "java.exe": {
+          "samples": 17,
+          "meanCpuAffinityPercent": 11.174747111719688,
+          "peakCpuAffinityPercent": 14.562839340785832,
+          "peakWorkingSetMB": 758.125
+        },
+        "k6.exe": {
+          "samples": 16,
+          "meanCpuAffinityPercent": 5.430126937853427,
+          "peakCpuAffinityPercent": 9.266982618429545,
+          "peakWorkingSetMB": 541.984375
+        }
+      }
+    },
+    {
+      "run": "run-2",
+      "scenario": "book",
+      "directory": "run-2\\book\\75",
+      "target": 75,
+      "achieved": 75,
+      "p95": 72.35759499999989,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "iterations": 4500,
+      "sql": {
+        "layout": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        },
+        "occupancy": {
+          "calls": 12,
+          "rows": 0,
+          "totalMs": 11.846236999999999,
+          "meanMs": 0.9871864166666665,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "baselineSql": null,
+      "endpoints": {
+        "hold": {
+          "p95": 101.07237000000008,
+          "baselineP95": null
+        },
+        "payment": {
+          "p95": 47.57902000000001,
+          "baselineP95": null
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 0
+      },
+      "resources": {
+        "java.exe": {
+          "samples": 17,
+          "meanCpuAffinityPercent": 9.331026691042034,
+          "peakCpuAffinityPercent": 12.130675167398891,
+          "peakWorkingSetMB": 759.3203125
+        },
+        "k6.exe": {
+          "samples": 16,
+          "meanCpuAffinityPercent": 4.277545647967975,
+          "peakCpuAffinityPercent": 8.470242196369997,
+          "peakWorkingSetMB": 422.0
+        }
+      }
+    }
+  ],
+  "diagnosticPlans": {
+    "explain-full-occupancy.json": [
+      {
+        "Plan": {
+          "Node Type": "Hash Join",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Join Type": "Inner",
+          "Startup Cost": 604.67,
+          "Total Cost": 985.56,
+          "Plan Rows": 131,
+          "Plan Width": 25,
+          "Actual Startup Time": 1.844,
+          "Actual Total Time": 3.716,
+          "Actual Rows": 120,
+          "Actual Loops": 1,
+          "Inner Unique": true,
+          "Hash Cond": "(s.booking_id = b.id)",
+          "Shared Hit Blocks": 407,
+          "Shared Read Blocks": 0,
+          "Shared Dirtied Blocks": 0,
+          "Shared Written Blocks": 0,
+          "Local Hit Blocks": 0,
+          "Local Read Blocks": 0,
+          "Local Dirtied Blocks": 0,
+          "Local Written Blocks": 0,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0,
+          "Shared I/O Read Time": 0.0,
+          "Shared I/O Write Time": 0.0,
+          "Local I/O Read Time": 0.0,
+          "Local I/O Write Time": 0.0,
+          "Temp I/O Read Time": 0.0,
+          "Temp I/O Write Time": 0.0,
+          "Plans": [
+            {
+              "Node Type": "Seq Scan",
+              "Parent Relationship": "Outer",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Relation Name": "booked_seat",
+              "Alias": "s",
+              "Startup Cost": 0.0,
+              "Total Cost": 337.86,
+              "Plan Rows": 16386,
+              "Plan Width": 32,
+              "Actual Startup Time": 0.008,
+              "Actual Total Time": 1.069,
+              "Actual Rows": 16552,
+              "Actual Loops": 1,
+              "Shared Hit Blocks": 174,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "Shared I/O Read Time": 0.0,
+              "Shared I/O Write Time": 0.0,
+              "Local I/O Read Time": 0.0,
+              "Local I/O Write Time": 0.0,
+              "Temp I/O Read Time": 0.0,
+              "Temp I/O Write Time": 0.0
+            },
+            {
+              "Node Type": "Hash",
+              "Parent Relationship": "Inner",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Startup Cost": 603.03,
+              "Total Cost": 603.03,
+              "Plan Rows": 131,
+              "Plan Width": 25,
+              "Actual Startup Time": 1.024,
+              "Actual Total Time": 1.025,
+              "Actual Rows": 120,
+              "Actual Loops": 1,
+              "Hash Buckets": 1024,
+              "Original Hash Buckets": 1024,
+              "Hash Batches": 1,
+              "Original Hash Batches": 1,
+              "Peak Memory Usage": 15,
+              "Shared Hit Blocks": 233,
+              "Shared Read Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "Shared I/O Read Time": 0.0,
+              "Shared I/O Write Time": 0.0,
+              "Local I/O Read Time": 0.0,
+              "Local I/O Write Time": 0.0,
+              "Temp I/O Read Time": 0.0,
+              "Temp I/O Write Time": 0.0,
+              "Plans": [
+                {
+                  "Node Type": "Seq Scan",
+                  "Parent Relationship": "Outer",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Relation Name": "booking",
+                  "Alias": "b",
+                  "Startup Cost": 0.0,
+                  "Total Cost": 603.03,
+                  "Plan Rows": 131,
+                  "Plan Width": 25,
+                  "Actual Startup Time": 0.367,
+                  "Actual Total Time": 0.994,
+                  "Actual Rows": 120,
+                  "Actual Loops": 1,
+                  "Filter": "((showtime_id = '00dc1daa-2581-4021-8aed-98b16b9e3b52'::uuid) AND (((status)::text = 'CONFIRMED'::text) OR (((status)::text = 'PENDING'::text) AND (expires_at > now()))))",
+                  "Rows Removed by Filter": 16432,
+                  "Shared Hit Blocks": 233,
+                  "Shared Read Blocks": 0,
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Dirtied Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0,
+                  "Shared I/O Read Time": 0.0,
+                  "Shared I/O Write Time": 0.0,
+                  "Local I/O Read Time": 0.0,
+                  "Local I/O Write Time": 0.0,
+                  "Temp I/O Read Time": 0.0,
+                  "Temp I/O Write Time": 0.0
+                }
+              ]
+            }
+          ]
+        },
+        "Planning": {
+          "Shared Hit Blocks": 315,
+          "Shared Read Blocks": 2,
+          "Shared Dirtied Blocks": 0,
+          "Shared Written Blocks": 0,
+          "Local Hit Blocks": 0,
+          "Local Read Blocks": 0,
+          "Local Dirtied Blocks": 0,
+          "Local Written Blocks": 0,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0,
+          "Shared I/O Read Time": 0.046,
+          "Shared I/O Write Time": 0.0,
+          "Local I/O Read Time": 0.0,
+          "Local I/O Write Time": 0.0,
+          "Temp I/O Read Time": 0.0,
+          "Temp I/O Write Time": 0.0
+        },
+        "Planning Time": 2.96,
+        "Triggers": [],
+        "Execution Time": 3.785
+      }
+    ],
+    "explain-requested-seats.json": [
+      {
+        "Plan": {
+          "Node Type": "Nested Loop",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Join Type": "Inner",
+          "Startup Cost": 0.57,
+          "Total Cost": 16.62,
+          "Plan Rows": 1,
+          "Plan Width": 16,
+          "Actual Startup Time": 0.072,
+          "Actual Total Time": 0.073,
+          "Actual Rows": 1,
+          "Actual Loops": 1,
+          "Inner Unique": true,
+          "Shared Hit Blocks": 3,
+          "Shared Read Blocks": 3,
+          "Shared Dirtied Blocks": 0,
+          "Shared Written Blocks": 0,
+          "Local Hit Blocks": 0,
+          "Local Read Blocks": 0,
+          "Local Dirtied Blocks": 0,
+          "Local Written Blocks": 0,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0,
+          "Shared I/O Read Time": 0.03,
+          "Shared I/O Write Time": 0.0,
+          "Local I/O Read Time": 0.0,
+          "Local I/O Write Time": 0.0,
+          "Temp I/O Read Time": 0.0,
+          "Temp I/O Write Time": 0.0,
+          "Plans": [
+            {
+              "Node Type": "Index Scan",
+              "Parent Relationship": "Outer",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Scan Direction": "Forward",
+              "Index Name": "uq_booked_seat_showtime_seat",
+              "Relation Name": "booked_seat",
+              "Alias": "s",
+              "Startup Cost": 0.29,
+              "Total Cost": 8.31,
+              "Plan Rows": 1,
+              "Plan Width": 32,
+              "Actual Startup Time": 0.045,
+              "Actual Total Time": 0.046,
+              "Actual Rows": 1,
+              "Actual Loops": 1,
+              "Index Cond": "((showtime_id = '00dc1daa-2581-4021-8aed-98b16b9e3b52'::uuid) AND (seat_id = '00ab52f3-4356-4e44-a121-744b1d8505f4'::uuid))",
+              "Rows Removed by Index Recheck": 0,
+              "Shared Hit Blocks": 1,
+              "Shared Read Blocks": 2,
+              "Shared Dirtied Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "Shared I/O Read Time": 0.023,
+              "Shared I/O Write Time": 0.0,
+              "Local I/O Read Time": 0.0,
+              "Local I/O Write Time": 0.0,
+              "Temp I/O Read Time": 0.0,
+              "Temp I/O Write Time": 0.0
+            },
+            {
+              "Node Type": "Index Scan",
+              "Parent Relationship": "Inner",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Scan Direction": "Forward",
+              "Index Name": "uq_booking_id_showtime",
+              "Relation Name": "booking",
+              "Alias": "b",
+              "Startup Cost": 0.29,
+              "Total Cost": 8.31,
+              "Plan Rows": 1,
+              "Plan Width": 16,
+              "Actual Startup Time": 0.024,
+              "Actual Total Time": 0.024,
+              "Actual Rows": 1,
+              "Actual Loops": 1,
+              "Index Cond": "(id = s.booking_id)",
+              "Rows Removed by Index Recheck": 0,
+              "Filter": "(((status)::text = 'CONFIRMED'::text) OR (((status)::text = 'PENDING'::text) AND (expires_at > now())))",
+              "Rows Removed by Filter": 0,
+              "Shared Hit Blocks": 2,
+              "Shared Read Blocks": 1,
+              "Shared Dirtied Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Dirtied Blocks": 0,
+              "Local Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "Shared I/O Read Time": 0.007,
+              "Shared I/O Write Time": 0.0,
+              "Local I/O Read Time": 0.0,
+              "Local I/O Write Time": 0.0,
+              "Temp I/O Read Time": 0.0,
+              "Temp I/O Write Time": 0.0
+            }
+          ]
+        },
+        "Planning": {
+          "Shared Hit Blocks": 317,
+          "Shared Read Blocks": 0,
+          "Shared Dirtied Blocks": 0,
+          "Shared Written Blocks": 0,
+          "Local Hit Blocks": 0,
+          "Local Read Blocks": 0,
+          "Local Dirtied Blocks": 0,
+          "Local Written Blocks": 0,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0,
+          "Shared I/O Read Time": 0.0,
+          "Shared I/O Write Time": 0.0,
+          "Local I/O Read Time": 0.0,
+          "Local I/O Write Time": 0.0,
+          "Temp I/O Read Time": 0.0,
+          "Temp I/O Write Time": 0.0
+        },
+        "Planning Time": 8.992,
+        "Triggers": [],
+        "Execution Time": 0.126
+      }
+    ]
+  },
+  "focusedDiagnostic": {
+    "protocol": "Focused diagnostic: 50/60s warm-up then 100/60s, two runs of browse/contention for each application, same JFR configuration on both; no native CPU sampler. Does not replace full A4.",
+    "rebuiltBaselineTests": {
+      "tests": 128,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "roles": {
+      "before": {
+        "environment": {
+          "started": "2026-12-01T18:12:04.381Z",
+          "commit": "17e6b66ad0bda127113173d917faa91c47b98abc",
+          "toolingCommit": "62414f4caeb2fbc3078b92bdc174b93119f846e5",
+          "jarOverride": true,
+          "jfrEnabled": true,
+          "jfrProfile": "custom profile; dump after timed steps",
+          "seedSha256": "d07c5705af0822194d9d61e9acd76e94b8263ec9d69197c474f0b2b079627fa4",
+          "jarSha256": "8e28d8a193878803477a4be524c8e9468d00305a79d1316679e1243e05562ad8",
+          "node": "v22.14.0",
+          "k6": "k6.exe v2.3.0 (commit/e088784614, go1.26.8, windows/amd64)",
+          "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+          "logicalCpus": 12,
+          "memoryBytes": 16674521088,
+          "platform": "win32",
+          "release": "10.0.26200",
+          "maxRate": 100,
+          "minimumRate": 100,
+          "duration": 60,
+          "repeats": 2,
+          "container": "cinema-a4-control-before",
+          "scenarios": [
+            "browse",
+            "contention"
+          ],
+          "measurement": "A4-control-before",
+          "javaAffinity": "logical CPUs 0-3 (mask 15)",
+          "k6Affinity": "logical CPUs 4-5 (mask 48)",
+          "postgres": "postgres:17-alpine, 2 CPU quota, 1536m RAM",
+          "javaHeap": "512m-1536m, ActiveProcessorCount=4",
+          "hikariMax": 10,
+          "instrumentation": "copied k6 scripts under target; endpoint tags and summary submetrics only",
+          "backgroundContainers": "banking-qa-m7-backend-1 digitalbanking-backend:passcode-qa-c1092cc\nbanking-qa-m6-browser-backend-1 digitalbanking-backend:0.1.0-SNAPSHOT\nbanking-qa-m6-browser-postgres-1 postgres:16-alpine\nbanking-qa-m6-browser-sms-1 python:3.12-alpine\nbanking-qa-m7-postgres-1 postgres:16-alpine\nbanking-qa-m7-sms-1 python:3.12-alpine\nbanking-qa-m5-backend-1 871b2e7e12e8\nbanking-qa-m5-postgres-1 postgres:16-alpine\ndigitalbanking-backend-postgres-1 postgres:16-alpine\ncloude-postgres-1 postgres:16",
+          "postgresVersion": "PostgreSQL 17.11 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit",
+          "postgresImage": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+          "snapshotSha256": "ea1ce420ce6392205b4ee7dafeb3eefbf6fdb3253b76fd2623d1e6f6a9d970b2",
+          "finished": "2026-12-01T18:23:28.018Z"
+        },
+        "results": [
+          {
+            "run": "run-1",
+            "scenario": "browse",
+            "directory": "run-1\\browse\\100",
+            "target": 100,
+            "achieved": 100.01666666666667,
+            "p95": 73.89115,
+            "errors": 0,
+            "checks": 1,
+            "dropped": 0,
+            "exhausted": 0,
+            "reasons": [],
+            "status": "held",
+            "endpoints": {
+              "showtimes": 62.6433,
+              "seatmap": 84.6631
+            },
+            "peakHikariPending": 0,
+            "layout": {
+              "calls": 6001,
+              "rows": 720120,
+              "rowsPerCall": 120.0,
+              "meanMs": 0.1934207052157969
+            },
+            "conflict": {
+              "calls": 6001,
+              "rows": 0,
+              "rowsPerCall": 0.0,
+              "meanMs": 0.01622409848358597
+            }
+          },
+          {
+            "run": "run-1",
+            "scenario": "contention",
+            "directory": "run-1\\contention\\100",
+            "target": 100,
+            "achieved": 100.01666666666667,
+            "p95": 45.2127,
+            "errors": 0,
+            "checks": 1,
+            "dropped": 0,
+            "exhausted": 0,
+            "reasons": [],
+            "status": "held",
+            "endpoints": {
+              "hold": 45.2127
+            },
+            "peakHikariPending": 0,
+            "layout": {
+              "calls": 6002,
+              "rows": 720240,
+              "rowsPerCall": 120.0,
+              "meanMs": 0.19603600649783443
+            },
+            "conflict": {
+              "calls": 4835,
+              "rows": 44455,
+              "rowsPerCall": 9.194415718717684,
+              "meanMs": 0.15555820992761077
+            },
+            "verification": {
+              "passed": true,
+              "showtimeId": "28ac0b63-3716-467a-ba1d-3f0c80a6fe5b",
+              "created": 10,
+              "abandoned": 0,
+              "conflicts": 5991,
+              "classified": 5991,
+              "rows": 10,
+              "distinct": 10
+            }
+          },
+          {
+            "run": "run-2",
+            "scenario": "browse",
+            "directory": "run-2\\browse\\100",
+            "target": 100,
+            "achieved": 100.01666666666667,
+            "p95": 47.80001499999993,
+            "errors": 0,
+            "checks": 1,
+            "dropped": 0,
+            "exhausted": 0,
+            "reasons": [],
+            "status": "held",
+            "endpoints": {
+              "showtimes": 40.9136,
+              "seatmap": 52.6193
+            },
+            "peakHikariPending": 10,
+            "layout": {
+              "calls": 6001,
+              "rows": 720120,
+              "rowsPerCall": 120.0,
+              "meanMs": 0.19649788285285827
+            },
+            "conflict": {
+              "calls": 6001,
+              "rows": 0,
+              "rowsPerCall": 0.0,
+              "meanMs": 0.01598467305449099
+            }
+          },
+          {
+            "run": "run-2",
+            "scenario": "contention",
+            "directory": "run-2\\contention\\100",
+            "target": 100,
+            "achieved": 100.01666666666667,
+            "p95": 163.4639,
+            "errors": 0,
+            "checks": 1,
+            "dropped": 0,
+            "exhausted": 0,
+            "reasons": [],
+            "status": "held",
+            "endpoints": {
+              "hold": 163.4639
+            },
+            "peakHikariPending": 6,
+            "layout": {
+              "calls": 6002,
+              "rows": 720240,
+              "rowsPerCall": 120.0,
+              "meanMs": 0.21887592835721442
+            },
+            "conflict": {
+              "calls": 4829,
+              "rows": 44413,
+              "rowsPerCall": 9.197142265479396,
+              "meanMs": 0.15318112197142297
+            },
+            "verification": {
+              "passed": true,
+              "showtimeId": "28ac0b63-3716-467a-ba1d-3f0c80a6fe5b",
+              "created": 10,
+              "abandoned": 0,
+              "conflicts": 5991,
+              "classified": 5991,
+              "rows": 10,
+              "distinct": 10
+            }
+          }
+        ]
+      },
+      "after": {
+        "environment": {
+          "started": "2026-12-01T18:23:29.991Z",
+          "commit": "9732c4b33912fd831299433b6f3ca03d8dec18fe",
+          "toolingCommit": "62414f4caeb2fbc3078b92bdc174b93119f846e5",
+          "jarOverride": true,
+          "jfrEnabled": true,
+          "jfrProfile": "custom profile; dump after timed steps",
+          "seedSha256": "d07c5705af0822194d9d61e9acd76e94b8263ec9d69197c474f0b2b079627fa4",
+          "jarSha256": "9b62fe076b4c3ade2fb7bdb910fae1bcc36afce3d7cc16cb0567389172ffe3a9",
+          "node": "v22.14.0",
+          "k6": "k6.exe v2.3.0 (commit/e088784614, go1.26.8, windows/amd64)",
+          "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+          "logicalCpus": 12,
+          "memoryBytes": 16674521088,
+          "platform": "win32",
+          "release": "10.0.26200",
+          "maxRate": 100,
+          "minimumRate": 100,
+          "duration": 60,
+          "repeats": 2,
+          "container": "cinema-a4-control-after",
+          "scenarios": [
+            "browse",
+            "contention"
+          ],
+          "measurement": "A4-control-after",
+          "javaAffinity": "logical CPUs 0-3 (mask 15)",
+          "k6Affinity": "logical CPUs 4-5 (mask 48)",
+          "postgres": "postgres:17-alpine, 2 CPU quota, 1536m RAM",
+          "javaHeap": "512m-1536m, ActiveProcessorCount=4",
+          "hikariMax": 10,
+          "instrumentation": "copied k6 scripts under target; endpoint tags and summary submetrics only",
+          "backgroundContainers": "banking-qa-m7-backend-1 digitalbanking-backend:passcode-qa-c1092cc\nbanking-qa-m6-browser-backend-1 digitalbanking-backend:0.1.0-SNAPSHOT\nbanking-qa-m6-browser-postgres-1 postgres:16-alpine\nbanking-qa-m6-browser-sms-1 python:3.12-alpine\nbanking-qa-m7-postgres-1 postgres:16-alpine\nbanking-qa-m7-sms-1 python:3.12-alpine\nbanking-qa-m5-backend-1 871b2e7e12e8\nbanking-qa-m5-postgres-1 postgres:16-alpine\ndigitalbanking-backend-postgres-1 postgres:16-alpine\ncloude-postgres-1 postgres:16",
+          "postgresVersion": "PostgreSQL 17.11 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit",
+          "postgresImage": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+          "snapshotSha256": "10bea822df804f8cd52fcd19159169cf305d37c799e3f0bdb27a104bd72b116e",
+          "finished": "2026-12-01T18:34:53.837Z"
+        },
+        "results": [
+          {
+            "run": "run-1",
+            "scenario": "browse",
+            "directory": "run-1\\browse\\100",
+            "target": 100,
+            "achieved": 100,
+            "p95": 52.11257499999994,
+            "errors": 0,
+            "checks": 1,
+            "dropped": 0,
+            "exhausted": 0,
+            "reasons": [],
+            "status": "held",
+            "endpoints": {
+              "showtimes": 54.5638650000001,
+              "seatmap": 50.34296500000001
+            },
+            "peakHikariPending": 0,
+            "layout": {
+              "calls": 0,
+              "rows": 0,
+              "rowsPerCall": null,
+              "meanMs": null
+            },
+            "conflict": {
+              "calls": 0,
+              "rows": 0,
+              "rowsPerCall": null,
+              "meanMs": null
+            }
+          },
+          {
+            "run": "run-1",
+            "scenario": "contention",
+            "directory": "run-1\\contention\\100",
+            "target": 100,
+            "achieved": 99.98333333333333,
+            "p95": 37.25521999999999,
+            "errors": 0,
+            "checks": 1,
+            "dropped": 0,
+            "exhausted": 0,
+            "reasons": [],
+            "status": "held",
+            "endpoints": {
+              "hold": 37.25521999999999
+            },
+            "peakHikariPending": 0,
+            "layout": {
+              "calls": 0,
+              "rows": 0,
+              "rowsPerCall": null,
+              "meanMs": null
+            },
+            "conflict": {
+              "calls": 4834,
+              "rows": 4834,
+              "rowsPerCall": 1.0,
+              "meanMs": 0.08770576086057096
+            },
+            "verification": {
+              "passed": true,
+              "showtimeId": "28ac0b63-3716-467a-ba1d-3f0c80a6fe5b",
+              "created": 10,
+              "abandoned": 0,
+              "conflicts": 5989,
+              "classified": 5989,
+              "rows": 10,
+              "distinct": 10
+            }
+          },
+          {
+            "run": "run-2",
+            "scenario": "browse",
+            "directory": "run-2\\browse\\100",
+            "target": 100,
+            "achieved": 100.01666666666667,
+            "p95": 15.153719999999995,
+            "errors": 0,
+            "checks": 1,
+            "dropped": 0,
+            "exhausted": 0,
+            "reasons": [],
+            "status": "held",
+            "endpoints": {
+              "showtimes": 13.0648,
+              "seatmap": 15.8015
+            },
+            "peakHikariPending": 0,
+            "layout": {
+              "calls": 0,
+              "rows": 0,
+              "rowsPerCall": null,
+              "meanMs": null
+            },
+            "conflict": {
+              "calls": 0,
+              "rows": 0,
+              "rowsPerCall": null,
+              "meanMs": null
+            }
+          },
+          {
+            "run": "run-2",
+            "scenario": "contention",
+            "directory": "run-2\\contention\\100",
+            "target": 100,
+            "achieved": 100.01666666666667,
+            "p95": 49.8666,
+            "errors": 0,
+            "checks": 1,
+            "dropped": 0,
+            "exhausted": 0,
+            "reasons": [],
+            "status": "held",
+            "endpoints": {
+              "hold": 49.8666
+            },
+            "peakHikariPending": 0,
+            "layout": {
+              "calls": 0,
+              "rows": 0,
+              "rowsPerCall": null,
+              "meanMs": null
+            },
+            "conflict": {
+              "calls": 4831,
+              "rows": 4831,
+              "rowsPerCall": 1.0,
+              "meanMs": 0.09190503705237012
+            },
+            "verification": {
+              "passed": true,
+              "showtimeId": "28ac0b63-3716-467a-ba1d-3f0c80a6fe5b",
+              "created": 10,
+              "abandoned": 0,
+              "conflicts": 5991,
+              "classified": 5991,
+              "rows": 10,
+              "distinct": 10
+            }
+          }
+        ]
+      }
+    },
+    "comparison": [
+      {
+        "run": "run-1",
+        "scenario": "browse",
+        "endpoint": "showtimes",
+        "baselineP95": 62.6433,
+        "afterP95": 54.5638650000001,
+        "matchedGuardrail": 68.90763000000001,
+        "matchedGuardrailPassed": true
+      },
+      {
+        "run": "run-1",
+        "scenario": "browse",
+        "endpoint": "seatmap",
+        "baselineP95": 84.6631,
+        "afterP95": 50.34296500000001,
+        "matchedGuardrail": 93.12941000000001,
+        "matchedGuardrailPassed": true
+      },
+      {
+        "run": "run-1",
+        "scenario": "contention",
+        "endpoint": "hold",
+        "baselineP95": 45.2127,
+        "afterP95": 37.25521999999999,
+        "matchedGuardrail": 179.81029,
+        "matchedGuardrailPassed": true
+      },
+      {
+        "run": "run-2",
+        "scenario": "browse",
+        "endpoint": "showtimes",
+        "baselineP95": 40.9136,
+        "afterP95": 13.0648,
+        "matchedGuardrail": 68.90763000000001,
+        "matchedGuardrailPassed": true
+      },
+      {
+        "run": "run-2",
+        "scenario": "browse",
+        "endpoint": "seatmap",
+        "baselineP95": 52.6193,
+        "afterP95": 15.8015,
+        "matchedGuardrail": 93.12941000000001,
+        "matchedGuardrailPassed": true
+      },
+      {
+        "run": "run-2",
+        "scenario": "contention",
+        "endpoint": "hold",
+        "baselineP95": 163.4639,
+        "afterP95": 49.8666,
+        "matchedGuardrail": 179.81029,
+        "matchedGuardrailPassed": true
+      }
+    ],
+    "matchedP95GuardrailPassed": true
+  },
+  "jfrSummaries": [
+    {
+      "recording": "app-82980.jfr",
+      "start": "2026-12-01T18:25:10.303Z",
+      "end": "2026-12-01T18:26:11.88Z",
+      "scope": "Selected request-thread duration events >=10 ms during step START/RESULT, including setup. JDBC port 15472; executor idle parks excluded. Blocked sums span concurrent requests, not wall time. Only aggregate durations and method names are exported.",
+      "categories": {
+        "hikariPoolWait": {
+          "events": 477,
+          "totalBlockedMs": 57570.9736,
+          "p50Ms": 67.8943,
+          "p95Ms": 435.3406,
+          "maxMs": 641.7678,
+          "topStacks": [
+            {
+              "methods": "vn.edu.uet.cinema.persistence.showtime.$Proxy209.findStartingBetween / com.zaxxer.hikari.util.ConcurrentBag.borrow",
+              "events": 213,
+              "totalBlockedMs": 36171.061
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.showtime.$Proxy209.findById / com.zaxxer.hikari.util.ConcurrentBag.borrow",
+              "events": 252,
+              "totalBlockedMs": 21049.803200000002
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.booking.$Proxy211.findOccupiedSeats / com.zaxxer.hikari.util.ConcurrentBag.borrow",
+              "events": 12,
+              "totalBlockedMs": 350.1094
+            }
+          ]
+        },
+        "jdbcSocketRead": {
+          "events": 664,
+          "totalBlockedMs": 23408.4239,
+          "p50Ms": 18.304,
+          "p95Ms": 70.9346,
+          "maxMs": 748.9151,
+          "topStacks": [
+            {
+              "methods": "vn.edu.uet.cinema.persistence.showtime.$Proxy209.findStartingBetween / org.postgresql.core.VisibleBufferedInputStream.readMore",
+              "events": 254,
+              "totalBlockedMs": 12834.499499999996
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.showtime.$Proxy209.findById / org.postgresql.core.VisibleBufferedInputStream.readMore",
+              "events": 134,
+              "totalBlockedMs": 3700.877400000001
+            },
+            {
+              "methods": "org.postgresql.core.VisibleBufferedInputStream.readMore",
+              "events": 147,
+              "totalBlockedMs": 3467.9955000000004
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.booking.$Proxy211.findOccupiedSeats / org.postgresql.core.VisibleBufferedInputStream.readMore",
+              "events": 129,
+              "totalBlockedMs": 3405.0515000000023
+            }
+          ]
+        },
+        "jdbcSocketWrite": {
+          "events": 4,
+          "totalBlockedMs": 75.4979,
+          "p50Ms": 11.3856,
+          "p95Ms": 26.268,
+          "maxMs": 27.4855,
+          "topStacks": [
+            {
+              "methods": "org.postgresql.util.internal.PgBufferedOutputStream.flushBuffer",
+              "events": 1,
+              "totalBlockedMs": 27.4855
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.showtime.$Proxy209.findById / org.postgresql.util.internal.PgBufferedOutputStream.flushBuffer",
+              "events": 1,
+              "totalBlockedMs": 26.268
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.showtime.$Proxy209.findStartingBetween / org.postgresql.util.internal.PgBufferedOutputStream.flushBuffer",
+              "events": 1,
+              "totalBlockedMs": 11.3856
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.booking.$Proxy211.findOccupiedSeats / org.postgresql.util.internal.PgBufferedOutputStream.flushBuffer",
+              "events": 1,
+              "totalBlockedMs": 10.3588
+            }
+          ]
+        },
+        "requestMonitorEnter": {
+          "events": 18,
+          "totalBlockedMs": 2739.7192,
+          "p50Ms": 37.9898,
+          "p95Ms": 544.857,
+          "maxMs": 545.3631,
+          "topStacks": [
+            {
+              "methods": "tools.jackson.databind.ser.SerializerCache.addAndResolveNonTypedSerializer / tools.jackson.databind.SerializationContext._createAndCachePropertySerializer / tools.jackson.databind.SerializationContext.findPrimaryPropertySerializer",
+              "events": 4,
+              "totalBlockedMs": 2102.5155999999997
+            },
+            {
+              "methods": "tools.jackson.databind.ser.SerializerCache.typedValueSerializer / tools.jackson.databind.ser.impl.ReadOnlyClassToSerializerMap.typedValueSerializer / tools.jackson.databind.SerializationContext.findTypedValueSerializer",
+              "events": 2,
+              "totalBlockedMs": 242.87869999999998
+            },
+            {
+              "methods": "java.lang.ClassLoader.loadClass / org.springframework.boot.loader.net.protocol.jar.JarUrlClassLoader.loadClass / org.springframework.boot.loader.launch.LaunchedClassLoader.loadClass",
+              "events": 8,
+              "totalBlockedMs": 175.11270000000002
+            },
+            {
+              "methods": "org.apache.coyote.AbstractProtocol$ConnectionHandler.register / org.apache.coyote.AbstractProtocol$ConnectionHandler.process / org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun",
+              "events": 1,
+              "totalBlockedMs": 120.9633
+            },
+            {
+              "methods": "tools.jackson.databind.util.internal.UnreflectHandleSupplier.initialize / tools.jackson.databind.util.internal.UnreflectHandleSupplier$$Lambda.0x000001980169c560.get / tools.jackson.databind.util.internal.UnreflectHandleSupplier.get",
+              "events": 1,
+              "totalBlockedMs": 52.6726
+            },
+            {
+              "methods": "tools.jackson.databind.ser.SerializerCache.untypedValueSerializer / tools.jackson.databind.SerializationContext.findValueSerializer / tools.jackson.databind.SerializationContext.findTypedValueSerializer",
+              "events": 1,
+              "totalBlockedMs": 26.4803
+            }
+          ]
+        }
+      },
+      "role": "after",
+      "run": "run-1",
+      "scenario": "browse",
+      "recordingSha256": "7cc7ef30b96fc502df17cbf9c08a61ffc63c73ea6adf8694d86d960f753c3b17"
+    },
+    {
+      "recording": "app-82980.jfr",
+      "start": "2026-12-01T18:28:32.874Z",
+      "end": "2026-12-01T18:29:37.089Z",
+      "scope": "Selected request-thread duration events >=10 ms during step START/RESULT, including setup. JDBC port 15472; executor idle parks excluded. Blocked sums span concurrent requests, not wall time. Only aggregate durations and method names are exported.",
+      "categories": {
+        "hikariPoolWait": {
+          "events": 33,
+          "totalBlockedMs": 933.5014,
+          "p50Ms": 22.7264,
+          "p95Ms": 58.7915,
+          "maxMs": 64.8813,
+          "topStacks": [
+            {
+              "methods": "vn.edu.uet.cinema.persistence.showtime.$Proxy209.findById / com.zaxxer.hikari.util.ConcurrentBag.borrow",
+              "events": 30,
+              "totalBlockedMs": 863.2311
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.booking.JpaBookingRepository.insert / com.zaxxer.hikari.util.ConcurrentBag.borrow",
+              "events": 3,
+              "totalBlockedMs": 70.27029999999999
+            }
+          ]
+        },
+        "jdbcSocketRead": {
+          "events": 258,
+          "totalBlockedMs": 5730.8417,
+          "p50Ms": 17.6472,
+          "p95Ms": 57.768,
+          "maxMs": 103.4957,
+          "topStacks": [
+            {
+              "methods": "org.postgresql.core.VisibleBufferedInputStream.readMore",
+              "events": 100,
+              "totalBlockedMs": 2521.9288999999994
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.showtime.$Proxy209.findById / org.postgresql.core.VisibleBufferedInputStream.readMore",
+              "events": 35,
+              "totalBlockedMs": 716.8646999999999
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.booking.$Proxy211.findLivePending / org.postgresql.core.VisibleBufferedInputStream.readMore",
+              "events": 27,
+              "totalBlockedMs": 516.3925
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.booking.JpaBookingRepository$$SpringCGLIB$$0.findLivePending / org.postgresql.core.VisibleBufferedInputStream.readMore",
+              "events": 19,
+              "totalBlockedMs": 440.2494000000001
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.booking.$Proxy211.deleteLapsedHolds / org.postgresql.core.VisibleBufferedInputStream.readMore",
+              "events": 23,
+              "totalBlockedMs": 418.8277
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.booking.JpaBookingRepository.insert / org.postgresql.core.VisibleBufferedInputStream.readMore",
+              "events": 19,
+              "totalBlockedMs": 415.14680000000004
+            }
+          ]
+        }
+      },
+      "role": "after",
+      "run": "run-1",
+      "scenario": "contention",
+      "recordingSha256": "7cc7ef30b96fc502df17cbf9c08a61ffc63c73ea6adf8694d86d960f753c3b17"
+    },
+    {
+      "recording": "app-85048.jfr",
+      "start": "2026-12-01T18:30:57.59Z",
+      "end": "2026-12-01T18:31:59.173Z",
+      "scope": "Selected request-thread duration events >=10 ms during step START/RESULT, including setup. JDBC port 15472; executor idle parks excluded. Blocked sums span concurrent requests, not wall time. Only aggregate durations and method names are exported.",
+      "categories": {
+        "hikariPoolWait": {
+          "events": 46,
+          "totalBlockedMs": 1014.3828,
+          "p50Ms": 19.4844,
+          "p95Ms": 36.0469,
+          "maxMs": 36.3317,
+          "topStacks": [
+            {
+              "methods": "vn.edu.uet.cinema.persistence.showtime.$Proxy209.findById / com.zaxxer.hikari.util.ConcurrentBag.borrow",
+              "events": 29,
+              "totalBlockedMs": 688.6298000000002
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.showtime.$Proxy209.findStartingBetween / com.zaxxer.hikari.util.ConcurrentBag.borrow",
+              "events": 17,
+              "totalBlockedMs": 325.75299999999993
+            }
+          ]
+        },
+        "jdbcSocketRead": {
+          "events": 153,
+          "totalBlockedMs": 3924.822,
+          "p50Ms": 17.1252,
+          "p95Ms": 55.36,
+          "maxMs": 182.7549,
+          "topStacks": [
+            {
+              "methods": "org.postgresql.core.VisibleBufferedInputStream.readMore",
+              "events": 40,
+              "totalBlockedMs": 1167.1518999999998
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.showtime.$Proxy209.findStartingBetween / org.postgresql.core.VisibleBufferedInputStream.readMore",
+              "events": 55,
+              "totalBlockedMs": 1113.0888
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.booking.$Proxy211.findOccupiedSeats / org.postgresql.core.VisibleBufferedInputStream.readMore",
+              "events": 36,
+              "totalBlockedMs": 908.5864999999999
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.showtime.$Proxy209.findById / org.postgresql.core.VisibleBufferedInputStream.readMore",
+              "events": 22,
+              "totalBlockedMs": 735.9947999999999
+            }
+          ]
+        },
+        "jdbcSocketWrite": {
+          "events": 1,
+          "totalBlockedMs": 14.5102,
+          "p50Ms": 14.5102,
+          "p95Ms": 14.5102,
+          "maxMs": 14.5102,
+          "topStacks": [
+            {
+              "methods": "org.postgresql.util.internal.PgBufferedOutputStream.flushBuffer",
+              "events": 1,
+              "totalBlockedMs": 14.5102
+            }
+          ]
+        },
+        "requestMonitorEnter": {
+          "events": 10,
+          "totalBlockedMs": 169.6888,
+          "p50Ms": 16.1089,
+          "p95Ms": 21.9912,
+          "maxMs": 21.9956,
+          "topStacks": [
+            {
+              "methods": "java.lang.ClassLoader.loadClass / org.springframework.boot.loader.net.protocol.jar.JarUrlClassLoader.loadClass / org.springframework.boot.loader.launch.LaunchedClassLoader.loadClass",
+              "events": 6,
+              "totalBlockedMs": 118.3484
+            },
+            {
+              "methods": "org.springframework.boot.micrometer.metrics.actuate.endpoint.MetricsEndpoint.metric / java.lang.invoke.LambdaForm$DMH.0x000002ba2b3a0000.invokeVirtual / java.lang.invoke.LambdaForm$MH.0x000002ba2bdac400.invoke",
+              "events": 2,
+              "totalBlockedMs": 29.842299999999998
+            },
+            {
+              "methods": "io.micrometer.core.instrument.Timer.measure / org.springframework.boot.micrometer.metrics.actuate.endpoint.MetricsEndpoint.mergeMeasurements / org.springframework.boot.micrometer.metrics.actuate.endpoint.MetricsEndpoint.lambda$getSamples$0",
+              "events": 1,
+              "totalBlockedMs": 11.1876
+            },
+            {
+              "methods": "tools.jackson.databind.type.TypeFactory._fromClass / tools.jackson.databind.type.TypeFactory._fromAny / tools.jackson.databind.type.TypeFactory.resolveMemberType",
+              "events": 1,
+              "totalBlockedMs": 10.3105
+            }
+          ]
+        }
+      },
+      "role": "after",
+      "run": "run-2",
+      "scenario": "browse",
+      "recordingSha256": "bc1a1301e386dd89670a6c98f377877f8c8cee467c2481497a134b95d3764c65"
+    },
+    {
+      "recording": "app-85048.jfr",
+      "start": "2026-12-01T18:33:50.374Z",
+      "end": "2026-12-01T18:34:52.973Z",
+      "scope": "Selected request-thread duration events >=10 ms during step START/RESULT, including setup. JDBC port 15472; executor idle parks excluded. Blocked sums span concurrent requests, not wall time. Only aggregate durations and method names are exported.",
+      "categories": {
+        "hikariPoolWait": {
+          "events": 49,
+          "totalBlockedMs": 1157.2967,
+          "p50Ms": 18.1155,
+          "p95Ms": 47.1531,
+          "maxMs": 53.2223,
+          "topStacks": [
+            {
+              "methods": "vn.edu.uet.cinema.persistence.showtime.$Proxy209.findById / com.zaxxer.hikari.util.ConcurrentBag.borrow",
+              "events": 40,
+              "totalBlockedMs": 987.5925
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.booking.$Proxy211.findOccupiedSeatIds / com.zaxxer.hikari.util.ConcurrentBag.borrow",
+              "events": 6,
+              "totalBlockedMs": 102.5753
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.booking.JpaBookingRepository$$SpringCGLIB$$0.findLivePending / com.zaxxer.hikari.util.ConcurrentBag.borrow",
+              "events": 3,
+              "totalBlockedMs": 67.1289
+            }
+          ]
+        },
+        "jdbcSocketRead": {
+          "events": 490,
+          "totalBlockedMs": 9800.8533,
+          "p50Ms": 15.229,
+          "p95Ms": 39.2618,
+          "maxMs": 119.2976,
+          "topStacks": [
+            {
+              "methods": "org.postgresql.core.VisibleBufferedInputStream.readMore",
+              "events": 170,
+              "totalBlockedMs": 3795.3309999999997
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.booking.$Proxy211.findLivePending / org.postgresql.core.VisibleBufferedInputStream.readMore",
+              "events": 64,
+              "totalBlockedMs": 1193.3839999999996
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.showtime.$Proxy209.findById / org.postgresql.core.VisibleBufferedInputStream.readMore",
+              "events": 64,
+              "totalBlockedMs": 1135.6345000000001
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.booking.JpaBookingRepository$$SpringCGLIB$$0.findLivePending / org.postgresql.core.VisibleBufferedInputStream.readMore",
+              "events": 46,
+              "totalBlockedMs": 1115.1868
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.booking.$Proxy211.lockShowtimeStatus / org.postgresql.core.VisibleBufferedInputStream.readMore",
+              "events": 39,
+              "totalBlockedMs": 731.4647
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.booking.JpaBookingRepository.insert / org.postgresql.core.VisibleBufferedInputStream.readMore",
+              "events": 34,
+              "totalBlockedMs": 566.8691
+            }
+          ]
+        },
+        "jdbcSocketWrite": {
+          "events": 4,
+          "totalBlockedMs": 104.0752,
+          "p50Ms": 17.8527,
+          "p95Ms": 26.8397,
+          "maxMs": 45.6695,
+          "topStacks": [
+            {
+              "methods": "org.postgresql.util.internal.PgBufferedOutputStream.flushBuffer",
+              "events": 1,
+              "totalBlockedMs": 45.6695
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.booking.$Proxy211.findOccupiedSeatIds / org.postgresql.util.internal.PgBufferedOutputStream.flushBuffer",
+              "events": 2,
+              "totalBlockedMs": 40.553
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.booking.$Proxy211.lockShowtimeStatus / org.postgresql.util.internal.PgBufferedOutputStream.flushBuffer",
+              "events": 1,
+              "totalBlockedMs": 17.8527
+            }
+          ]
+        }
+      },
+      "role": "after",
+      "run": "run-2",
+      "scenario": "contention",
+      "recordingSha256": "bc1a1301e386dd89670a6c98f377877f8c8cee467c2481497a134b95d3764c65"
+    },
+    {
+      "recording": "app-82348.jfr",
+      "start": "2026-12-01T18:13:30.797Z",
+      "end": "2026-12-01T18:14:33.238Z",
+      "scope": "Selected request-thread duration events >=10 ms during step START/RESULT, including setup. JDBC port 15472; executor idle parks excluded. Blocked sums span concurrent requests, not wall time. Only aggregate durations and method names are exported.",
+      "categories": {
+        "hikariPoolWait": {
+          "events": 414,
+          "totalBlockedMs": 12136.5526,
+          "p50Ms": 20.3159,
+          "p95Ms": 90.5346,
+          "maxMs": 148.0809,
+          "topStacks": [
+            {
+              "methods": "vn.edu.uet.cinema.persistence.showtime.$Proxy208.findStartingBetween / com.zaxxer.hikari.util.ConcurrentBag.borrow",
+              "events": 180,
+              "totalBlockedMs": 6254.206100000001
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.showtime.$Proxy208.findById / com.zaxxer.hikari.util.ConcurrentBag.borrow",
+              "events": 201,
+              "totalBlockedMs": 5079.751500000001
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.booking.$Proxy210.findOccupiedSeats / com.zaxxer.hikari.util.ConcurrentBag.borrow",
+              "events": 25,
+              "totalBlockedMs": 543.1780000000001
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.auditorium.JpaAuditoriumRepository$$SpringCGLIB$$0.findById / com.zaxxer.hikari.util.ConcurrentBag.borrow",
+              "events": 8,
+              "totalBlockedMs": 259.417
+            }
+          ]
+        },
+        "jdbcSocketRead": {
+          "events": 964,
+          "totalBlockedMs": 26477.1985,
+          "p50Ms": 16.8997,
+          "p95Ms": 80.3688,
+          "maxMs": 290.9159,
+          "topStacks": [
+            {
+              "methods": "vn.edu.uet.cinema.persistence.showtime.$Proxy208.findStartingBetween / org.postgresql.core.VisibleBufferedInputStream.readMore",
+              "events": 240,
+              "totalBlockedMs": 9589.002399999996
+            },
+            {
+              "methods": "org.postgresql.core.VisibleBufferedInputStream.readMore",
+              "events": 247,
+              "totalBlockedMs": 6400.750000000004
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.auditorium.AuditoriumEntity.toAuditorium / org.postgresql.core.VisibleBufferedInputStream.readMore",
+              "events": 135,
+              "totalBlockedMs": 3004.883800000001
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.showtime.$Proxy208.findById / org.postgresql.core.VisibleBufferedInputStream.readMore",
+              "events": 123,
+              "totalBlockedMs": 2712.9805999999994
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.auditorium.JpaAuditoriumRepository$$SpringCGLIB$$0.findById / org.postgresql.core.VisibleBufferedInputStream.readMore",
+              "events": 98,
+              "totalBlockedMs": 2430.2785999999996
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.booking.$Proxy210.findOccupiedSeats / org.postgresql.core.VisibleBufferedInputStream.readMore",
+              "events": 121,
+              "totalBlockedMs": 2339.303100000001
+            }
+          ]
+        },
+        "jdbcSocketWrite": {
+          "events": 11,
+          "totalBlockedMs": 207.7734,
+          "p50Ms": 15.9165,
+          "p95Ms": 30.6701,
+          "maxMs": 33.6847,
+          "topStacks": [
+            {
+              "methods": "vn.edu.uet.cinema.persistence.booking.$Proxy210.findOccupiedSeats / org.postgresql.util.internal.PgBufferedOutputStream.flushBuffer",
+              "events": 3,
+              "totalBlockedMs": 75.588
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.showtime.$Proxy208.findStartingBetween / org.postgresql.util.internal.PgBufferedOutputStream.flushBuffer",
+              "events": 3,
+              "totalBlockedMs": 58.19630000000001
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.auditorium.AuditoriumEntity.toAuditorium / org.postgresql.util.internal.PgBufferedOutputStream.flushBuffer",
+              "events": 4,
+              "totalBlockedMs": 58.0726
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.showtime.$Proxy208.findById / org.postgresql.util.internal.PgBufferedOutputStream.flushBuffer",
+              "events": 1,
+              "totalBlockedMs": 15.9165
+            }
+          ]
+        },
+        "requestMonitorEnter": {
+          "events": 47,
+          "totalBlockedMs": 2558.3071,
+          "p50Ms": 28.0988,
+          "p95Ms": 177.7568,
+          "maxMs": 318.0274,
+          "topStacks": [
+            {
+              "methods": "org.springframework.boot.micrometer.metrics.actuate.endpoint.MetricsEndpoint.metric / java.lang.invoke.LambdaForm$DMH.0x000002433b3a4000.invokeVirtual / java.lang.invoke.LambdaForm$MH.0x000002433bd89800.invoke",
+              "events": 4,
+              "totalBlockedMs": 1071.4893
+            },
+            {
+              "methods": "java.lang.ClassLoader.loadClass / org.springframework.boot.loader.net.protocol.jar.JarUrlClassLoader.loadClass / org.springframework.boot.loader.launch.LaunchedClassLoader.loadClass",
+              "events": 15,
+              "totalBlockedMs": 595.2987
+            },
+            {
+              "methods": "tools.jackson.databind.type.TypeFactory._bindingsForSubtype / tools.jackson.databind.type.TypeFactory.constructSpecializedType / tools.jackson.databind.SerializationContext.constructSpecializedType",
+              "events": 4,
+              "totalBlockedMs": 249.87709999999998
+            },
+            {
+              "methods": "tools.jackson.databind.type.TypeFactory._fromClass / tools.jackson.databind.type.TypeFactory._fromAny / tools.jackson.databind.type.TypeFactory.resolveMemberType",
+              "events": 2,
+              "totalBlockedMs": 160.7622
+            },
+            {
+              "methods": "org.springframework.security.oauth2.jwt.Jwt.withTokenValue / org.springframework.security.oauth2.jwt.NimbusJwtDecoder.createJwt / org.springframework.security.oauth2.jwt.NimbusJwtDecoder.decode",
+              "events": 6,
+              "totalBlockedMs": 160.4422
+            },
+            {
+              "methods": "org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter.convert / org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter.convert / org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationProvider.authenticate",
+              "events": 5,
+              "totalBlockedMs": 143.8391
+            }
+          ]
+        }
+      },
+      "role": "before",
+      "run": "run-1",
+      "scenario": "browse",
+      "recordingSha256": "d77077bef9d00a10e37462e00495483d9820d55836ea017dd77d36f0c07e4c29"
+    },
+    {
+      "recording": "app-82348.jfr",
+      "start": "2026-12-01T18:16:30.521Z",
+      "end": "2026-12-01T18:17:34.927Z",
+      "scope": "Selected request-thread duration events >=10 ms during step START/RESULT, including setup. JDBC port 15472; executor idle parks excluded. Blocked sums span concurrent requests, not wall time. Only aggregate durations and method names are exported.",
+      "categories": {
+        "hikariPoolWait": {
+          "events": 16,
+          "totalBlockedMs": 264.4239,
+          "p50Ms": 16.4593,
+          "p95Ms": 21.6647,
+          "maxMs": 28.645,
+          "topStacks": [
+            {
+              "methods": "vn.edu.uet.cinema.persistence.showtime.$Proxy208.findById / com.zaxxer.hikari.util.ConcurrentBag.borrow",
+              "events": 7,
+              "totalBlockedMs": 128.1361
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.auditorium.JpaAuditoriumRepository$$SpringCGLIB$$0.findById / com.zaxxer.hikari.util.ConcurrentBag.borrow",
+              "events": 3,
+              "totalBlockedMs": 53.9179
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.booking.$Proxy210.findOccupiedSeats / com.zaxxer.hikari.util.ConcurrentBag.borrow",
+              "events": 4,
+              "totalBlockedMs": 53.141000000000005
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.booking.JpaBookingRepository$$SpringCGLIB$$0.findLivePending / com.zaxxer.hikari.util.ConcurrentBag.borrow",
+              "events": 2,
+              "totalBlockedMs": 29.2289
+            }
+          ]
+        },
+        "jdbcSocketRead": {
+          "events": 367,
+          "totalBlockedMs": 5494.4608,
+          "p50Ms": 13.8458,
+          "p95Ms": 23.9108,
+          "maxMs": 30.4321,
+          "topStacks": [
+            {
+              "methods": "org.postgresql.core.VisibleBufferedInputStream.readMore",
+              "events": 145,
+              "totalBlockedMs": 2088.4116999999997
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.showtime.$Proxy208.findById / org.postgresql.core.VisibleBufferedInputStream.readMore",
+              "events": 34,
+              "totalBlockedMs": 519.6347000000001
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.auditorium.AuditoriumEntity.toAuditorium / org.postgresql.core.VisibleBufferedInputStream.readMore",
+              "events": 29,
+              "totalBlockedMs": 420.02180000000004
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.booking.$Proxy210.findLivePending / org.postgresql.core.VisibleBufferedInputStream.readMore",
+              "events": 25,
+              "totalBlockedMs": 396.86379999999997
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.booking.JpaBookingRepository$$SpringCGLIB$$0.findLivePending / org.postgresql.core.VisibleBufferedInputStream.readMore",
+              "events": 25,
+              "totalBlockedMs": 385.2653
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.booking.$Proxy210.findOccupiedSeats / org.postgresql.core.VisibleBufferedInputStream.readMore",
+              "events": 24,
+              "totalBlockedMs": 376.0944
+            }
+          ]
+        }
+      },
+      "role": "before",
+      "run": "run-1",
+      "scenario": "contention",
+      "recordingSha256": "d77077bef9d00a10e37462e00495483d9820d55836ea017dd77d36f0c07e4c29"
+    },
+    {
+      "recording": "app-85552.jfr",
+      "start": "2026-12-01T18:18:57.373Z",
+      "end": "2026-12-01T18:20:00.381Z",
+      "scope": "Selected request-thread duration events >=10 ms during step START/RESULT, including setup. JDBC port 15472; executor idle parks excluded. Blocked sums span concurrent requests, not wall time. Only aggregate durations and method names are exported.",
+      "categories": {
+        "hikariPoolWait": {
+          "events": 48,
+          "totalBlockedMs": 1110.6839,
+          "p50Ms": 14.0458,
+          "p95Ms": 47.2632,
+          "maxMs": 72.0929,
+          "topStacks": [
+            {
+              "methods": "vn.edu.uet.cinema.persistence.showtime.$Proxy208.findById / com.zaxxer.hikari.util.ConcurrentBag.borrow",
+              "events": 31,
+              "totalBlockedMs": 609.8024
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.showtime.$Proxy208.findStartingBetween / com.zaxxer.hikari.util.ConcurrentBag.borrow",
+              "events": 14,
+              "totalBlockedMs": 378.0540999999999
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.booking.$Proxy210.findOccupiedSeats / com.zaxxer.hikari.util.ConcurrentBag.borrow",
+              "events": 2,
+              "totalBlockedMs": 112.63900000000001
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.auditorium.JpaAuditoriumRepository$$SpringCGLIB$$0.findById / com.zaxxer.hikari.util.ConcurrentBag.borrow",
+              "events": 1,
+              "totalBlockedMs": 10.1884
+            }
+          ]
+        },
+        "jdbcSocketRead": {
+          "events": 569,
+          "totalBlockedMs": 12877.9901,
+          "p50Ms": 16.3379,
+          "p95Ms": 53.3689,
+          "maxMs": 101.1924,
+          "topStacks": [
+            {
+              "methods": "org.postgresql.core.VisibleBufferedInputStream.readMore",
+              "events": 143,
+              "totalBlockedMs": 3514.3334999999997
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.showtime.$Proxy208.findStartingBetween / org.postgresql.core.VisibleBufferedInputStream.readMore",
+              "events": 131,
+              "totalBlockedMs": 3191.3608000000004
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.showtime.$Proxy208.findById / org.postgresql.core.VisibleBufferedInputStream.readMore",
+              "events": 74,
+              "totalBlockedMs": 1725.0988
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.booking.$Proxy210.findOccupiedSeats / org.postgresql.core.VisibleBufferedInputStream.readMore",
+              "events": 80,
+              "totalBlockedMs": 1609.7456000000006
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.auditorium.AuditoriumEntity.toAuditorium / org.postgresql.core.VisibleBufferedInputStream.readMore",
+              "events": 73,
+              "totalBlockedMs": 1593.0722999999996
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.auditorium.JpaAuditoriumRepository$$SpringCGLIB$$0.findById / org.postgresql.core.VisibleBufferedInputStream.readMore",
+              "events": 68,
+              "totalBlockedMs": 1244.3790999999999
+            }
+          ]
+        },
+        "jdbcSocketWrite": {
+          "events": 3,
+          "totalBlockedMs": 42.7447,
+          "p50Ms": 12.2319,
+          "p95Ms": 12.2319,
+          "maxMs": 18.6417,
+          "topStacks": [
+            {
+              "methods": "vn.edu.uet.cinema.persistence.auditorium.JpaAuditoriumRepository$$SpringCGLIB$$0.findById / org.postgresql.util.internal.PgBufferedOutputStream.flushBuffer",
+              "events": 1,
+              "totalBlockedMs": 18.6417
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.showtime.$Proxy208.findStartingBetween / org.postgresql.util.internal.PgBufferedOutputStream.flushBuffer",
+              "events": 1,
+              "totalBlockedMs": 12.2319
+            },
+            {
+              "methods": "org.postgresql.util.internal.PgBufferedOutputStream.flushBuffer",
+              "events": 1,
+              "totalBlockedMs": 11.8711
+            }
+          ]
+        },
+        "requestMonitorEnter": {
+          "events": 29,
+          "totalBlockedMs": 802.4425,
+          "p50Ms": 18.1657,
+          "p95Ms": 66.2165,
+          "maxMs": 104.1374,
+          "topStacks": [
+            {
+              "methods": "tools.jackson.databind.type.TypeFactory._iterationType / tools.jackson.databind.type.TypeFactory._iterationType / tools.jackson.databind.type.TypeFactory._fromWellKnownClass",
+              "events": 4,
+              "totalBlockedMs": 303.6601
+            },
+            {
+              "methods": "java.lang.ClassLoader.loadClass / org.springframework.boot.loader.net.protocol.jar.JarUrlClassLoader.loadClass / org.springframework.boot.loader.launch.LaunchedClassLoader.loadClass",
+              "events": 7,
+              "totalBlockedMs": 201.99900000000002
+            },
+            {
+              "methods": "org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter.convert / org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter.convert / org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationProvider.authenticate",
+              "events": 6,
+              "totalBlockedMs": 96.6544
+            },
+            {
+              "methods": "tools.jackson.databind.type.TypeFactory._fromClass / tools.jackson.databind.type.TypeFactory._fromAny / tools.jackson.databind.type.TypeFactory.resolveMemberType",
+              "events": 4,
+              "totalBlockedMs": 85.3995
+            },
+            {
+              "methods": "tools.jackson.databind.type.TypeFactory._bindingsForSubtype / tools.jackson.databind.type.TypeFactory.constructSpecializedType / tools.jackson.databind.SerializationContext.constructSpecializedType",
+              "events": 4,
+              "totalBlockedMs": 50.836499999999994
+            },
+            {
+              "methods": "io.micrometer.core.instrument.MeterRegistry.getOrCreateMeter / io.micrometer.core.instrument.MeterRegistry.registerMeterIfNecessary / io.micrometer.core.instrument.MeterRegistry.timer",
+              "events": 2,
+              "totalBlockedMs": 41.5556
+            }
+          ]
+        }
+      },
+      "role": "before",
+      "run": "run-2",
+      "scenario": "browse",
+      "recordingSha256": "ab577095bdfc92a7670f0aaec657ecdef391cbb2b464b190b20e562a7c2220ff"
+    },
+    {
+      "recording": "app-85552.jfr",
+      "start": "2026-12-01T18:22:22.733Z",
+      "end": "2026-12-01T18:23:26.112Z",
+      "scope": "Selected request-thread duration events >=10 ms during step START/RESULT, including setup. JDBC port 15472; executor idle parks excluded. Blocked sums span concurrent requests, not wall time. Only aggregate durations and method names are exported.",
+      "categories": {
+        "hikariPoolWait": {
+          "events": 1206,
+          "totalBlockedMs": 33020.4167,
+          "p50Ms": 21.9192,
+          "p95Ms": 63.2323,
+          "maxMs": 128.6997,
+          "topStacks": [
+            {
+              "methods": "vn.edu.uet.cinema.persistence.showtime.$Proxy208.findById / com.zaxxer.hikari.util.ConcurrentBag.borrow",
+              "events": 962,
+              "totalBlockedMs": 26731.74470000004
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.booking.$Proxy210.findOccupiedSeats / com.zaxxer.hikari.util.ConcurrentBag.borrow",
+              "events": 83,
+              "totalBlockedMs": 2168.6581000000006
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.auditorium.JpaAuditoriumRepository$$SpringCGLIB$$0.findById / com.zaxxer.hikari.util.ConcurrentBag.borrow",
+              "events": 51,
+              "totalBlockedMs": 1506.7238000000002
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.booking.JpaBookingRepository$$SpringCGLIB$$0.findLivePending / com.zaxxer.hikari.util.ConcurrentBag.borrow",
+              "events": 61,
+              "totalBlockedMs": 1414.0786999999998
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.booking.JpaBookingRepository.insert / com.zaxxer.hikari.util.ConcurrentBag.borrow",
+              "events": 49,
+              "totalBlockedMs": 1199.2114
+            }
+          ]
+        },
+        "jdbcSocketRead": {
+          "events": 1531,
+          "totalBlockedMs": 30591.5823,
+          "p50Ms": 15.8771,
+          "p95Ms": 39.5714,
+          "maxMs": 117.9123,
+          "topStacks": [
+            {
+              "methods": "org.postgresql.core.VisibleBufferedInputStream.readMore",
+              "events": 571,
+              "totalBlockedMs": 11125.822900000014
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.auditorium.AuditoriumEntity.toAuditorium / org.postgresql.core.VisibleBufferedInputStream.readMore",
+              "events": 145,
+              "totalBlockedMs": 2957.5487999999987
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.showtime.$Proxy208.findById / org.postgresql.core.VisibleBufferedInputStream.readMore",
+              "events": 125,
+              "totalBlockedMs": 2486.4579000000012
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.booking.$Proxy210.findLivePending / org.postgresql.core.VisibleBufferedInputStream.readMore",
+              "events": 120,
+              "totalBlockedMs": 2314.5174999999977
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.booking.JpaBookingRepository$$SpringCGLIB$$0.findLivePending / org.postgresql.core.VisibleBufferedInputStream.readMore",
+              "events": 108,
+              "totalBlockedMs": 2091.2115
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.booking.$Proxy210.findOccupiedSeats / org.postgresql.core.VisibleBufferedInputStream.readMore",
+              "events": 92,
+              "totalBlockedMs": 1994.8469000000007
+            }
+          ]
+        },
+        "jdbcSocketWrite": {
+          "events": 5,
+          "totalBlockedMs": 96.7158,
+          "p50Ms": 12.8993,
+          "p95Ms": 16.5778,
+          "maxMs": 45.0153,
+          "topStacks": [
+            {
+              "methods": "org.postgresql.util.internal.PgBufferedOutputStream.flushBuffer",
+              "events": 3,
+              "totalBlockedMs": 67.23870000000001
+            },
+            {
+              "methods": "vn.edu.uet.cinema.persistence.booking.$Proxy210.findOccupiedSeats / org.postgresql.util.internal.PgBufferedOutputStream.flushBuffer",
+              "events": 2,
+              "totalBlockedMs": 29.4771
+            }
+          ]
+        }
+      },
+      "role": "before",
+      "run": "run-2",
+      "scenario": "contention",
+      "recordingSha256": "ab577095bdfc92a7670f0aaec657ecdef391cbb2b464b190b20e562a7c2220ff"
+    }
+  ]
+}

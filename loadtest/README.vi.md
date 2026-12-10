@@ -1,5 +1,7 @@
 # Load test
 
+**Seed sau C/V10:** seed hiện tại tạo khách đã xác minh và yêu cầu schema V10. Khi đo riêng A, bật profile `benchmark` và ghi rõ C rate/quota đang tắt. Tái hiện baseline cũ phải dùng seed đúng commit cũ. Xem [hướng dẫn C](../docs/phase-2/C-bao-mat/van-hanh-va-kiem-thu.md).
+
 [English](README.md) | Tiếng Việt
 
 Mục tiêu là tìm tốc độ cao nhất mà mỗi workflow còn giữ được và tầng nào quá tải đầu tiên, bằng cách chạy k6 với service và PostgreSQL trong một Kaggle CPU notebook (hoặc trên máy, mỗi lần một step). Phương pháp nằm trong [ADR 0007](../docs/adr/0007-capacity-baseline-by-stepped-arrival-rate-runs.vi.md). [loadtest-baseline.vi.md](../docs/loadtest-baseline.vi.md) chứa baseline hiện tại, lấy từ [Run 1, canonical version 8](https://www.kaggle.com/code/tunichdi/se-phase-01-issue19-baseline/versions/8) và [Run 2, independent version 1](https://www.kaggle.com/code/tunichdi/se-phase-01-capacity-baseline-2/versions/1).

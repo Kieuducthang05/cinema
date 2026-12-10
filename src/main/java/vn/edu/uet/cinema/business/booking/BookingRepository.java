@@ -15,11 +15,15 @@ public interface BookingRepository {
 	/** The Customer's Pending Booking whose Hold is still running at {@code now}. */
 	Optional<Booking> findLivePending(UUID customerId, Instant now);
 
+	/** Only the id is needed by the pre-insert guard; adapters may avoid loading the Booking's Seats. */
+	default Optional<UUID> findLivePendingId(UUID customerId, Instant now) {
+		return findLivePending(customerId, now).map(Booking::id);
+	}
+
 	/**
 	 * Inserts a new Booking after deleting, in the same transaction, the lapsed Holds (as of {@code now}) on its
 	 * Seats and the Customer's own lapsed Pending Booking. A transaction that loses a deadlock is retried once.
 	 *
-	 * @throws EmailNotVerifiedException if the customer has not verified their email
 	 * @throws SeatsTakenException naming the requested Seats that are HELD or SOLD
 	 * @throws vn.edu.uet.cinema.business.ConflictException if the Showtime is Cancelled, the Customer already has a
 	 * Pending Booking, or the retry lost a deadlock too

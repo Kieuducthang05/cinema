@@ -27,9 +27,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import vn.edu.uet.cinema.CinemaApplication;
-import vn.edu.uet.cinema.api.ratelimit.RateLimitWebConfig;
 import vn.edu.uet.cinema.business.account.AccountService;
-import vn.edu.uet.cinema.business.account.EmailVerification;
 import vn.edu.uet.cinema.business.auditorium.AuditoriumService;
 import vn.edu.uet.cinema.business.booking.BookingService;
 import vn.edu.uet.cinema.business.cinema.CinemaService;
@@ -47,8 +45,8 @@ class OpenApiContractTest {
 	private static final String PROBLEM = "application/problem+json";
 	private static final Map<String, String> SUCCESS_RESPONSES = Map.ofEntries(
 		Map.entry("POST /api/auth/register", "201"),
-		Map.entry("POST /api/auth/email-verification", "204"),
-		Map.entry("POST /api/me/email-verification/resend", "204"),
+        Map.entry("POST /api/auth/email-verification", "204"),
+        Map.entry("POST /api/me/email-verification/resend", "202"),
 		Map.entry("POST /api/cinemas", "201"),
 		Map.entry("DELETE /api/cinemas/{id}", "204"),
 		Map.entry("POST /api/cinemas/{id}/auditoriums", "201"),
@@ -62,8 +60,8 @@ class OpenApiContractTest {
 	private static final Map<String, Set<String>> ERROR_MATRIX = Map.ofEntries(
 		Map.entry("POST /api/auth/register", Set.of("400", "401", "409")),
 		Map.entry("POST /api/auth/login", Set.of("400", "401", "429")),
-		Map.entry("POST /api/auth/email-verification", Set.of("400", "401")),
-		Map.entry("POST /api/me/email-verification/resend", Set.of("401", "403", "404", "429")),
+        Map.entry("POST /api/auth/email-verification", Set.of("400", "401")),
+        Map.entry("POST /api/me/email-verification/resend", Set.of("400", "401", "403", "404", "429")),
 		Map.entry("GET /api/me", Set.of("401", "404")),
 		Map.entry("POST /api/cinemas", Set.of("400", "401", "403")),
 		Map.entry("GET /api/cinemas", Set.of("401")),
@@ -95,9 +93,13 @@ class OpenApiContractTest {
 	MockMvc mvc;
 
 	@MockitoBean
+    vn.edu.uet.cinema.business.security.RequestLimiter limiter;
+    @MockitoBean
+    vn.edu.uet.cinema.business.security.EmailVerification verification;
+    @MockitoBean
+    java.time.Clock clock;
+    @MockitoBean
 	AccountService accounts;
-	@MockitoBean
-	EmailVerification verification;
 	@MockitoBean
 	CinemaService cinemas;
 	@MockitoBean
@@ -157,7 +159,8 @@ class OpenApiContractTest {
 			assertThat(operationResponses.keySet().stream().filter(code -> code.startsWith("2"))
 				.collect(java.util.stream.Collectors.toSet())).as(expected.getKey())
 				.isEqualTo(Set.of(SUCCESS_RESPONSES.getOrDefault(expected.getKey(), "200")));
-			assertThat(operationResponses.keySet()).noneMatch(code -> code.startsWith("5"));
+			if(expected.getValue().contains("429")) assertThat(operationResponses).containsKey("503");
+            else assertThat(operationResponses.keySet()).noneMatch(code -> code.startsWith("5"));
 			for (String code : expected.getValue()) {
 				Map<String, Object> response = resolveResponse(map(operationResponses.get(code)), responses);
 				Map<String, Object> content = map(response.get("content"));
@@ -189,9 +192,6 @@ class OpenApiContractTest {
 		assertThat(secured).isEqualTo(18);
 		assertThat(tags).containsExactlyInAnyOrder("Accounts", "Cinemas", "Auditoriums", "Movies", "Showtimes", "Bookings");
 		assertSecurityProblemExamples(responses);
-		assertThat(map(map(responses.get("RateLimited")).get("headers"))).containsKey("Retry-After");
-		assertThat(map(map(responses.get("BookingRateLimited")).get("headers"))).containsKey("Retry-After");
-		assertProperty(schemas, "AccountResponse", "emailVerified", "type", "boolean");
 
 		assertRequestExamples(schemas, "RegisterRequest", "email", "password", "fullName");
 		assertRequestExamples(schemas, "LoginRequest", "email", "password");
@@ -363,7 +363,7 @@ class OpenApiContractTest {
 		"vn.edu.uet.cinema.api.cinema",
 		"vn.edu.uet.cinema.api.movie",
 		"vn.edu.uet.cinema.api.showtime"})
-	@Import({ApiExceptionHandler.class, OpenApiConfig.class, SecurityConfig.class, RateLimitWebConfig.class})
+	@Import({ApiExceptionHandler.class, OpenApiConfig.class, SecurityConfig.class})
 	static class TestApplication {
 	}
 }

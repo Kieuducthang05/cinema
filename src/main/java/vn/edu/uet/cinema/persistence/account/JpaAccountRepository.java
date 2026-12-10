@@ -4,7 +4,6 @@ import java.util.Optional;
 import java.util.UUID;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
 import vn.edu.uet.cinema.business.account.Account;
 import vn.edu.uet.cinema.business.account.AccountRepository;
 import vn.edu.uet.cinema.business.account.EmailTakenException;
@@ -13,11 +12,11 @@ import vn.edu.uet.cinema.business.account.EmailTakenException;
 class JpaAccountRepository implements AccountRepository {
 
 	private final AccountEntityRepository jpa;
-	private final JdbcEmailVerification verification;
+    private final vn.edu.uet.cinema.business.security.EmailVerification verification;
 
-	JpaAccountRepository(AccountEntityRepository jpa, JdbcEmailVerification verification) {
+	JpaAccountRepository(AccountEntityRepository jpa, vn.edu.uet.cinema.business.security.EmailVerification verification) {
+        this.verification=verification;
 		this.jpa = jpa;
-		this.verification = verification;
 	}
 
 	@Override
@@ -35,13 +34,13 @@ class JpaAccountRepository implements AccountRepository {
 		return jpa.existsByEmail(email);
 	}
 
-	@Override
-	@Transactional
-	public Account registerCustomer(Account account) {
-		Account registered = save(account);
-		verification.issue(registered.id());
-		return registered;
-	}
+    @Override
+    @org.springframework.transaction.annotation.Transactional
+    public Account register(Account account) {
+        Account saved=save(account);
+        verification.issue(saved.id());
+        return saved;
+    }
 
 	@Override
 	public Account save(Account account) {

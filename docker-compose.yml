@@ -35,6 +35,14 @@ services:
       SMTP_STARTTLS:
       EMAIL_VERIFICATION_FROM:
       EMAIL_VERIFICATION_OUTBOX_KEY:
+      SPRING_PROFILES_ACTIVE:
+      APP_EMAIL_DELIVERY:
+      APP_EMAIL_FROM: "${APP_EMAIL_FROM:-${EMAIL_VERIFICATION_FROM:-no-reply@cinema.local}}"
+      SMTP_HOST:
+      SMTP_PORT:
+      SMTP_USERNAME:
+      SMTP_PASSWORD:
+      EMAIL_OUTBOX_KEY:
     ports:
       - "127.0.0.1:8080:8080"
     depends_on:

@@ -32,8 +32,13 @@ import vn.edu.uet.cinema.config.OpenApiConfig;
 class BookingController {
 
 	private final BookingService bookings;
+    private final vn.edu.uet.cinema.business.security.EmailVerification verification;
+    private final boolean verificationRequired;
+    private final java.time.Clock clock;
 
-	BookingController(BookingService bookings) {
+	BookingController(BookingService bookings, vn.edu.uet.cinema.business.security.EmailVerification verification,
+        @org.springframework.beans.factory.annotation.Value("${app.security.hold.verification-required:true}") boolean verificationRequired, java.time.Clock clock) {
+        this.verification=verification;this.verificationRequired=verificationRequired;this.clock=clock;
 		this.bookings = bookings;
 	}
 
@@ -41,11 +46,12 @@ class BookingController {
 	@Operation(summary = "Book seats", description = "Creates a 10-minute Pending hold for 1–8 unique seats in a future, "
 		+ "non-cancelled showtime. Customers can have at most one live Pending booking; taken seats, cancelled/started "
 		+ "showtimes, or an existing hold cause 409. Duplicate IDs or seats outside its auditorium are 400; an unknown "
-		+ "showtime is 404. Requires CUSTOMER with verified email.")
+		+ "showtime is 404. Requires CUSTOMER. Email verification is required for new holds; request limits and successful Hold quota return 429 with Retry-After.")
 	@ResponseStatus(HttpStatus.CREATED)
 	@SecurityRequirement(name = OpenApiConfig.BEARER_AUTH)
 	BookingResponse book(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody BookingRequest request) {
-		Instant now = Instant.now();
+		Instant now = clock.instant();
+		if(verificationRequired && verification.verifiedAt(customerId(jwt))==null) throw new vn.edu.uet.cinema.business.security.EmailNotVerifiedException();
 		return BookingResponse.from(bookings.book(customerId(jwt), request.showtimeId(), request.seatIds(), now), now);
 	}
 
@@ -54,7 +60,7 @@ class BookingController {
 		+ "Requires CUSTOMER.")
 	@SecurityRequirement(name = OpenApiConfig.BEARER_AUTH)
 	List<BookingResponse> list(@AuthenticationPrincipal Jwt jwt) {
-		Instant now = Instant.now();
+		Instant now = clock.instant();
 		return bookings.list(customerId(jwt)).stream().map(booking -> BookingResponse.from(booking, now)).toList();
 	}
 
@@ -65,7 +71,7 @@ class BookingController {
 	BookingResponse get(@AuthenticationPrincipal Jwt jwt,
 		@Parameter(description = "Booking UUID owned by the authenticated customer.",
 			example = "550e8400-e29b-41d4-a716-446655440030") @PathVariable UUID id) {
-		return BookingResponse.from(bookings.get(customerId(jwt), id), Instant.now());
+		return BookingResponse.from(bookings.get(customerId(jwt), id), clock.instant());
 	}
 
 	@PostMapping("/api/bookings/{id}/payment")
@@ -76,7 +82,7 @@ class BookingController {
 	BookingResponse pay(@AuthenticationPrincipal Jwt jwt,
 		@Parameter(description = "Booking UUID owned by the authenticated customer.",
 			example = "550e8400-e29b-41d4-a716-446655440030") @PathVariable UUID id) {
-		Instant now = Instant.now();
+		Instant now = clock.instant();
 		return BookingResponse.from(bookings.pay(customerId(jwt), id, now), now);
 	}
 

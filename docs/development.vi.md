@@ -1,5 +1,7 @@
 # Hướng dẫn phát triển
 
+**Cập nhật C:** sau đăng ký/login cần xác minh email trước khi tạo Hold. Dev/test có bộ gửi mail trong RAM; dùng adapter SMTP để nhận mail thật. Xem [hướng dẫn C](phase-2/C-bao-mat/van-hanh-va-kiem-thu.md) về endpoint, cấu hình, outbox và profile production/benchmark.
+
 [English](development.md) | Tiếng Việt
 
 Cách chạy nhanh bằng Docker Compose nằm trong [README](../README.vi.md#bắt-đầu).
@@ -39,16 +41,6 @@ Service đọc cấu hình từ biến môi trường. Các secret không có gi
 | `ADMIN_PASSWORD` | ✓ | | Mật khẩu Admin, được đặt lại mỗi lần khởi động; muốn đổi thì sửa biến rồi khởi động lại |
 
 Thiếu `JWT_SECRET` hoặc `ADMIN_PASSWORD` thì ứng dụng không khởi động. Thiếu `DB_PASSWORD` thì ứng dụng không kết nối được database. Docker Compose kiểm tra cả ba biến trước khi chạy bất cứ thứ gì.
-
-## Xác minh email
-
-Chạy ứng dụng với profile `dev-mail` để nhận mã trong trình nhận SMTP cục bộ ở cổng 1025. Ví dụ, khi đã chạy trình nhận SMTP trên máy và nạp các biến của ứng dụng, chạy `./mvnw spring-boot:run -Dspring-boot.run.profiles=dev-mail`.
-
-Đăng ký trả 201 và ghi yêu cầu gửi trong cùng giao dịch. Client gửi mã từ email trong body JSON `{"token":"…"}` đến `POST /api/auth/email-verification`. Khi nhận 204, client có thể gọi `GET /api/me` để đọc `emailVerified` và dùng JWT hiện tại để tạo Hold. `POST /api/me/email-verification/resend` cần JWT CUSTOMER và trả 204. Tài khoản đã xác minh nhận 204, không có thư mới, request vẫn tính vào hạn mức gửi lại.
-
-Đặt `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT` và `EMAIL_VERIFICATION_FROM` khi dùng relay. Relay có đăng nhập dùng thêm `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD` và `SMTP_AUTH=true`. Cấu hình mặc định yêu cầu STARTTLS. Profile `dev-mail` chạy SMTP cục bộ trên loopback. Docker Compose nhận các biến này từ môi trường hoặc `.env`. Khi chưa cấu hình SMTP, yêu cầu chờ trong cơ sở dữ liệu đến khi token hết hạn.
-
-Đặt `EMAIL_VERIFICATION_OUTBOX_KEY` là khóa 32 byte mã hóa Base64 khi muốn quản lý khóa outbox độc lập với khóa JWT. Mặc định ứng dụng dẫn xuất một khóa riêng theo mục đích từ `JWT_SECRET`. Giữ chung khóa outbox giữa các instance và giữ ổn định khi có thư đang chờ. Khách có thể gửi lại để nhận mã mới sau lần đổi khóa. Token có hạn mặc định 30 phút, không đặt token hoặc nội dung thư vào log.
 
 ## Xác thực
 

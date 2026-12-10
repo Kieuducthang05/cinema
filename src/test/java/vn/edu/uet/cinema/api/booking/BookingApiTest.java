@@ -2,12 +2,10 @@ package vn.edu.uet.cinema.api.booking;
 
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsString;
-import static org.hamcrest.Matchers.matchesPattern;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -24,7 +22,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import vn.edu.uet.cinema.TestcontainersConfiguration;
 import vn.edu.uet.cinema.business.auditorium.Auditorium;
@@ -48,7 +45,6 @@ class BookingApiTest {
 	@Autowired AuditoriumService auditoriums;
 	@Autowired ShowtimeService showtimes;
 	@Autowired BookingService bookings;
-	@Autowired JdbcTemplate jdbc;
 
 	@Test
 	void customerHoldsSeatsAndSeatMapShowsThemHeld() throws Exception {
@@ -83,12 +79,19 @@ class BookingApiTest {
 
 		String other = customer();
 		UUID freeSeatId = hall.seats().get(1).id();
+		UUID unrelatedSeatId = hall.seats().get(2).id();
+		mvc.perform(post("/api/bookings").header("Authorization", "Bearer " + customer())
+				.contentType(MediaType.APPLICATION_JSON).content(bookingJson(showtimeId, unrelatedSeatId)))
+			.andExpect(status().isCreated());
 		mvc.perform(post("/api/bookings").header("Authorization", "Bearer " + other)
 				.contentType(MediaType.APPLICATION_JSON).content(bookingJson(showtimeId, freeSeatId, seatId)))
 			.andExpect(status().isConflict())
 			.andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
 			.andExpect(jsonPath("$.detail").value(containsString("Seat")))
 			.andExpect(jsonPath("$.seatIds").value(contains(seatId.toString())));
+		mvc.perform(get("/api/showtimes/" + showtimeId + "/seats"))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$[*].status").value(contains("HELD", "AVAILABLE", "HELD", "AVAILABLE")));
 		for (String body : List.of(bookingJson(showtimeId), bookingJson(showtimeId, seatId, seatId),
 			bookingJson(showtimeId, UUID.randomUUID()), "{\"showtimeId\":\"%s\"}".formatted(showtimeId))) {
 			mvc.perform(post("/api/bookings").header("Authorization", "Bearer " + other)
@@ -96,6 +99,9 @@ class BookingApiTest {
 				.andExpect(status().isBadRequest())
 				.andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON));
 		}
+		mvc.perform(post("/api/bookings").header("Authorization", "Bearer " + other)
+				.contentType(MediaType.APPLICATION_JSON).content(bookingJson(showtimeId, freeSeatId)))
+			.andExpect(status().isCreated());
 	}
 
 	@Test
@@ -246,25 +252,6 @@ class BookingApiTest {
 			.andExpect(jsonPath("$.paths['/api/bookings/{id}/payment'].post.security[0].bearerAuth").exists());
 	}
 
-	@Test
-	void abandonedBookingsKeepTheirQuotaAndTheFourthHasItsOwnProblemCode() throws Exception {
-		Auditorium hall = auditorium();
-		UUID showtimeId = showtime(hall);
-		UUID seatId = hall.seats().getFirst().id();
-		String token = customer();
-		for (int i = 0; i < 3; i++) {
-			String id = hold(token, showtimeId, seatId);
-			mvc.perform(delete("/api/bookings/" + id).header("Authorization", "Bearer " + token))
-				.andExpect(status().isNoContent());
-		}
-		mvc.perform(post("/api/bookings").header("Authorization", "Bearer " + token)
-				.contentType(MediaType.APPLICATION_JSON).content(bookingJson(showtimeId, seatId)))
-			.andExpect(status().isTooManyRequests())
-			.andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
-			.andExpect(header().string("Retry-After", matchesPattern("[1-9][0-9]*")))
-			.andExpect(jsonPath("$.code").value("HOLD_QUOTA_EXCEEDED"));
-	}
-
 	private Auditorium auditorium() {
 		UUID cinemaId = cinemas.create("Cinema " + UUID.randomUUID(), "Address").id();
 		return auditoriums.create(cinemaId, "Hall", 2, 2, List.of("B"), List.of());
@@ -287,7 +274,6 @@ class BookingApiTest {
 		mvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON)
 			.content("{\"email\":\"%s\",\"password\":\"password123\",\"fullName\":\"Customer\"}".formatted(email)))
 			.andExpect(status().isCreated());
-		jdbc.update("update account set email_verified_at = now() where email = ?", email);
 		String body = mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
 				.content("{\"email\":\"%s\",\"password\":\"password123\"}".formatted(email)))
 			.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();

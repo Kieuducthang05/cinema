@@ -20,12 +20,12 @@ public class AccountService {
 
 	/** Self-registration always creates a Customer; Admins are seeded, never registered. */
 	public Account registerCustomer(String email, String password, String fullName) {
-		String normalizedEmail = normalizeEmail(email);
+		String normalizedEmail = normalize(email);
 		if (accounts.existsByEmail(normalizedEmail)) {
 			throw new EmailTakenException();
 		}
-		return accounts.registerCustomer(new Account(UUID.randomUUID(), normalizedEmail,
-			passwordHasher.hash(password), fullName.strip(), Role.CUSTOMER, null));
+		return accounts.register(new Account(UUID.randomUUID(), normalizedEmail, passwordHasher.hash(password),
+			fullName.strip(), Role.CUSTOMER));
 	}
 
 	/**
@@ -33,7 +33,7 @@ public class AccountService {
 	 * restarting rotates it; the old password stops working.
 	 */
 	public void ensureAdmin(String email, String password) {
-		String normalizedEmail = normalizeEmail(email);
+		String normalizedEmail = normalize(email);
 		Optional<Account> existing = accounts.findByEmail(normalizedEmail);
 		if (existing.isPresent()) {
 			Account admin = existing.get();
@@ -48,14 +48,14 @@ public class AccountService {
 		}
 		try {
 			accounts.save(new Account(UUID.randomUUID(), normalizedEmail, passwordHasher.hash(password),
-				"Administrator", Role.ADMIN, null));
+				"Administrator", Role.ADMIN));
 		} catch (EmailTakenException alreadyCreatedByAnotherInstance) {
 			// Several instances starting together: whoever inserts first wins, that's fine.
 		}
 	}
 
 	public Account authenticate(String email, String password) {
-		Optional<Account> account = accounts.findByEmail(normalizeEmail(email));
+		Optional<Account> account = accounts.findByEmail(normalize(email));
 		// Always hash-compare so an unknown email takes as long as a wrong password (no account enumeration by timing).
 		boolean passwordMatches = passwordHasher.matches(password,
 			account.map(Account::passwordHash).orElse(dummyHash));
@@ -69,7 +69,7 @@ public class AccountService {
 		return accounts.findById(id).orElseThrow(() -> new NotFoundException("Account not found"));
 	}
 
-	public static String normalizeEmail(String email) {
+	public static String normalize(String email) {
 		return email.strip().toLowerCase(Locale.ROOT);
 	}
 }

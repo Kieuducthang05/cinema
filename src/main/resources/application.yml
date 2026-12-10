@@ -1,7 +1,16 @@
-server:
-  forward-headers-strategy: none
-
 spring:
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:587}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${SMTP_AUTH:false}
+      mail.smtp.starttls.enable: ${SMTP_STARTTLS:true}
+      mail.smtp.connectiontimeout: 10000
+      mail.smtp.timeout: 10000
+      mail.smtp.writetimeout: 10000
+
   application:
     name: cinema
   datasource:
@@ -14,14 +23,6 @@ spring:
       ddl-auto: validate
     properties:
       hibernate.jdbc.time_zone: UTC
-  mail:
-    properties:
-      mail.smtp.auth: ${SMTP_AUTH:false}
-      mail.smtp.starttls.enable: ${SMTP_STARTTLS:true}
-      mail.smtp.starttls.required: ${SMTP_STARTTLS:true}
-      mail.smtp.connectiontimeout: 5000
-      mail.smtp.timeout: 5000
-      mail.smtp.writetimeout: 5000
   mvc:
     problemdetails:
       enabled: true
@@ -30,24 +31,9 @@ spring:
 # without the last two the app refuses to start, without DB_PASSWORD it fails to connect to the database.
 # docker-compose.yml (via .env) and the tests supply them.
 app:
-  rate-limit:
-    enabled: true
-    keys-per-policy: 50000
-    login-ip: { requests: 20, window: 5m }
-    login-email: { requests: 5, window: 5m }
-    booking-ip: { requests: 60, window: 1m }
-    booking-customer: { requests: 10, window: 1m }
-    resend-customer: { requests: 3, window: 1h }
-  email-verification:
-    ttl: 30m
-    poll-interval: 5s
-    outbox-key: ${EMAIL_VERIFICATION_OUTBOX_KEY:}
-    from: ${EMAIL_VERIFICATION_FROM:no-reply@cinema.local}
-  hold-quota:
-    enabled: true
-    limit: 3
-    window: 30m
-    retention: 7d
+  seat-layout-cache:
+    ttl: PT10M
+    maximum-size: 256
   admin:
     email: ${ADMIN_EMAIL:admin@cinema.local}
     password: ${ADMIN_PASSWORD}
@@ -59,3 +45,7 @@ management:
     web:
       exposure:
         include: health,metrics
+
+# Forwarded headers are ignored; remoteAddr is the socket peer (configure trusted ingress separately).
+server:
+  forward-headers-strategy: none

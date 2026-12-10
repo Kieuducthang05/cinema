@@ -7,7 +7,6 @@ import io.swagger.v3.oas.annotations.security.SecurityScheme;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.examples.Example;
-import io.swagger.v3.oas.models.headers.Header;
 import io.swagger.v3.oas.models.media.ArraySchema;
 import io.swagger.v3.oas.models.media.Content;
 import io.swagger.v3.oas.models.media.IntegerSchema;
@@ -16,7 +15,6 @@ import io.swagger.v3.oas.models.media.ObjectSchema;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.media.StringSchema;
 import io.swagger.v3.oas.models.responses.ApiResponse;
-import java.math.BigDecimal;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -41,9 +39,9 @@ public class OpenApiConfig {
 	private static final String PROBLEM_MEDIA_TYPE = "application/problem+json";
 	private static final Map<String, Set<String>> ERROR_RESPONSES = Map.ofEntries(
 		Map.entry("POST /api/auth/register", Set.of("400", "401", "409")),
-		Map.entry("POST /api/auth/login", Set.of("400", "401", "429")),
-		Map.entry("POST /api/auth/email-verification", Set.of("400", "401")),
-		Map.entry("POST /api/me/email-verification/resend", Set.of("401", "403", "404", "429")),
+		Map.entry("POST /api/auth/login", Set.of("400", "401", "429", "503")),
+        Map.entry("POST /api/auth/email-verification", Set.of("400", "401")),
+        Map.entry("POST /api/me/email-verification/resend", Set.of("400", "401", "403", "404", "429", "503")),
 		Map.entry("GET /api/me", Set.of("401", "404")),
 		Map.entry("POST /api/cinemas", Set.of("400", "401", "403")),
 		Map.entry("GET /api/cinemas", Set.of("401")),
@@ -65,7 +63,7 @@ public class OpenApiConfig {
 		Map.entry("GET /api/showtimes/{id}/seats", Set.of("400", "401", "404", "409")),
 		Map.entry("POST /api/showtimes/{id}/cancellation", Set.of("400", "401", "403", "404", "409")),
 		Map.entry("DELETE /api/showtimes/{id}", Set.of("400", "401", "403", "404", "409")),
-		Map.entry("POST /api/bookings", Set.of("400", "401", "403", "404", "409", "429")),
+		Map.entry("POST /api/bookings", Set.of("400", "401", "403", "404", "409", "429", "503")),
 		Map.entry("GET /api/bookings", Set.of("401", "403")),
 		Map.entry("GET /api/bookings/{id}", Set.of("400", "401", "403", "404")),
 		Map.entry("POST /api/bookings/{id}/payment", Set.of("400", "401", "403", "404", "409")),
@@ -142,7 +140,7 @@ public class OpenApiConfig {
 		problem.addProperty("detail", new StringSchema());
 		problem.addProperty("instance", new StringSchema());
 		problem.addProperty("errors", errors);
-		problem.addProperty("code", new StringSchema().description("Machine-readable error code, when provided."));
+        problem.addProperty("code", new StringSchema().description("Machine-readable security code: RATE_LIMITED, HOLD_QUOTA_EXCEEDED, EMAIL_NOT_VERIFIED, INVALID_VERIFICATION_TOKEN or SECURITY_STORE_UNAVAILABLE."));
 		ArraySchema seatIds = new ArraySchema();
 		StringSchema seatId = new StringSchema();
 		seatId.setFormat("uuid");
@@ -155,6 +153,13 @@ public class OpenApiConfig {
 	}
 
 	private static void addProblemResponses(Components components) {
+        ApiResponse limited=problemResponse("Request or successful Hold quota exceeded. Retry-After is seconds until all blocking windows release.", Map.of(
+            "requestLimit",example("Request limit",429,"Request limit exceeded; try again later",Map.of("code","RATE_LIMITED")),
+            "holdQuota",example("Hold quota",429,"Request limit exceeded; try again later",Map.of("code","HOLD_QUOTA_EXCEEDED"))));
+        limited.addHeaderObject("Retry-After",new io.swagger.v3.oas.models.headers.Header().description("Positive number of seconds before retry").schema(new IntegerSchema().minimum(java.math.BigDecimal.ONE).example(60)));
+        components.addResponses("RateLimited",limited);
+        components.addResponses("SecurityUnavailable",problemResponse("Security store unavailable; requests fail closed.",Map.of("unavailable",example("Store unavailable",503,"Security counter store is unavailable",Map.of("code","SECURITY_STORE_UNAVAILABLE")))));
+
 		components.addResponses("BadRequest", problemResponse("Invalid body, parameter, or business-rule input.",
 			Map.ofEntries(
 				Map.entry("fieldValidation", validationExample("Bean validation", "Request validation failed.",
@@ -180,14 +185,6 @@ public class OpenApiConfig {
 			+ "or a supplied bearer token is invalid.", Map.of(
 				"invalidBearer", example("Invalid bearer token", 401, null),
 				"invalidCredentials", example("Invalid email or password", 401, "Invalid email or password"))));
-		components.addResponses("VerificationBadRequest", problemResponse("The token is invalid or the request is malformed.",
-			Map.of("invalidToken", example("Invalid verification token", 400, "Invalid or expired verification token.",
-				Map.of("code", "VERIFICATION_TOKEN_INVALID")),
-				"unreadableBody", example("Unreadable body", 400, "Request body could not be read."))));
-		components.addResponses("BookingForbidden", problemResponse("Booking requires a customer with a verified email.",
-			Map.of("roleRequired", example("Insufficient role", 403, null),
-				"emailNotVerified", example("Unverified email", 403, "Verify your email before creating a Hold.",
-					Map.of("code", "EMAIL_NOT_VERIFIED")))));
 		components.addResponses("Forbidden", problemResponse("The authenticated account does not have the role required "
 			+ "for this operation.", Map.of("roleRequired", example("Insufficient role", 403, null))));
 		components.addResponses("NotFound", problemResponse("The requested resource was not found.", Map.ofEntries(
@@ -197,13 +194,6 @@ public class OpenApiConfig {
 			Map.entry("movie", example("Movie not found", 404, "Movie not found")),
 			Map.entry("showtime", example("Showtime not found", 404, "Showtime not found")),
 			Map.entry("booking", example("Booking not found", 404, "Booking not found")))));
-		Example rateLimited = example("Rate limit reached", 429, "Too many requests. Try again later.",
-			Map.of("code", "RATE_LIMITED"));
-		components.addResponses("RateLimited", throttled("A request rate limit was reached.",
-			Map.of("rateLimited", rateLimited)));
-		components.addResponses("BookingRateLimited", throttled("A request rate limit or Hold quota was reached.",
-			Map.of("rateLimited", rateLimited, "holdQuota", example("Hold quota reached", 429,
-				"Hold quota exceeded. Try again later.", Map.of("code", "HOLD_QUOTA_EXCEEDED")))));
 		components.addResponses("Conflict", problemResponse("The request conflicts with the current business state.",
 			Map.ofEntries(
 				Map.entry("emailTaken", example("Email already registered", 409, "Email already registered")),
@@ -223,12 +213,6 @@ public class OpenApiConfig {
 					"Customer already has a Pending Booking 550e8400-e29b-41d4-a716-446655440000")),
 				Map.entry("bookingState", example("Booking cannot be paid", 409,
 					"Booking is EXPIRED, only a Pending Booking can be paid")))));
-	}
-
-	private static ApiResponse throttled(String description, Map<String, Example> examples) {
-		return problemResponse(description, examples)
-			.addHeaderObject("Retry-After", new Header().description("Seconds until the request can be retried.")
-				.schema(new IntegerSchema().minimum(BigDecimal.ONE)));
 	}
 
 	private static ApiResponse problemResponse(String description, Map<String, Example> examples) {
@@ -267,7 +251,8 @@ public class OpenApiConfig {
 			case 403 -> "Forbidden";
 			case 404 -> "Not Found";
 			case 409 -> "Conflict";
-			case 429 -> "Too Many Requests";
+            case 429 -> "Too Many Requests";
+            case 503 -> "Service Unavailable";
 			default -> "Error";
 		});
 		value.put("status", status);
@@ -302,12 +287,13 @@ public class OpenApiConfig {
 					operation.getResponses().putIfAbsent(status, new ApiResponse().$ref("#/components/responses/LoginBadRequest"));
 				} else {
 					String response = switch (status) {
-						case "400" -> "POST /api/auth/email-verification".equals(route) ? "VerificationBadRequest" : "BadRequest";
+						case "400" -> "BadRequest";
 						case "401" -> "Unauthorized";
-						case "403" -> "POST /api/bookings".equals(route) ? "BookingForbidden" : "Forbidden";
+						case "403" -> "Forbidden";
 						case "404" -> "NotFound";
 						case "409" -> "Conflict";
-						case "429" -> "POST /api/bookings".equals(route) ? "BookingRateLimited" : "RateLimited";
+                        case "429" -> "RateLimited";
+                        case "503" -> "SecurityUnavailable";
 						default -> throw new IllegalArgumentException("Unsupported documented status " + status);
 					};
 					operation.getResponses().putIfAbsent(status,
