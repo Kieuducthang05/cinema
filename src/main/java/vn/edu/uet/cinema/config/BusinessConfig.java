@@ -1,5 +1,6 @@
 package vn.edu.uet.cinema.config;
 
+import java.time.Clock;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Bean;
@@ -9,6 +10,7 @@ import vn.edu.uet.cinema.business.account.AccountService;
 import vn.edu.uet.cinema.business.account.PasswordHasher;
 import vn.edu.uet.cinema.business.auditorium.AuditoriumRepository;
 import vn.edu.uet.cinema.business.auditorium.AuditoriumService;
+import vn.edu.uet.cinema.business.auditorium.SeatLayoutReader;
 import vn.edu.uet.cinema.business.booking.BookingRepository;
 import vn.edu.uet.cinema.business.booking.BookingService;
 import vn.edu.uet.cinema.business.cinema.CinemaRepository;
@@ -22,6 +24,11 @@ import vn.edu.uet.cinema.business.showtime.ShowtimeService;
 /** Business services carry no Spring annotations (ADR 0001), so they are wired here. */
 @Configuration
 class BusinessConfig {
+
+	@Bean
+	Clock clock() {
+		return Clock.systemUTC();
+	}
 
 	@Bean
 	AccountService accountService(AccountRepository accounts, PasswordHasher passwordHasher) {
@@ -46,8 +53,8 @@ class BusinessConfig {
 
 	@Bean
 	ShowtimeService showtimeService(MovieService movies, AuditoriumService auditoriums, ShowtimeRepository showtimes,
-		SeatOccupancyReader occupancy) {
-		return new ShowtimeService(movies, auditoriums, showtimes, occupancy);
+		SeatOccupancyReader occupancy, SeatLayoutReader layouts) {
+		return new ShowtimeService(movies, auditoriums, showtimes, occupancy, layouts);
 	}
 
 	@Bean

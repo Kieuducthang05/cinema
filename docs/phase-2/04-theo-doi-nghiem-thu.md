@@ -19,10 +19,10 @@ PR đã merge vẫn có thể ở trạng thái **Chờ nghiệm thu**. Nếu co
 
 | Mã | Đầu ra cần duyệt | Ca hoặc minh chứng | Trạng thái | Người làm / duyệt | PR và bằng chứng | Còn thiếu hoặc bước tiếp theo |
 | --- | --- | --- | --- | --- | --- | --- |
-| A1 | Baseline tái lập, môi trường và mục tiêu cải thiện đã ghi | AT-01 | Chưa có bằng chứng | — | — | Gán người và lịch chạy |
-| A2 | Truy vấn ghế xung đột theo tập ID, giữ ràng buộc DB | AT-02, AT-03 | Chưa có bằng chứng | — | — | Đo SQL hiện tại dựa trên A1 |
-| A3 | Cache sơ đồ tĩnh có giới hạn, vô hiệu hóa đúng khi phòng đổi | AT-04, AT-05 | Chưa có bằng chứng | — | — | Xác định điểm đọc và vô hiệu hóa |
-| A4 | Báo cáo trước/sau với mục tiêu đã chốt, đối chiếu không trùng ghế | AT-06, AT-02, AT-03 | Chưa có bằng chứng | — | — | Chờ A1–A3 |
+| A1 | Hai lượt baseline F5 đủ bốn scenario, môi trường/hash và mốc SQL | AT-01 | Chờ nghiệm thu | Chủ việc A/C, chạy Codex / Chờ duyệt | [A1 lịch sử](A-toi-uu-ghe/minh-chung/2026-12-01-A1-baseline.md), [đối chứng F5](A-toi-uu-ghe/minh-chung/2026-12-11-A4-F5-connection-va-nghiem-thu.md), nhánh phase2-a | Chủ việc duyệt mốc common100, dao động p95/môi trường và bản bàn giao trong biên bản F5 |
+| A2 | Đã thu hẹp SQL, giảm 89,12% rows/call và giữ tính đúng | AT-02, AT-03 | Hoàn thành | Chủ việc A/C đã nghiệm thu 01/12/2026 | [Báo cáo A2](A-toi-uu-ghe/minh-chung/2026-12-01-A2-truy-van-tranh-ghe.md), mã 188a54c | Đã chốt AT-02/AT-03, tiếp theo A3 |
+| A3 | Cache tĩnh có TTL/giới hạn, vô hiệu hóa sau commit, giá/trạng thái đúng | AT-04, AT-05 | Hoàn thành | Chủ việc A/C đã nghiệm thu 02/12/2026 | [Báo cáo A3](A-toi-uu-ghe/minh-chung/2026-12-01-A3-cache-so-do-ghe.md), mã 819aea9 | Đã chốt A3 trong chat, tiếp theo A4 |
+| A4 | AT-01–AT-06 đạt kỹ thuật; A riêng và mã hiện tại benchmark đủ hai lượt | AT-01 đến AT-06 | Chờ nghiệm thu | Chủ việc A/C, chạy Codex / Chưa có xác nhận A1/A4 mới | [F5](A-toi-uu-ghe/minh-chung/2026-12-11-A4-F5-connection-va-nghiem-thu.md), [biên bản](A-toi-uu-ghe/minh-chung/2026-12-11-A4-F5-bien-ban.md), local gốc 80546f4, chưa commit/push | 187 test PASS mới; mỗi bản 8/8 common100, guardrail lịch sử/mới, SQL, collector và book/DB PASS. Giữ F1–F4 FAIL và full-after gián đoạn; cần chủ việc duyệt A1/A4, chốt commit bàn giao khi được phép commit. B/C/INT riêng |
 | B1 | Hợp đồng adapter, cổng sandbox, chính sách hết Hold, sơ đồ trạng thái | BT-01 | Chưa có bằng chứng | — | — | Chọn sandbox và người giữ thông tin cấu hình |
 | B2 | Migration, giữ dữ liệu thanh toán khi Hold bị dọn, tương thích dữ liệu pha 1 | BT-02, BT-06 | Chưa có bằng chứng | — | — | Áp dụng trạng thái và thứ tự khóa đã chốt, phối hợp C2 khi sửa transaction |
 | B3 | Khởi tạo, đọc trạng thái, retry cùng mã và kiểm tra quyền sở hữu | BT-03, BT-04 | Chưa có bằng chứng | — | — | Chờ B1/B2 |

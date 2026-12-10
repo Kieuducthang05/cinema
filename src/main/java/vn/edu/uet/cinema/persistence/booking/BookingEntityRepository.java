@@ -11,12 +11,26 @@ import org.springframework.data.jpa.repository.Query;
 
 interface BookingEntityRepository extends JpaRepository<BookingEntity, UUID> {
 
+	/** One statement snapshot, including Seats, also safe after the query's EntityManager is closed. */
+	@Query("select distinct b from BookingEntity b left join fetch b.seats where b.id = :id")
+	Optional<BookingEntity> findWithSeatsById(UUID id);
+
 	@Query("""
-		select b from BookingEntity b where b.customerId = :customerId
+		select distinct b from BookingEntity b left join fetch b.seats where b.customerId = :customerId
 		and b.status = vn.edu.uet.cinema.business.booking.BookingStatus.PENDING and b.expiresAt > :now
 		""")
 	Optional<BookingEntity> findLivePending(UUID customerId, Instant now);
 
+	@Query("""
+		select b.id from BookingEntity b where b.customerId = :customerId
+		and b.status = vn.edu.uet.cinema.business.booking.BookingStatus.PENDING and b.expiresAt > :now
+		""")
+	Optional<UUID> findLivePendingId(UUID customerId, Instant now);
+
+	@Query("""
+		select distinct b from BookingEntity b left join fetch b.seats
+		where b.customerId = :customerId order by b.createdAt desc
+		""")
 	List<BookingEntity> findByCustomerIdOrderByCreatedAtDesc(UUID customerId);
 
 	/** The conditional update of ADR 0004: only a live Hold can be paid. */
@@ -49,9 +63,18 @@ interface BookingEntityRepository extends JpaRepository<BookingEntity, UUID> {
 
 	@Query(nativeQuery = true, value = """
 		select s.seat_id as seatId, b.status as status from booking b join booked_seat s on s.booking_id = b.id
-		where b.showtime_id = :showtimeId and (b.status = 'CONFIRMED' or b.expires_at > :now)
+		where b.showtime_id = :showtimeId
+		and (b.status = 'CONFIRMED' or (b.status = 'PENDING' and b.expires_at > :now))
 		""")
 	List<OccupiedSeat> findOccupiedSeats(UUID showtimeId, Instant now);
+
+	/** After a failed insert, only the requested Seats can explain the conflict. */
+	@Query(nativeQuery = true, value = """
+		select s.seat_id from booked_seat s join booking b on b.id = s.booking_id
+		where s.showtime_id = :showtimeId and s.seat_id in (:seatIds)
+		and (b.status = 'CONFIRMED' or (b.status = 'PENDING' and b.expires_at > :now))
+		""")
+	List<UUID> findOccupiedSeatIds(UUID showtimeId, Collection<UUID> seatIds, Instant now);
 
 	interface OccupiedSeat {
 

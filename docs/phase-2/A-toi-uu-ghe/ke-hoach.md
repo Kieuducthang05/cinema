@@ -11,12 +11,14 @@ Mục tiêu là giảm chi phí đọc sơ đồ ghế và xử lý yêu cầu t
 - Ghi p95 từng endpoint, workflow/s, dropped iterations, lỗi ngoài dự kiến và `409` theo lý do. Lấy số lần gọi, tổng thời gian và thời gian trung bình của SQL đọc ghế. Khi cần phân tích, dùng execution plan trên database test và lưu dữ liệu thô. Xem [hướng dẫn load test](../../../loadtest/README.vi.md).
 - Giữ tiêu chí một step đạt của baseline. p95 ≤ 200 ms, lỗi ngoài dự kiến ≤ 1%, checks ≥ 99%, không dropped iteration và đạt ≥ 95% tốc độ mục tiêu. Báo cáo riêng throughput cao nhất còn đạt. `409` do tranh ghế là kết quả kỳ vọng ở `race` và `contention`. Xem [báo cáo baseline](../../loadtest-baseline.vi.md).
 
+Bảng dưới là số đo lịch sử của A4 ngày 02/12, giữ để truy nguyên. Kết quả mới nhất: [F5 ngày 11/12](minh-chung/2026-12-11-A4-F5-connection-va-nghiem-thu.md) và [biên bản](minh-chung/2026-12-11-A4-F5-bien-ban.md); ngưỡng đã chốt bên trên không thay đổi.
+
 | Scenario và step | p95 trước / sau | workflow/s trước / sau | SQL mục tiêu calls và ms trước / sau | Minh chứng |
 | --- | --- | --- | --- | --- |
-| browse | — | — | — | — |
-| contention | — | — | — | — |
-| race | — | — | — | — |
-| book | — | — | — | — |
+| browse · 100 | 13.37–22.71 → 14.55–19.58 ms | 100.02–100.02 → 100.00–100.02 | SQL layout calls 6001.00–6001.00 → 0.00–0.00 | [A4](minh-chung/2026-12-02-A4-nghiem-thu-phan-a.md) |
+| contention · 100 | 31.09–33.39 → 68.58–69.00 ms | 100.02–100.02 → 100.02–100.02 | SQL layout calls 6002.00–6002.00 → 1.00–1.00; conflict mean ms 0.15–0.16 → 0.07–0.07 | [A4](minh-chung/2026-12-02-A4-nghiem-thu-phan-a.md) |
+| race · 100 | 53.38–60.04 → 98.25–191.19 ms | 100.00–100.02 → 100.00–100.02 | SQL layout calls 6001.00–6002.00 → 1.00–1.00; conflict mean ms 0.13–0.14 → 0.08–0.08 | [A4](minh-chung/2026-12-02-A4-nghiem-thu-phan-a.md) |
+| book · 100 | 54.24–110.45 → 134.09–206.04 ms | 100.02–100.02 → 100.00–100.00 | SQL layout calls 6013.00–6013.00 → 0.00–0.00 | [A4](minh-chung/2026-12-02-A4-nghiem-thu-phan-a.md) |
 
 Chọn một step chung cho mỗi scenario khi so p95 và một chỉ số chính để duyệt kết quả A2/A3. Ghi ngưỡng cải thiện trước khi chạy bản sau. Nếu chưa vượt nhiễu giữa hai lần baseline, ghi số đo và giữ A4 ở trạng thái Chờ nghiệm thu.
 

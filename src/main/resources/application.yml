@@ -19,6 +19,9 @@ spring:
 # without the last two the app refuses to start, without DB_PASSWORD it fails to connect to the database.
 # docker-compose.yml (via .env) and the tests supply them.
 app:
+  seat-layout-cache:
+    ttl: PT10M
+    maximum-size: 256
   admin:
     email: ${ADMIN_EMAIL:admin@cinema.local}
     password: ${ADMIN_PASSWORD}

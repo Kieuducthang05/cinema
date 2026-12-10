@@ -2,12 +2,13 @@ package vn.edu.uet.cinema.persistence.booking;
 
 import static vn.edu.uet.cinema.persistence.ConstraintViolations.hasConstraint;
 
+import java.time.Clock;
 import java.time.Instant;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.stereotype.Repository;
@@ -24,28 +25,33 @@ class JpaBookingRepository implements BookingRepository {
 
 	private final BookingEntityRepository jpa;
 	private final TransactionOperations transaction;
+	private final Clock clock;
 
-	JpaBookingRepository(BookingEntityRepository jpa, TransactionOperations transaction) {
+	JpaBookingRepository(BookingEntityRepository jpa, TransactionOperations transaction, Clock clock) {
 		this.jpa = jpa;
 		this.transaction = transaction;
+		this.clock = clock;
 	}
 
+	/** Independent reads use one complete SELECT; an existing caller transaction is still honored. */
 	@Override
-	@Transactional(readOnly = true)
 	public Optional<Booking> findById(UUID id) {
-		return jpa.findById(id).map(BookingEntity::toBooking);
+		return jpa.findWithSeatsById(id).map(BookingEntity::toBooking);
 	}
 
 	@Override
-	@Transactional(readOnly = true)
 	public List<Booking> findByCustomer(UUID customerId) {
 		return jpa.findByCustomerIdOrderByCreatedAtDesc(customerId).stream().map(BookingEntity::toBooking).toList();
 	}
 
 	@Override
-	@Transactional(readOnly = true)
 	public Optional<Booking> findLivePending(UUID customerId, Instant now) {
 		return jpa.findLivePending(customerId, now).map(BookingEntity::toBooking);
+	}
+
+	@Override
+	public Optional<UUID> findLivePendingId(UUID customerId, Instant now) {
+		return jpa.findLivePendingId(customerId, now);
 	}
 
 	/** Not {@code @Transactional}: each attempt runs in its own transaction, so a deadlock loser can retry. */
@@ -71,6 +77,12 @@ class JpaBookingRepository implements BookingRepository {
 					throw new ConflictException("Showtime is Cancelled");
 				}
 				jpa.deleteLapsedHolds(booking.customerId(), booking.showtimeId(), seatIds, now);
+				// Avoid a failed write when the requested Seats are already occupied. This snapshot is only a
+				// fast rejection: a concurrent winner after this read is still caught by the unique constraint.
+				Set<UUID> occupied = new HashSet<>(jpa.findOccupiedSeatIds(booking.showtimeId(), seatIds, now));
+				if (!occupied.isEmpty()) {
+					throw new SeatsTakenException(seatIds.stream().filter(occupied::contains).toList());
+				}
 				return jpa.saveAndFlush(BookingEntity.from(booking)).toBooking();
 			});
 		} catch (DataIntegrityViolationException e) {
@@ -78,8 +90,8 @@ class JpaBookingRepository implements BookingRepository {
 			if (hasConstraint(e, "uq_booked_seat_showtime_seat")) {
 				// Rolled back by now, so the winner's Seats are visible to a fresh read. If the winner was abandoned
 				// in between, the list is empty: the Seats are free again and the client can simply retry.
-				Set<UUID> occupied = jpa.findOccupiedSeats(booking.showtimeId(), now).stream()
-					.map(BookingEntityRepository.OccupiedSeat::getSeatId).collect(Collectors.toSet());
+				Set<UUID> occupied = new HashSet<>(
+					jpa.findOccupiedSeatIds(booking.showtimeId(), seatIds, clock.instant()));
 				throw new SeatsTakenException(seatIds.stream().filter(occupied::contains).toList());
 			}
 			if (hasConstraint(e, "uq_booking_customer_pending")) {

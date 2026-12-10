@@ -67,3 +67,7 @@ Ví dụ cách ghi. `BT-08` đã PASS với adapter giả. `BT-09` chưa chạy 
 | Tích hợp | — | — | — |
 
 Cập nhật bảng theo dõi sau buổi review. Nếu còn ca bắt buộc chưa PASS, giữ trạng thái chưa hoàn thành và ghi bước xác minh tiếp theo.
+
+## Các biên bản đã lập
+
+- [Biên bản phần A · A4-F5 ngày 11/12/2026](A-toi-uu-ghe/minh-chung/2026-12-11-A4-F5-bien-ban.md): AT-01–AT-06 PASS kỹ thuật; A1/A4 Chờ nghiệm thu. Các dòng Chưa chạy trong mẫu phía trên là chỗ điền khi sao chép, không phải trạng thái hiện tại.

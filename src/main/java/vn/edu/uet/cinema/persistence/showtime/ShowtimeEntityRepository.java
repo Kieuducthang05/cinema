@@ -2,6 +2,7 @@ package vn.edu.uet.cinema.persistence.showtime;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -9,6 +10,10 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 interface ShowtimeEntityRepository extends JpaRepository<ShowtimeEntity, UUID> {
+
+	/** Complete single-statement read, without the inherited CRUD method's surrounding transaction. */
+	@Query("select s from ShowtimeEntity s where s.id = :id")
+	Optional<ShowtimeEntity> findSnapshotById(UUID id);
 
 	@Query("""
 		select s from ShowtimeEntity s where s.startsAt >= :from and s.startsAt < :to
