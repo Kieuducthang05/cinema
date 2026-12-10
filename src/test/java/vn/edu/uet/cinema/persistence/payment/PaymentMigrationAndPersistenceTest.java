@@ -65,7 +65,7 @@ class PaymentMigrationAndPersistenceTest {
 	private final Instant now = Instant.now().truncatedTo(ChronoUnit.MICROS);
 
 	@Test
-	void flywayUpgradesPhase1SchemaAndDataToV10() {
+	void flywayUpgradesPhase1SchemaAndDataToV13() {
 		String schema = "b2_upgrade_test";
 		jdbc.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");
 		jdbc.execute("CREATE SCHEMA " + schema);
@@ -126,7 +126,7 @@ class PaymentMigrationAndPersistenceTest {
 				.dataSource(dataSource)
 				.schemas(schema)
 				.locations("classpath:db/migration")
-				.target("10")
+				.target("13")
 				.load();
 			v10.migrate();
 

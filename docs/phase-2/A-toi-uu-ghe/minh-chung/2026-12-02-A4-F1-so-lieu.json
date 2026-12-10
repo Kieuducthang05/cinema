@@ -1,0 +1,3370 @@
+{
+  "schemaVersion": 1,
+  "measurement": "A4-F1",
+  "date": "2026-12-02",
+  "branch": "phase2-a",
+  "status": "Cần sửa",
+  "executionComplete": true,
+  "closureCriteriaPassed": false,
+  "environment": {
+    "started": "2026-12-01T19:00:44.539Z",
+    "commit": "9732c4b33912fd831299433b6f3ca03d8dec18fe",
+    "toolingCommit": "1b954f629729c28d45e07e1bce30f71f36f3ce4a",
+    "jarOverride": true,
+    "jfrEnabled": false,
+    "jfrProfile": null,
+    "seedSha256": "d07c5705af0822194d9d61e9acd76e94b8263ec9d69197c474f0b2b079627fa4",
+    "jarSha256": "9b62fe076b4c3ade2fb7bdb910fae1bcc36afce3d7cc16cb0567389172ffe3a9",
+    "node": "v22.14.0",
+    "k6": "k6.exe v2.3.0 (commit/e088784614, go1.26.8, windows/amd64)",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+    "logicalCpus": 12,
+    "memoryBytes": 16674521088,
+    "platform": "win32",
+    "release": "10.0.26200",
+    "maxRate": 800,
+    "minimumRate": 50,
+    "duration": 60,
+    "repeats": 2,
+    "container": "cinema-a4-f1",
+    "scenarios": [
+      "browse",
+      "contention",
+      "race",
+      "book"
+    ],
+    "measurement": "A4-F1",
+    "javaAffinity": "logical CPUs 0-3 (mask 15)",
+    "k6Affinity": "logical CPUs 4-5 (mask 48)",
+    "postgres": "postgres:17-alpine, 2 CPU quota, 1536m RAM",
+    "javaHeap": "512m-1536m, ActiveProcessorCount=4",
+    "hikariMax": 10,
+    "instrumentation": "copied k6 scripts under target; endpoint tags and summary submetrics only",
+    "backgroundContainers": "banking-qa-m7-backend-1 digitalbanking-backend:passcode-qa-c1092cc\nbanking-qa-m6-browser-backend-1 digitalbanking-backend:0.1.0-SNAPSHOT\nbanking-qa-m6-browser-postgres-1 postgres:16-alpine\nbanking-qa-m6-browser-sms-1 python:3.12-alpine\nbanking-qa-m7-postgres-1 postgres:16-alpine\nbanking-qa-m7-sms-1 python:3.12-alpine\nbanking-qa-m5-backend-1 871b2e7e12e8\nbanking-qa-m5-postgres-1 postgres:16-alpine\ndigitalbanking-backend-postgres-1 postgres:16-alpine\ncloude-postgres-1 postgres:16",
+    "postgresVersion": "PostgreSQL 17.11 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit",
+    "postgresImage": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+    "snapshotSha256": "c96916b356f9900d28df886440d889ed3367a9aef69cc8eab20cae11dded9915",
+    "finished": "2026-12-01T19:52:40.869Z"
+  },
+  "executionProfile": {
+    "recordedBeforeStart": "2026-12-01T19:00:44.0440078+00:00",
+    "applicationCommit": "9732c4b33912fd831299433b6f3ca03d8dec18fe",
+    "toolingCommit": "1b954f629729c28d45e07e1bce30f71f36f3ce4a",
+    "jarSha256": "9b62fe076b4c3ade2fb7bdb910fae1bcc36afce3d7cc16cb0567389172ffe3a9",
+    "inputSnapshotSha256": "d7a5134a39d182d6d7e15291947b8e0bce3ee93228fa4e8d740a71eef12fba77",
+    "nativeSamplerStarted": false,
+    "jfrEnabled": false,
+    "jvmInjectionVariablesPresent": false,
+    "standardTelemetryRetained": true,
+    "priorResult": "2026-12-01T17-15-15-725Z",
+    "note": "No native sampler/JFR launched. Only normal runner telemetry retained. No production edits, rebuild or unrelated service changes."
+  },
+  "postRunIntegrity": {
+    "checkedAfterRun": "2026-12-01T19:54:32.4138871+00:00",
+    "jfrEnabled": false,
+    "workloadUnchanged": true,
+    "testGate": "Inherited A4 Maven verify: 148 PASS, 0 skipped; same JAR. Not rerun for F1.",
+    "nativeSamplerStarted": false,
+    "jarSha256": "9b62fe076b4c3ade2fb7bdb910fae1bcc36afce3d7cc16cb0567389172ffe3a9",
+    "containerState": "exited",
+    "sourceCoreUnchanged": true
+  },
+  "inputSnapshot": {
+    "file": "input-seed-snapshot.sql",
+    "sha256": "d7a5134a39d182d6d7e15291947b8e0bce3ee93228fa4e8d740a71eef12fba77",
+    "source": "A1 2026-11-30T20-39-28-199Z/seed-snapshot.sql"
+  },
+  "summary": {
+    "tests": {
+      "tests": 148,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "steps": 35,
+    "requests": 627174,
+    "warmupRequests": 36007,
+    "warmups": [
+      {
+        "run": "run-1",
+        "scenario": "browse",
+        "rate": 50,
+        "achieved": 50.0,
+        "rps": 100.0,
+        "p50": 5.8388,
+        "p95": 64.20346000000005,
+        "p99": 267.32333600000055,
+        "errors": 0,
+        "checks": 1,
+        "dropped": 0,
+        "exhausted": 0,
+        "busy": 0,
+        "reasons": [],
+        "status": "held"
+      },
+      {
+        "run": "run-1",
+        "scenario": "contention",
+        "rate": 50,
+        "achieved": 50.0,
+        "rps": 50.0,
+        "p50": 17.342100000000002,
+        "p95": 50.29616999999991,
+        "p99": 232.21981099999988,
+        "errors": 0,
+        "checks": 1,
+        "dropped": 0,
+        "exhausted": 0,
+        "busy": 0,
+        "reasons": [],
+        "status": "held"
+      },
+      {
+        "run": "run-1",
+        "scenario": "race",
+        "rate": 50,
+        "achieved": 50.016666666666666,
+        "rps": 50.016666666666666,
+        "p50": 16.8489,
+        "p95": 38.767,
+        "p99": 53.4931,
+        "errors": 0,
+        "checks": 1,
+        "dropped": 0,
+        "exhausted": 0,
+        "busy": 0,
+        "reasons": [],
+        "status": "held"
+      },
+      {
+        "run": "run-1",
+        "scenario": "book",
+        "rate": 50,
+        "achieved": 50.0,
+        "rps": 100.0,
+        "p50": 14.79805,
+        "p95": 41.356080000000006,
+        "p99": 84.31285500000065,
+        "errors": 0,
+        "checks": 1,
+        "dropped": 0,
+        "exhausted": 0,
+        "busy": 0,
+        "reasons": [],
+        "status": "held"
+      },
+      {
+        "run": "run-2",
+        "scenario": "browse",
+        "rate": 50,
+        "achieved": 50.016666666666666,
+        "rps": 100.03333333333333,
+        "p50": 5.37035,
+        "p95": 24.221524999999954,
+        "p99": 106.81608699999973,
+        "errors": 0,
+        "checks": 1,
+        "dropped": 0,
+        "exhausted": 0,
+        "busy": 0,
+        "reasons": [],
+        "status": "held"
+      },
+      {
+        "run": "run-2",
+        "scenario": "contention",
+        "rate": 50,
+        "achieved": 50.016666666666666,
+        "rps": 50.016666666666666,
+        "p50": 16.2192,
+        "p95": 42.735,
+        "p99": 125.8156,
+        "errors": 0,
+        "checks": 1,
+        "dropped": 0,
+        "exhausted": 0,
+        "busy": 0,
+        "reasons": [],
+        "status": "held"
+      },
+      {
+        "run": "run-2",
+        "scenario": "race",
+        "rate": 50,
+        "achieved": 50.016666666666666,
+        "rps": 50.016666666666666,
+        "p50": 17.9266,
+        "p95": 44.0999,
+        "p99": 113.2457,
+        "errors": 0,
+        "checks": 1,
+        "dropped": 0,
+        "exhausted": 0,
+        "busy": 0,
+        "reasons": [],
+        "status": "held"
+      },
+      {
+        "run": "run-2",
+        "scenario": "book",
+        "rate": 50,
+        "achieved": 50.016666666666666,
+        "rps": 100.03333333333333,
+        "p50": 13.78275,
+        "p95": 36.575619999999994,
+        "p99": 57.46296299999995,
+        "errors": 0,
+        "checks": 1,
+        "dropped": 0,
+        "exhausted": 0,
+        "busy": 0,
+        "reasons": [],
+        "status": "held"
+      }
+    ],
+    "baselineSteps": 37,
+    "baselineSqlChecks": 18,
+    "sqlChecks": 19,
+    "bookChecks": [
+      {
+        "run": "run-1",
+        "passed": true,
+        "held": 31896,
+        "paid": 31896,
+        "bookings": 31896,
+        "confirmed": 31896,
+        "pending": 0,
+        "seats": 31896,
+        "duplicateGroups": 0,
+        "partialBookings": 0,
+        "priceMismatches": 0,
+        "scope": "Book customers 1-2000 including warm-up and every capacity step; duplicates/partial bookings checked globally"
+      },
+      {
+        "run": "run-2",
+        "passed": true,
+        "held": 5994,
+        "paid": 5994,
+        "bookings": 5994,
+        "confirmed": 5994,
+        "pending": 0,
+        "seats": 5994,
+        "duplicateGroups": 0,
+        "partialBookings": 0,
+        "priceMismatches": 0,
+        "scope": "Book customers 1-2000 including warm-up and every capacity step; duplicates/partial bookings checked globally"
+      }
+    ],
+    "capacities": [
+      {
+        "run": "run-1",
+        "scenario": "browse",
+        "baselineTarget": 200,
+        "target": 400,
+        "achieved": 400.01666666666665,
+        "p95": 95.71806499999984,
+        "atCap": false
+      },
+      {
+        "run": "run-1",
+        "scenario": "contention",
+        "baselineTarget": 150,
+        "target": 200,
+        "achieved": 200.01666666666668,
+        "p95": 126.4037,
+        "atCap": false
+      },
+      {
+        "run": "run-1",
+        "scenario": "race",
+        "baselineTarget": 150,
+        "target": 150,
+        "achieved": 150.01666666666668,
+        "p95": 135.0356,
+        "atCap": false
+      },
+      {
+        "run": "run-1",
+        "scenario": "book",
+        "baselineTarget": 100,
+        "target": 100,
+        "achieved": 100.01666666666667,
+        "p95": 53.15307999999997,
+        "atCap": false
+      },
+      {
+        "run": "run-2",
+        "scenario": "browse",
+        "baselineTarget": 400,
+        "target": 200,
+        "achieved": 200.01666666666668,
+        "p95": 12.700020000000004,
+        "atCap": false
+      },
+      {
+        "run": "run-2",
+        "scenario": "contention",
+        "baselineTarget": 200,
+        "target": 200,
+        "achieved": 200.01666666666668,
+        "p95": 110.8996,
+        "atCap": false
+      },
+      {
+        "run": "run-2",
+        "scenario": "race",
+        "baselineTarget": 200,
+        "target": 200,
+        "achieved": 200,
+        "p95": 109.73967499999995,
+        "atCap": false
+      },
+      {
+        "run": "run-2",
+        "scenario": "book",
+        "baselineTarget": 150,
+        "target": null,
+        "achieved": null,
+        "p95": null,
+        "atCap": false
+      }
+    ],
+    "p95GuardrailPassed": false,
+    "commonLoadComplete": false,
+    "layoutGoalPassed": false,
+    "conflictGoalPassed": true,
+    "minimumLayoutReductionPercent": 99.98333888703766,
+    "minimumConflictRowReductionPercent": 89.11541918089614,
+    "commonLoadChecksPassed": false,
+    "allStepChecks100Percent": true,
+    "allStepUnexpectedErrorsZero": true,
+    "totalDropped": 24356,
+    "deadlocks": 0,
+    "resources": {},
+    "measurement": "A4-F1",
+    "executionComplete": true,
+    "closureCriteriaPassed": false,
+    "commonLoadMissing": [
+      {
+        "run": "run-2",
+        "scenario": "book",
+        "target": 100
+      }
+    ],
+    "endpointGuardrailFailures": [
+      {
+        "run": "run-1",
+        "scenario": "contention",
+        "endpoint": "hold",
+        "p95": 39.0092,
+        "baselineP95": 33.3899,
+        "guardrail": 36.72889,
+        "passed": false
+      }
+    ],
+    "inheritedTestGate": true,
+    "testGateNote": "Inherited A4 Maven verify: 148 PASS, 0 skipped; same JAR. Not rerun for F1.",
+    "priorA4StepsRegraded": 33,
+    "nativeSamplerStarted": false,
+    "jfrEnabled": false,
+    "standardTelemetryRetained": true,
+    "observedLayoutGoalPassed": true,
+    "observedCommonLoadStepsPassed": true,
+    "priorA4MetadataRecordedJfr": false,
+    "missingDataMustNotCountAsPass": true
+  },
+  "steps": [
+    {
+      "run": "run-1",
+      "scenario": "browse",
+      "directory": "run-1\\browse\\50",
+      "target": 50,
+      "achieved": 50.016666666666666,
+      "p95": 16.426484999999992,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "iterations": 3001,
+      "sql": {
+        "layout": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        },
+        "occupancy": {
+          "calls": 3001,
+          "rows": 0,
+          "totalMs": 56.936394999999905,
+          "meanMs": 0.018972474175274878,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 3001,
+          "rows": 360120,
+          "totalMs": 553.5968289999989,
+          "meanMs": 0.1844707860713092,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 3001,
+          "rows": 0,
+          "totalMs": 50.99285799999986,
+          "meanMs": 0.016991955348217215,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "showtimes": {
+          "p95": 13.5789,
+          "baselineP95": 13.9
+        },
+        "seatmap": {
+          "p95": 17.4515,
+          "baselineP95": 28.8496
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 0
+      }
+    },
+    {
+      "run": "run-1",
+      "scenario": "browse",
+      "directory": "run-1\\browse\\100",
+      "target": 100,
+      "achieved": 100.01666666666667,
+      "p95": 12.802599999999993,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "iterations": 6001,
+      "sql": {
+        "layout": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        },
+        "occupancy": {
+          "calls": 6001,
+          "rows": 0,
+          "totalMs": 101.36498600000004,
+          "meanMs": 0.016891349108481928,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 6001,
+          "rows": 720120,
+          "totalMs": 1104.7771629999988,
+          "meanMs": 0.18409884402599547,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 6001,
+          "rows": 0,
+          "totalMs": 101.8704120000003,
+          "meanMs": 0.01697557273787707,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "showtimes": {
+          "p95": 10.0694,
+          "baselineP95": 11.7435,
+          "guardrail": 12.91785,
+          "passed": true
+        },
+        "seatmap": {
+          "p95": 13.8859,
+          "baselineP95": 31.1114,
+          "guardrail": 34.22254,
+          "passed": true
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 0
+      },
+      "layoutReductionPercent": 100.0,
+      "occupancyFreshReadVerified": true
+    },
+    {
+      "run": "run-1",
+      "scenario": "browse",
+      "directory": "run-1\\browse\\200",
+      "target": 200,
+      "achieved": 200.01666666666668,
+      "p95": 11.992265000000005,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "iterations": 12001,
+      "sql": {
+        "layout": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        },
+        "occupancy": {
+          "calls": 12001,
+          "rows": 0,
+          "totalMs": 189.96127699999997,
+          "meanMs": 0.015828787351054075,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 12000,
+          "rows": 1440000,
+          "totalMs": 2575.3636299999966,
+          "meanMs": 0.21461363583333307,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 12000,
+          "rows": 0,
+          "totalMs": 184.42913400000006,
+          "meanMs": 0.015369094500000005,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "showtimes": {
+          "p95": 9.2828,
+          "baselineP95": 87.24467999999999
+        },
+        "seatmap": {
+          "p95": 13.4345,
+          "baselineP95": 116.65537499999999
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 0
+      }
+    },
+    {
+      "run": "run-1",
+      "scenario": "browse",
+      "directory": "run-1\\browse\\400",
+      "target": 400,
+      "achieved": 400.01666666666665,
+      "p95": 95.71806499999984,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "iterations": 24001,
+      "sql": {
+        "layout": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        },
+        "occupancy": {
+          "calls": 24001,
+          "rows": 0,
+          "totalMs": 419.2681380000031,
+          "meanMs": 0.017468777884254952,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 20436,
+          "rows": 2452320,
+          "totalMs": 5132.393595000044,
+          "meanMs": 0.2511447247504426,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 20436,
+          "rows": 0,
+          "totalMs": 345.92386000000107,
+          "meanMs": 0.01692718046584464,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "showtimes": {
+          "p95": 93.9439,
+          "baselineP95": 2418.2463749999997
+        },
+        "seatmap": {
+          "p95": 98.1046,
+          "baselineP95": 2835.6991
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 0
+      }
+    },
+    {
+      "run": "run-1",
+      "scenario": "browse",
+      "directory": "run-1\\browse\\800",
+      "target": 800,
+      "achieved": 597.1,
+      "p95": 2821.494009999998,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 12175,
+      "exhausted": 0,
+      "reasons": [
+        "p95 > 200ms",
+        "dropped iterations",
+        "achieved < 95%"
+      ],
+      "status": "broke",
+      "iterations": 35826,
+      "sql": {
+        "layout": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        },
+        "occupancy": {
+          "calls": 35826,
+          "rows": 0,
+          "totalMs": 684.4051049999982,
+          "meanMs": 0.019103586920113835,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "baselineSql": null,
+      "endpoints": {
+        "showtimes": {
+          "p95": 2832.8362749999997,
+          "baselineP95": null
+        },
+        "seatmap": {
+          "p95": 2801.72805,
+          "baselineP95": null
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 0
+      }
+    },
+    {
+      "run": "run-1",
+      "scenario": "browse",
+      "directory": "run-1\\browse\\600",
+      "target": 600,
+      "achieved": 537.75,
+      "p95": 1497.8907399999998,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 3736,
+      "exhausted": 0,
+      "reasons": [
+        "p95 > 200ms",
+        "dropped iterations",
+        "achieved < 95%"
+      ],
+      "status": "broke",
+      "iterations": 32265,
+      "sql": {
+        "layout": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        },
+        "occupancy": {
+          "calls": 32265,
+          "rows": 0,
+          "totalMs": 577.7468819999984,
+          "meanMs": 0.0179063034867503,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "baselineSql": null,
+      "endpoints": {
+        "showtimes": {
+          "p95": 1477.3875199999998,
+          "baselineP95": null
+        },
+        "seatmap": {
+          "p95": 1529.7181799999996,
+          "baselineP95": null
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 0
+      }
+    },
+    {
+      "run": "run-1",
+      "scenario": "contention",
+      "directory": "run-1\\contention\\50",
+      "target": 50,
+      "achieved": 50.016666666666666,
+      "p95": 33.6019,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "iterations": 3001,
+      "sql": {
+        "layout": {
+          "calls": 1,
+          "rows": 120,
+          "totalMs": 0.176153,
+          "meanMs": 0.176153,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 1,
+          "rows": 0,
+          "totalMs": 0.020645,
+          "meanMs": 0.020645,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 1841,
+          "rows": 1841,
+          "totalMs": 149.40635299999974,
+          "meanMs": 0.08115499891363376,
+          "rowsPerCall": 1.0
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 3002,
+          "rows": 360240,
+          "totalMs": 595.7602180000009,
+          "meanMs": 0.1984544363757498,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 1843,
+          "rows": 16785,
+          "totalMs": 274.9931569999997,
+          "meanMs": 0.14920952631578932,
+          "rowsPerCall": 9.107433532284318
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "hold": {
+          "p95": 33.6019,
+          "baselineP95": 31.7283
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 1853
+      },
+      "verification": {
+        "passed": true,
+        "showtimeId": "28ac0b63-3716-467a-ba1d-3f0c80a6fe5b",
+        "created": 10,
+        "abandoned": 0,
+        "conflicts": 2991,
+        "classified": 2991,
+        "rows": 10,
+        "distinct": 10
+      }
+    },
+    {
+      "run": "run-1",
+      "scenario": "contention",
+      "directory": "run-1\\contention\\100",
+      "target": 100,
+      "achieved": 100.01666666666667,
+      "p95": 39.0092,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "iterations": 6001,
+      "sql": {
+        "layout": {
+          "calls": 1,
+          "rows": 120,
+          "totalMs": 0.107363,
+          "meanMs": 0.107363,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 1,
+          "rows": 0,
+          "totalMs": 0.014262,
+          "meanMs": 0.014262,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 4236,
+          "rows": 4236,
+          "totalMs": 334.95986399999936,
+          "meanMs": 0.07907456657223781,
+          "rowsPerCall": 1.0
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 6002,
+          "rows": 720240,
+          "totalMs": 1144.7197790000012,
+          "meanMs": 0.19072305548150637,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 4239,
+          "rows": 38945,
+          "totalMs": 636.2787939999989,
+          "meanMs": 0.15010115451757464,
+          "rowsPerCall": 9.187308327435716
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "hold": {
+          "p95": 39.0092,
+          "baselineP95": 33.3899,
+          "guardrail": 36.72889,
+          "passed": false
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 4202
+      },
+      "layoutReductionPercent": 99.98333888703766,
+      "conflictRowReductionPercent": 89.11541918089614,
+      "verification": {
+        "passed": true,
+        "showtimeId": "56f42447-0a40-4e4c-b0c6-2e1d800a4cd8",
+        "created": 10,
+        "abandoned": 0,
+        "conflicts": 5991,
+        "classified": 5991,
+        "rows": 10,
+        "distinct": 10
+      }
+    },
+    {
+      "run": "run-1",
+      "scenario": "contention",
+      "directory": "run-1\\contention\\200",
+      "target": 200,
+      "achieved": 200.01666666666668,
+      "p95": 126.4037,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "iterations": 12001,
+      "sql": {
+        "layout": {
+          "calls": 1,
+          "rows": 120,
+          "totalMs": 0.129604,
+          "meanMs": 0.129604,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 1,
+          "rows": 0,
+          "totalMs": 0.042555,
+          "meanMs": 0.042555,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 9607,
+          "rows": 9607,
+          "totalMs": 744.5010780000042,
+          "meanMs": 0.07749568835224359,
+          "rowsPerCall": 1.0
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 12002,
+          "rows": 1440240,
+          "totalMs": 2778.8119109999952,
+          "meanMs": 0.23152907107148768,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 9596,
+          "rows": 88465,
+          "totalMs": 2216.834423999991,
+          "meanMs": 0.23101650937890694,
+          "rowsPerCall": 9.218945393914131
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "hold": {
+          "p95": 126.4037,
+          "baselineP95": 417.6532
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 9611
+      },
+      "verification": {
+        "passed": true,
+        "showtimeId": "5df7d912-2f3a-4441-b938-5b2b448d0a96",
+        "created": 10,
+        "abandoned": 0,
+        "conflicts": 11991,
+        "classified": 11991,
+        "rows": 10,
+        "distinct": 10
+      }
+    },
+    {
+      "run": "run-1",
+      "scenario": "contention",
+      "directory": "run-1\\contention\\400",
+      "target": 400,
+      "achieved": 360.3666666666667,
+      "p95": 5160.5207900000005,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 2378,
+      "exhausted": 0,
+      "reasons": [
+        "p95 > 200ms",
+        "dropped iterations",
+        "achieved < 95%"
+      ],
+      "status": "broke",
+      "iterations": 21622,
+      "sql": {
+        "layout": {
+          "calls": 1,
+          "rows": 120,
+          "totalMs": 0.154108,
+          "meanMs": 0.154108,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 1,
+          "rows": 0,
+          "totalMs": 0.070155,
+          "meanMs": 0.070155,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 20793,
+          "rows": 20793,
+          "totalMs": 2192.399491000007,
+          "meanMs": 0.10543930606454129,
+          "rowsPerCall": 1.0
+        }
+      },
+      "baselineSql": null,
+      "endpoints": {
+        "hold": {
+          "p95": 5160.5207900000005,
+          "baselineP95": null
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 20689
+      },
+      "verification": {
+        "passed": true,
+        "showtimeId": "655cf9dc-a406-4dc1-90a3-2c5dd70ebf54",
+        "created": 10,
+        "abandoned": 0,
+        "conflicts": 21612,
+        "classified": 21612,
+        "rows": 10,
+        "distinct": 10
+      }
+    },
+    {
+      "run": "run-1",
+      "scenario": "contention",
+      "directory": "run-1\\contention\\300",
+      "target": 300,
+      "achieved": 287.03333333333336,
+      "p95": 3041.2591799999987,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 779,
+      "exhausted": 0,
+      "reasons": [
+        "p95 > 200ms",
+        "dropped iterations"
+      ],
+      "status": "broke",
+      "iterations": 17222,
+      "sql": {
+        "layout": {
+          "calls": 1,
+          "rows": 120,
+          "totalMs": 0.140731,
+          "meanMs": 0.140731,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 1,
+          "rows": 0,
+          "totalMs": 0.145986,
+          "meanMs": 0.145986,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 15694,
+          "rows": 15694,
+          "totalMs": 1625.2651490000026,
+          "meanMs": 0.10355965012106554,
+          "rowsPerCall": 1.0
+        }
+      },
+      "baselineSql": null,
+      "endpoints": {
+        "hold": {
+          "p95": 3041.2591799999987,
+          "baselineP95": null
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 15633
+      },
+      "verification": {
+        "passed": true,
+        "showtimeId": "67c3d7e4-84bd-420d-9ec2-86404a975d03",
+        "created": 10,
+        "abandoned": 0,
+        "conflicts": 17212,
+        "classified": 17212,
+        "rows": 10,
+        "distinct": 10
+      }
+    },
+    {
+      "run": "run-1",
+      "scenario": "race",
+      "directory": "run-1\\race\\50",
+      "target": 50,
+      "achieved": 50.016666666666666,
+      "p95": 103.8996,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "iterations": 3001,
+      "sql": {
+        "layout": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        },
+        "occupancy": {
+          "calls": 1,
+          "rows": 0,
+          "totalMs": 0.055810000000000005,
+          "meanMs": 0.055810000000000005,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 729,
+          "rows": 729,
+          "totalMs": 40.26881599999996,
+          "meanMs": 0.05523843072702326,
+          "rowsPerCall": 1.0
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 3002,
+          "rows": 360240,
+          "totalMs": 586.8243820000005,
+          "meanMs": 0.1954778087941374,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 532,
+          "rows": 549,
+          "totalMs": 73.04863499999999,
+          "meanMs": 0.13730946428571428,
+          "rowsPerCall": 1.031954887218045
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "hold": {
+          "p95": 103.8996,
+          "baselineP95": 53.9848
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 730
+      },
+      "verification": {
+        "passed": true,
+        "showtimeId": "a0e24462-850f-47a5-a874-651ec747fb4d",
+        "created": 2272,
+        "abandoned": 2272,
+        "conflicts": 729,
+        "classified": 729,
+        "rows": 0,
+        "distinct": 0
+      }
+    },
+    {
+      "run": "run-1",
+      "scenario": "race",
+      "directory": "run-1\\race\\100",
+      "target": 100,
+      "achieved": 100.01666666666667,
+      "p95": 46.1375,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "iterations": 6001,
+      "sql": {
+        "layout": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        },
+        "occupancy": {
+          "calls": 1,
+          "rows": 0,
+          "totalMs": 0.065607,
+          "meanMs": 0.065607,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 2815,
+          "rows": 2813,
+          "totalMs": 136.35158100000015,
+          "meanMs": 0.04843750657193611,
+          "rowsPerCall": 0.9992895204262877
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 6001,
+          "rows": 720120,
+          "totalMs": 1105.0403650000012,
+          "meanMs": 0.18414270371604752,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 3146,
+          "rows": 3258,
+          "totalMs": 403.1855979999992,
+          "meanMs": 0.1281581684678955,
+          "rowsPerCall": 1.0356007628734902
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "hold": {
+          "p95": 46.1375,
+          "baselineP95": 60.03748500000006,
+          "guardrail": 66.04123350000008,
+          "passed": true
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 2788
+      },
+      "layoutReductionPercent": 100.0,
+      "verification": {
+        "passed": true,
+        "showtimeId": "a7e41365-a365-4120-a4d2-6fd578e606d7",
+        "created": 3186,
+        "abandoned": 3186,
+        "conflicts": 2815,
+        "classified": 2815,
+        "rows": 0,
+        "distinct": 0
+      }
+    },
+    {
+      "run": "run-1",
+      "scenario": "race",
+      "directory": "run-1\\race\\200",
+      "target": 200,
+      "achieved": 200.01666666666668,
+      "p95": 362.6656,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [
+        "p95 > 200ms"
+      ],
+      "status": "broke",
+      "iterations": 12001,
+      "sql": {
+        "layout": {
+          "calls": 1,
+          "rows": 120,
+          "totalMs": 0.11693500000000001,
+          "meanMs": 0.11693500000000001,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 1,
+          "rows": 0,
+          "totalMs": 0.056202,
+          "meanMs": 0.056202,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 9073,
+          "rows": 8909,
+          "totalMs": 579.6658029999994,
+          "meanMs": 0.06388909985671767,
+          "rowsPerCall": 0.9819243910503692
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 12002,
+          "rows": 1440240,
+          "totalMs": 3026.3042929999997,
+          "meanMs": 0.25214999941676386,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 8738,
+          "rows": 13287,
+          "totalMs": 1481.5921579999997,
+          "meanMs": 0.16955735385671775,
+          "rowsPerCall": 1.52059967956054
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "hold": {
+          "p95": 362.6656,
+          "baselineP95": 237.7231
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 8962
+      },
+      "verification": {
+        "passed": true,
+        "showtimeId": "ec3192f2-5873-4361-9406-3fb5f3d9be27",
+        "created": 2928,
+        "abandoned": 2928,
+        "conflicts": 9073,
+        "classified": 9073,
+        "rows": 0,
+        "distinct": 0
+      }
+    },
+    {
+      "run": "run-1",
+      "scenario": "race",
+      "directory": "run-1\\race\\150",
+      "target": 150,
+      "achieved": 150.01666666666668,
+      "p95": 135.0356,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "iterations": 9001,
+      "sql": {
+        "layout": {
+          "calls": 1,
+          "rows": 120,
+          "totalMs": 0.16350699999999999,
+          "meanMs": 0.16350699999999999,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 1,
+          "rows": 0,
+          "totalMs": 0.08041400000000001,
+          "meanMs": 0.08041400000000001,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 5885,
+          "rows": 5848,
+          "totalMs": 318.9754900000004,
+          "meanMs": 0.0542014426508072,
+          "rowsPerCall": 0.9937128292268479
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 9001,
+          "rows": 1080120,
+          "totalMs": 1915.5456100000008,
+          "meanMs": 0.21281475502721928,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 5225,
+          "rows": 7177,
+          "totalMs": 812.1747550000011,
+          "meanMs": 0.15544014449760787,
+          "rowsPerCall": 1.3735885167464115
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "hold": {
+          "p95": 135.0356,
+          "baselineP95": 154.79404499999993
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 5932
+      },
+      "verification": {
+        "passed": true,
+        "showtimeId": "00149d80-82e9-4194-b743-2e59a9043983",
+        "created": 3116,
+        "abandoned": 3116,
+        "conflicts": 5885,
+        "classified": 5885,
+        "rows": 0,
+        "distinct": 0
+      }
+    },
+    {
+      "run": "run-1",
+      "scenario": "book",
+      "directory": "run-1\\book\\50",
+      "target": 50,
+      "achieved": 50.016666666666666,
+      "p95": 43.83125,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "iterations": 3001,
+      "sql": {
+        "layout": {
+          "calls": 1,
+          "rows": 120,
+          "totalMs": 0.42644699999999996,
+          "meanMs": 0.42644699999999996,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 12,
+          "rows": 0,
+          "totalMs": 2.415051,
+          "meanMs": 0.20125425,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 3013,
+          "rows": 361560,
+          "totalMs": 636.5909760000003,
+          "meanMs": 0.21128143909724537,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 12,
+          "rows": 0,
+          "totalMs": 3.4219399999999998,
+          "meanMs": 0.28516166666666665,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "hold": {
+          "p95": 50.4573,
+          "baselineP95": 53.4184
+        },
+        "payment": {
+          "p95": 31.3154,
+          "baselineP95": 32.4139
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 0
+      }
+    },
+    {
+      "run": "run-1",
+      "scenario": "book",
+      "directory": "run-1\\book\\100",
+      "target": 100,
+      "achieved": 100.01666666666667,
+      "p95": 53.15307999999997,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "iterations": 6001,
+      "sql": {
+        "layout": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        },
+        "occupancy": {
+          "calls": 12,
+          "rows": 0,
+          "totalMs": 3.9599900000000003,
+          "meanMs": 0.3299991666666667,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 6013,
+          "rows": 721560,
+          "totalMs": 1229.288811999999,
+          "meanMs": 0.20443851854315634,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 12,
+          "rows": 0,
+          "totalMs": 5.545679,
+          "meanMs": 0.46213991666666665,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "hold": {
+          "p95": 62.6404,
+          "baselineP95": 132.1115,
+          "guardrail": 145.32265,
+          "passed": true
+        },
+        "payment": {
+          "p95": 45.2059,
+          "baselineP95": 82.0339,
+          "guardrail": 90.23729000000002,
+          "passed": true
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 0
+      },
+      "layoutReductionPercent": 100.0
+    },
+    {
+      "run": "run-1",
+      "scenario": "book",
+      "directory": "run-1\\book\\200",
+      "target": 200,
+      "achieved": 181.55,
+      "p95": 2849.057,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 1108,
+      "exhausted": 0,
+      "reasons": [
+        "p95 > 200ms",
+        "dropped iterations",
+        "achieved < 95%"
+      ],
+      "status": "broke",
+      "iterations": 10893,
+      "sql": {
+        "layout": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        },
+        "occupancy": {
+          "calls": 12,
+          "rows": 0,
+          "totalMs": 7.937913000000001,
+          "meanMs": 0.6614927500000001,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 11840,
+          "rows": 1420800,
+          "totalMs": 2490.1980560000025,
+          "meanMs": 0.21032078175675697,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 12,
+          "rows": 0,
+          "totalMs": 10.241252000000001,
+          "meanMs": 0.8534376666666668,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "hold": {
+          "p95": 3157.02096,
+          "baselineP95": 1384.7524149999997
+        },
+        "payment": {
+          "p95": 2537.6964199999998,
+          "baselineP95": 838.51495
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 0
+      }
+    },
+    {
+      "run": "run-1",
+      "scenario": "book",
+      "directory": "run-1\\book\\150",
+      "target": 150,
+      "achieved": 150.01666666666668,
+      "p95": 208.46916000000007,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [
+        "p95 > 200ms"
+      ],
+      "status": "broke",
+      "iterations": 9001,
+      "sql": {
+        "layout": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        },
+        "occupancy": {
+          "calls": 12,
+          "rows": 0,
+          "totalMs": 15.129837,
+          "meanMs": 1.26081975,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 8993,
+          "rows": 1079160,
+          "totalMs": 2335.3533290000064,
+          "meanMs": 0.25968568097409167,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 12,
+          "rows": 0,
+          "totalMs": 22.250618999999997,
+          "meanMs": 1.8542182499999997,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "hold": {
+          "p95": 244.133,
+          "baselineP95": 413.574
+        },
+        "payment": {
+          "p95": 166.2977,
+          "baselineP95": 240.5076
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 0
+      }
+    },
+    {
+      "run": "run-2",
+      "scenario": "browse",
+      "directory": "run-2\\browse\\50",
+      "target": 50,
+      "achieved": 50,
+      "p95": 13.782335000000014,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "iterations": 3000,
+      "sql": {
+        "layout": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        },
+        "occupancy": {
+          "calls": 3000,
+          "rows": 0,
+          "totalMs": 57.45861400000003,
+          "meanMs": 0.019152871333333345,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 3001,
+          "rows": 360120,
+          "totalMs": 595.9529240000022,
+          "meanMs": 0.19858477974008737,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 3001,
+          "rows": 0,
+          "totalMs": 53.68837399999994,
+          "meanMs": 0.017890161279573456,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "showtimes": {
+          "p95": 9.662659999999997,
+          "baselineP95": 7.3249
+        },
+        "seatmap": {
+          "p95": 15.4451,
+          "baselineP95": 17.4798
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 0
+      }
+    },
+    {
+      "run": "run-2",
+      "scenario": "browse",
+      "directory": "run-2\\browse\\100",
+      "target": 100,
+      "achieved": 100.01666666666667,
+      "p95": 11.364264999999993,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "iterations": 6001,
+      "sql": {
+        "layout": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        },
+        "occupancy": {
+          "calls": 6001,
+          "rows": 0,
+          "totalMs": 108.72997400000018,
+          "meanMs": 0.018118642559573434,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 6001,
+          "rows": 720120,
+          "totalMs": 1114.936345000001,
+          "meanMs": 0.18579175887352126,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 6001,
+          "rows": 0,
+          "totalMs": 101.25411000000008,
+          "meanMs": 0.01687287285452426,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "showtimes": {
+          "p95": 7.8817,
+          "baselineP95": 5.4802,
+          "guardrail": 12.91785,
+          "passed": true
+        },
+        "seatmap": {
+          "p95": 12.7451,
+          "baselineP95": 14.6442,
+          "guardrail": 34.22254,
+          "passed": true
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 0
+      },
+      "layoutReductionPercent": 100.0,
+      "occupancyFreshReadVerified": true
+    },
+    {
+      "run": "run-2",
+      "scenario": "browse",
+      "directory": "run-2\\browse\\200",
+      "target": 200,
+      "achieved": 200.01666666666668,
+      "p95": 12.700020000000004,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "iterations": 12001,
+      "sql": {
+        "layout": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        },
+        "occupancy": {
+          "calls": 12001,
+          "rows": 0,
+          "totalMs": 182.26408000000043,
+          "meanMs": 0.0151874077160237,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 12000,
+          "rows": 1440000,
+          "totalMs": 2328.7784909999996,
+          "meanMs": 0.19406487424999996,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 12000,
+          "rows": 0,
+          "totalMs": 208.7162740000001,
+          "meanMs": 0.017393022833333344,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "showtimes": {
+          "p95": 10.3752,
+          "baselineP95": 6.467414999999997
+        },
+        "seatmap": {
+          "p95": 14.0826,
+          "baselineP95": 17.608354999999996
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 0
+      }
+    },
+    {
+      "run": "run-2",
+      "scenario": "browse",
+      "directory": "run-2\\browse\\400",
+      "target": 400,
+      "achieved": 393.3,
+      "p95": 419.68017499999996,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 403,
+      "exhausted": 0,
+      "reasons": [
+        "p95 > 200ms",
+        "dropped iterations"
+      ],
+      "status": "broke",
+      "iterations": 23598,
+      "sql": {
+        "layout": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        },
+        "occupancy": {
+          "calls": 23598,
+          "rows": 0,
+          "totalMs": 379.2053989999977,
+          "meanMs": 0.01606938719382989,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 24001,
+          "rows": 2880120,
+          "totalMs": 6096.3862229999995,
+          "meanMs": 0.2540055090621224,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 24001,
+          "rows": 0,
+          "totalMs": 436.9326189999991,
+          "meanMs": 0.018204767259697476,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "showtimes": {
+          "p95": 454.64991499999957,
+          "baselineP95": 104.0197
+        },
+        "seatmap": {
+          "p95": 378.8302199999995,
+          "baselineP95": 151.6293
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 0
+      }
+    },
+    {
+      "run": "run-2",
+      "scenario": "browse",
+      "directory": "run-2\\browse\\300",
+      "target": 300,
+      "achieved": 298.6,
+      "p95": 126.52129499999849,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 85,
+      "exhausted": 0,
+      "reasons": [
+        "dropped iterations"
+      ],
+      "status": "broke",
+      "iterations": 17916,
+      "sql": {
+        "layout": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        },
+        "occupancy": {
+          "calls": 17916,
+          "rows": 0,
+          "totalMs": 285.6391860000016,
+          "meanMs": 0.01594324547890163,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "baselineSql": null,
+      "endpoints": {
+        "showtimes": {
+          "p95": 145.93214999999998,
+          "baselineP95": null
+        },
+        "seatmap": {
+          "p95": 118.45015,
+          "baselineP95": null
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 0
+      }
+    },
+    {
+      "run": "run-2",
+      "scenario": "contention",
+      "directory": "run-2\\contention\\50",
+      "target": 50,
+      "achieved": 50.016666666666666,
+      "p95": 33.6147,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "iterations": 3001,
+      "sql": {
+        "layout": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        },
+        "occupancy": {
+          "calls": 1,
+          "rows": 0,
+          "totalMs": 0.028426,
+          "meanMs": 0.028426,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 1844,
+          "rows": 1844,
+          "totalMs": 138.98095399999983,
+          "meanMs": 0.07536928091106282,
+          "rowsPerCall": 1.0
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 3002,
+          "rows": 360240,
+          "totalMs": 570.151301,
+          "meanMs": 0.18992381778814124,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 1846,
+          "rows": 16815,
+          "totalMs": 249.60242099999968,
+          "meanMs": 0.13521257908992398,
+          "rowsPerCall": 9.108884073672806
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "hold": {
+          "p95": 33.6147,
+          "baselineP95": 32.1851
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 1833
+      },
+      "verification": {
+        "passed": true,
+        "showtimeId": "28ac0b63-3716-467a-ba1d-3f0c80a6fe5b",
+        "created": 10,
+        "abandoned": 0,
+        "conflicts": 2991,
+        "classified": 2991,
+        "rows": 10,
+        "distinct": 10
+      }
+    },
+    {
+      "run": "run-2",
+      "scenario": "contention",
+      "directory": "run-2\\contention\\100",
+      "target": 100,
+      "achieved": 100.01666666666667,
+      "p95": 30.3407,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "iterations": 6001,
+      "sql": {
+        "layout": {
+          "calls": 1,
+          "rows": 120,
+          "totalMs": 0.391814,
+          "meanMs": 0.391814,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 1,
+          "rows": 0,
+          "totalMs": 0.016921,
+          "meanMs": 0.016921,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 4238,
+          "rows": 4238,
+          "totalMs": 316.8332420000011,
+          "meanMs": 0.0747600854176501,
+          "rowsPerCall": 1.0
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 6002,
+          "rows": 720240,
+          "totalMs": 1132.0671730000017,
+          "meanMs": 0.1886149905031659,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 4239,
+          "rows": 38945,
+          "totalMs": 660.8061599999986,
+          "meanMs": 0.15588727530077817,
+          "rowsPerCall": 9.187308327435716
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "hold": {
+          "p95": 30.3407,
+          "baselineP95": 31.0925,
+          "guardrail": 36.72889,
+          "passed": true
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 4240
+      },
+      "layoutReductionPercent": 99.98333888703766,
+      "conflictRowReductionPercent": 89.11541918089614,
+      "verification": {
+        "passed": true,
+        "showtimeId": "56f42447-0a40-4e4c-b0c6-2e1d800a4cd8",
+        "created": 10,
+        "abandoned": 0,
+        "conflicts": 5991,
+        "classified": 5991,
+        "rows": 10,
+        "distinct": 10
+      }
+    },
+    {
+      "run": "run-2",
+      "scenario": "contention",
+      "directory": "run-2\\contention\\200",
+      "target": 200,
+      "achieved": 200.01666666666668,
+      "p95": 110.8996,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "iterations": 12001,
+      "sql": {
+        "layout": {
+          "calls": 1,
+          "rows": 120,
+          "totalMs": 0.304967,
+          "meanMs": 0.304967,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 1,
+          "rows": 0,
+          "totalMs": 0.11520599999999999,
+          "meanMs": 0.11520599999999999,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 9611,
+          "rows": 9611,
+          "totalMs": 710.4440530000024,
+          "meanMs": 0.07391988898137576,
+          "rowsPerCall": 1.0
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 12001,
+          "rows": 1440120,
+          "totalMs": 2391.041881000003,
+          "meanMs": 0.1992368870094161,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 9615,
+          "rows": 88655,
+          "totalMs": 2172.3162869999983,
+          "meanMs": 0.22592993104524164,
+          "rowsPerCall": 9.220488819552783
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "hold": {
+          "p95": 110.8996,
+          "baselineP95": 45.98213499999993
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 9568
+      },
+      "verification": {
+        "passed": true,
+        "showtimeId": "5df7d912-2f3a-4441-b938-5b2b448d0a96",
+        "created": 10,
+        "abandoned": 0,
+        "conflicts": 11991,
+        "classified": 11991,
+        "rows": 10,
+        "distinct": 10
+      }
+    },
+    {
+      "run": "run-2",
+      "scenario": "contention",
+      "directory": "run-2\\contention\\400",
+      "target": 400,
+      "achieved": 384.51666666666665,
+      "p95": 3073.46485,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 930,
+      "exhausted": 0,
+      "reasons": [
+        "p95 > 200ms",
+        "dropped iterations"
+      ],
+      "status": "broke",
+      "iterations": 23071,
+      "sql": {
+        "layout": {
+          "calls": 1,
+          "rows": 120,
+          "totalMs": 0.12542099999999998,
+          "meanMs": 0.12542099999999998,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 1,
+          "rows": 0,
+          "totalMs": 0.120381,
+          "meanMs": 0.120381,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 21603,
+          "rows": 21603,
+          "totalMs": 2183.6827619999904,
+          "meanMs": 0.10108238494653475,
+          "rowsPerCall": 1.0
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 18951,
+          "rows": 2274120,
+          "totalMs": 5464.434515000013,
+          "meanMs": 0.2883454443037313,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 17978,
+          "rows": 164754,
+          "totalMs": 7262.369705999974,
+          "meanMs": 0.40395871098008534,
+          "rowsPerCall": 9.164200689731894
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "hold": {
+          "p95": 3073.46485,
+          "baselineP95": 7955.794824999999
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 21540
+      },
+      "verification": {
+        "passed": true,
+        "showtimeId": "655cf9dc-a406-4dc1-90a3-2c5dd70ebf54",
+        "created": 10,
+        "abandoned": 0,
+        "conflicts": 23061,
+        "classified": 23061,
+        "rows": 10,
+        "distinct": 10
+      }
+    },
+    {
+      "run": "run-2",
+      "scenario": "contention",
+      "directory": "run-2\\contention\\300",
+      "target": 300,
+      "achieved": 300.01666666666665,
+      "p95": 825.1519,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [
+        "p95 > 200ms"
+      ],
+      "status": "broke",
+      "iterations": 18001,
+      "sql": {
+        "layout": {
+          "calls": 1,
+          "rows": 120,
+          "totalMs": 0.104572,
+          "meanMs": 0.104572,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 1,
+          "rows": 0,
+          "totalMs": 0.17180299999999998,
+          "meanMs": 0.17180299999999998,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 14229,
+          "rows": 14229,
+          "totalMs": 1274.7114809999982,
+          "meanMs": 0.08958545793801378,
+          "rowsPerCall": 1.0
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 17557,
+          "rows": 2106840,
+          "totalMs": 5144.750848000015,
+          "meanMs": 0.29303131787890957,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 14182,
+          "rows": 130772,
+          "totalMs": 6135.896616000026,
+          "meanMs": 0.43265382992525925,
+          "rowsPerCall": 9.220984346354534
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "hold": {
+          "p95": 825.1519,
+          "baselineP95": 2064.3802
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 14267
+      },
+      "verification": {
+        "passed": true,
+        "showtimeId": "67c3d7e4-84bd-420d-9ec2-86404a975d03",
+        "created": 10,
+        "abandoned": 0,
+        "conflicts": 17991,
+        "classified": 17991,
+        "rows": 10,
+        "distinct": 10
+      }
+    },
+    {
+      "run": "run-2",
+      "scenario": "race",
+      "directory": "run-2\\race\\50",
+      "target": 50,
+      "achieved": 50.016666666666666,
+      "p95": 63.3594,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "iterations": 3001,
+      "sql": {
+        "layout": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        },
+        "occupancy": {
+          "calls": 1,
+          "rows": 0,
+          "totalMs": 0.039146,
+          "meanMs": 0.039146,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 575,
+          "rows": 574,
+          "totalMs": 52.446857,
+          "meanMs": 0.09121192521739131,
+          "rowsPerCall": 0.9982608695652174
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 3002,
+          "rows": 360240,
+          "totalMs": 607.6527929999999,
+          "meanMs": 0.20241598700866084,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 440,
+          "rows": 444,
+          "totalMs": 59.51826999999998,
+          "meanMs": 0.1352687954545454,
+          "rowsPerCall": 1.009090909090909
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "hold": {
+          "p95": 63.3594,
+          "baselineP95": 44.4688
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 572
+      },
+      "verification": {
+        "passed": true,
+        "showtimeId": "a0e24462-850f-47a5-a874-651ec747fb4d",
+        "created": 2426,
+        "abandoned": 2426,
+        "conflicts": 575,
+        "classified": 575,
+        "rows": 0,
+        "distinct": 0
+      }
+    },
+    {
+      "run": "run-2",
+      "scenario": "race",
+      "directory": "run-2\\race\\100",
+      "target": 100,
+      "achieved": 100.01666666666667,
+      "p95": 45.6593,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "iterations": 6001,
+      "sql": {
+        "layout": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        },
+        "occupancy": {
+          "calls": 1,
+          "rows": 0,
+          "totalMs": 0.043679,
+          "meanMs": 0.043679,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 2964,
+          "rows": 2963,
+          "totalMs": 232.08511199999984,
+          "meanMs": 0.07830131983805663,
+          "rowsPerCall": 0.9996626180836707
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 6002,
+          "rows": 720240,
+          "totalMs": 1220.6929160000032,
+          "meanMs": 0.2033810256581145,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 3125,
+          "rows": 3272,
+          "totalMs": 441.00142799999844,
+          "meanMs": 0.1411204569599995,
+          "rowsPerCall": 1.04704
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "hold": {
+          "p95": 45.6593,
+          "baselineP95": 53.3815,
+          "guardrail": 66.04123350000008,
+          "passed": true
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 2930
+      },
+      "layoutReductionPercent": 100.0,
+      "verification": {
+        "passed": true,
+        "showtimeId": "a7e41365-a365-4120-a4d2-6fd578e606d7",
+        "created": 3037,
+        "abandoned": 3037,
+        "conflicts": 2964,
+        "classified": 2964,
+        "rows": 0,
+        "distinct": 0
+      }
+    },
+    {
+      "run": "run-2",
+      "scenario": "race",
+      "directory": "run-2\\race\\200",
+      "target": 200,
+      "achieved": 200,
+      "p95": 109.73967499999995,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "iterations": 12000,
+      "sql": {
+        "layout": {
+          "calls": 1,
+          "rows": 120,
+          "totalMs": 0.27040000000000003,
+          "meanMs": 0.27040000000000003,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 1,
+          "rows": 0,
+          "totalMs": 0.05795,
+          "meanMs": 0.05795,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 8356,
+          "rows": 8298,
+          "totalMs": 688.4055880000001,
+          "meanMs": 0.08238458449018671,
+          "rowsPerCall": 0.9930588798468166
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 12002,
+          "rows": 1440240,
+          "totalMs": 2729.0864869999937,
+          "meanMs": 0.22738597625395715,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 8774,
+          "rows": 9929,
+          "totalMs": 1392.4055829999986,
+          "meanMs": 0.1586967840209709,
+          "rowsPerCall": 1.131638933211762
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "hold": {
+          "p95": 109.73967499999995,
+          "baselineP95": 78.5061
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 8291
+      },
+      "verification": {
+        "passed": true,
+        "showtimeId": "ec3192f2-5873-4361-9406-3fb5f3d9be27",
+        "created": 3644,
+        "abandoned": 3644,
+        "conflicts": 8356,
+        "classified": 8356,
+        "rows": 0,
+        "distinct": 0
+      }
+    },
+    {
+      "run": "run-2",
+      "scenario": "race",
+      "directory": "run-2\\race\\400",
+      "target": 400,
+      "achieved": 357.85,
+      "p95": 5601.0491999999995,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 2529,
+      "exhausted": 0,
+      "reasons": [
+        "p95 > 200ms",
+        "dropped iterations",
+        "achieved < 95%"
+      ],
+      "status": "broke",
+      "iterations": 21471,
+      "sql": {
+        "layout": {
+          "calls": 1,
+          "rows": 120,
+          "totalMs": 0.109735,
+          "meanMs": 0.109735,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 1,
+          "rows": 0,
+          "totalMs": 0.03622,
+          "meanMs": 0.03622,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 21213,
+          "rows": 21134,
+          "totalMs": 2213.6445770000064,
+          "meanMs": 0.10435320685428777,
+          "rowsPerCall": 0.9962758685711592
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 17746,
+          "rows": 2129520,
+          "totalMs": 5521.638136999993,
+          "meanMs": 0.3111483228333141,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 17582,
+          "rows": 155187,
+          "totalMs": 6329.294795999982,
+          "meanMs": 0.3599871912182904,
+          "rowsPerCall": 8.826470253668525
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "hold": {
+          "p95": 5601.0491999999995,
+          "baselineP95": 8983.755379999999
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 21290
+      },
+      "verification": {
+        "passed": true,
+        "showtimeId": "00149d80-82e9-4194-b743-2e59a9043983",
+        "created": 258,
+        "abandoned": 258,
+        "conflicts": 21213,
+        "classified": 21213,
+        "rows": 0,
+        "distinct": 0
+      }
+    },
+    {
+      "run": "run-2",
+      "scenario": "race",
+      "directory": "run-2\\race\\300",
+      "target": 300,
+      "achieved": 296.25,
+      "p95": 1919.2395499999977,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 226,
+      "exhausted": 0,
+      "reasons": [
+        "p95 > 200ms",
+        "dropped iterations"
+      ],
+      "status": "broke",
+      "iterations": 17775,
+      "sql": {
+        "layout": {
+          "calls": 1,
+          "rows": 120,
+          "totalMs": 0.195467,
+          "meanMs": 0.195467,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 1,
+          "rows": 0,
+          "totalMs": 0.180937,
+          "meanMs": 0.180937,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 14671,
+          "rows": 14293,
+          "totalMs": 1426.3688899999902,
+          "meanMs": 0.097223699134346,
+          "rowsPerCall": 0.9742348851475701
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 16472,
+          "rows": 1976640,
+          "totalMs": 4744.469771,
+          "meanMs": 0.28803240474745023,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 16189,
+          "rows": 149115,
+          "totalMs": 7030.42398900001,
+          "meanMs": 0.4342716652665396,
+          "rowsPerCall": 9.210883933535117
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "hold": {
+          "p95": 1919.2395499999977,
+          "baselineP95": 5665.2581
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 14575
+      },
+      "verification": {
+        "passed": true,
+        "showtimeId": "01721e01-1ffe-4252-8f7d-fe6f00af5e96",
+        "created": 3104,
+        "abandoned": 3104,
+        "conflicts": 14671,
+        "classified": 14671,
+        "rows": 0,
+        "distinct": 0
+      }
+    },
+    {
+      "run": "run-2",
+      "scenario": "book",
+      "directory": "run-2\\book\\50",
+      "target": 50,
+      "achieved": 49.88333333333333,
+      "p95": 43.99925,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 7,
+      "exhausted": 0,
+      "reasons": [
+        "dropped iterations"
+      ],
+      "status": "broke",
+      "iterations": 2993,
+      "sql": {
+        "layout": {
+          "calls": 1,
+          "rows": 120,
+          "totalMs": 0.190347,
+          "meanMs": 0.190347,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 12,
+          "rows": 0,
+          "totalMs": 2.015414,
+          "meanMs": 0.16795116666666665,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "baselineSql": {
+        "layout": {
+          "calls": 3013,
+          "rows": 361560,
+          "totalMs": 608.014959000002,
+          "meanMs": 0.20179719847328312,
+          "rowsPerCall": 120.0
+        },
+        "occupancy": {
+          "calls": 12,
+          "rows": 0,
+          "totalMs": 2.883755,
+          "meanMs": 0.24031291666666665,
+          "rowsPerCall": 0.0
+        },
+        "requestedSeats": {
+          "calls": 0,
+          "rows": 0,
+          "totalMs": 0,
+          "meanMs": null,
+          "rowsPerCall": null
+        }
+      },
+      "endpoints": {
+        "hold": {
+          "p95": 59.75886000000001,
+          "baselineP95": 38.0309
+        },
+        "payment": {
+          "p95": 26.87590000000001,
+          "baselineP95": 20.6292
+        }
+      },
+      "database": {
+        "deadlocks": 0,
+        "rollbacks": 0
+      }
+    }
+  ],
+  "priorA4Summary": {
+    "tests": {
+      "tests": 148,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "steps": 33,
+    "requests": 444436,
+    "warmupRequests": 35997,
+    "warmups": [
+      {
+        "run": "run-1",
+        "scenario": "browse",
+        "rate": 50,
+        "achieved": 50.0,
+        "rps": 100.0,
+        "p50": 5.5417,
+        "p95": 15.387490000000001,
+        "p99": 31.53382500000008,
+        "errors": 0,
+        "checks": 1,
+        "dropped": 0,
+        "exhausted": 0,
+        "busy": 0,
+        "reasons": [],
+        "status": "held"
+      },
+      {
+        "run": "run-1",
+        "scenario": "contention",
+        "rate": 50,
+        "achieved": 49.9,
+        "rps": 49.9,
+        "p50": 18.3641,
+        "p95": 118.4096999999999,
+        "p99": 684.1736990000009,
+        "errors": 0,
+        "checks": 1,
+        "dropped": 6,
+        "exhausted": 0,
+        "busy": 0,
+        "reasons": [
+          "dropped iterations"
+        ],
+        "status": "broke"
+      },
+      {
+        "run": "run-1",
+        "scenario": "race",
+        "rate": 50,
+        "achieved": 50.0,
+        "rps": 50.0,
+        "p50": 17.676250000000003,
+        "p95": 58.48837999999987,
+        "p99": 180.73418699999996,
+        "errors": 0,
+        "checks": 1,
+        "dropped": 0,
+        "exhausted": 0,
+        "busy": 0,
+        "reasons": [],
+        "status": "held"
+      },
+      {
+        "run": "run-1",
+        "scenario": "book",
+        "rate": 50,
+        "achieved": 50.0,
+        "rps": 100.0,
+        "p50": 15.155899999999999,
+        "p95": 62.69433500000002,
+        "p99": 138.5763980000003,
+        "errors": 0,
+        "checks": 1,
+        "dropped": 0,
+        "exhausted": 0,
+        "busy": 0,
+        "reasons": [],
+        "status": "held"
+      },
+      {
+        "run": "run-2",
+        "scenario": "browse",
+        "rate": 50,
+        "achieved": 50.0,
+        "rps": 100.0,
+        "p50": 5.5206,
+        "p95": 52.17961500000004,
+        "p99": 375.37290900000244,
+        "errors": 0,
+        "checks": 1,
+        "dropped": 0,
+        "exhausted": 0,
+        "busy": 0,
+        "reasons": [],
+        "status": "held"
+      },
+      {
+        "run": "run-2",
+        "scenario": "contention",
+        "rate": 50,
+        "achieved": 50.016666666666666,
+        "rps": 50.016666666666666,
+        "p50": 15.8195,
+        "p95": 88.3612,
+        "p99": 588.273,
+        "errors": 0,
+        "checks": 1,
+        "dropped": 0,
+        "exhausted": 0,
+        "busy": 0,
+        "reasons": [],
+        "status": "held"
+      },
+      {
+        "run": "run-2",
+        "scenario": "race",
+        "rate": 50,
+        "achieved": 50.0,
+        "rps": 50.0,
+        "p50": 16.542749999999998,
+        "p95": 42.128399999999985,
+        "p99": 98.86685999999978,
+        "errors": 0,
+        "checks": 1,
+        "dropped": 0,
+        "exhausted": 0,
+        "busy": 0,
+        "reasons": [],
+        "status": "held"
+      },
+      {
+        "run": "run-2",
+        "scenario": "book",
+        "rate": 50,
+        "achieved": 50.016666666666666,
+        "rps": 100.03333333333333,
+        "p50": 14.2875,
+        "p95": 45.2464,
+        "p99": 114.14441299999996,
+        "errors": 0,
+        "checks": 1,
+        "dropped": 0,
+        "exhausted": 0,
+        "busy": 0,
+        "reasons": [],
+        "status": "held"
+      }
+    ],
+    "baselineSteps": 37,
+    "baselineSqlChecks": 18,
+    "sqlChecks": 16,
+    "bookChecks": [
+      {
+        "run": "run-1",
+        "passed": true,
+        "held": 26899,
+        "paid": 26899,
+        "bookings": 26899,
+        "confirmed": 26899,
+        "pending": 0,
+        "seats": 26899,
+        "duplicateGroups": 0,
+        "partialBookings": 0,
+        "priceMismatches": 0,
+        "scope": "Book customers 1-2000 including warm-up and every capacity step; duplicates/partial bookings checked globally"
+      },
+      {
+        "run": "run-2",
+        "passed": true,
+        "held": 16502,
+        "paid": 16502,
+        "bookings": 16502,
+        "confirmed": 16502,
+        "pending": 0,
+        "seats": 16502,
+        "duplicateGroups": 0,
+        "partialBookings": 0,
+        "priceMismatches": 0,
+        "scope": "Book customers 1-2000 including warm-up and every capacity step; duplicates/partial bookings checked globally"
+      }
+    ],
+    "capacities": [
+      {
+        "run": "run-1",
+        "scenario": "browse",
+        "baselineTarget": 200,
+        "target": 300,
+        "achieved": 300.01666666666665,
+        "p95": 105.45275999999997,
+        "atCap": false
+      },
+      {
+        "run": "run-1",
+        "scenario": "contention",
+        "baselineTarget": 150,
+        "target": 150,
+        "achieved": 150.03333333333333,
+        "p95": 87.31562999999996,
+        "atCap": false
+      },
+      {
+        "run": "run-1",
+        "scenario": "race",
+        "baselineTarget": 150,
+        "target": 100,
+        "achieved": 100,
+        "p95": 98.24822,
+        "atCap": false
+      },
+      {
+        "run": "run-1",
+        "scenario": "book",
+        "baselineTarget": 100,
+        "target": 100,
+        "achieved": 100,
+        "p95": 134.09403999999998,
+        "atCap": false
+      },
+      {
+        "run": "run-2",
+        "scenario": "browse",
+        "baselineTarget": 400,
+        "target": 300,
+        "achieved": 300,
+        "p95": 136.23685499999942,
+        "atCap": false
+      },
+      {
+        "run": "run-2",
+        "scenario": "contention",
+        "baselineTarget": 200,
+        "target": 100,
+        "achieved": 100.01666666666667,
+        "p95": 68.5794,
+        "atCap": false
+      },
+      {
+        "run": "run-2",
+        "scenario": "race",
+        "baselineTarget": 200,
+        "target": 150,
+        "achieved": 150,
+        "p95": 187.94319499999995,
+        "atCap": false
+      },
+      {
+        "run": "run-2",
+        "scenario": "book",
+        "baselineTarget": 150,
+        "target": 75,
+        "achieved": 75,
+        "p95": 72.35759499999989,
+        "atCap": false
+      }
+    ],
+    "p95GuardrailPassed": false,
+    "commonLoadComplete": true,
+    "layoutGoalPassed": true,
+    "conflictGoalPassed": true,
+    "minimumLayoutReductionPercent": 99.98333611064822,
+    "minimumConflictRowReductionPercent": 89.11541918089614,
+    "commonLoadChecksPassed": false,
+    "allStepChecks100Percent": true,
+    "allStepUnexpectedErrorsZero": true,
+    "totalDropped": 7714,
+    "deadlocks": 0,
+    "resources": {
+      "java.exe": {
+        "samples": 805,
+        "meanCpuAffinityPercent": 16.61108707366151,
+        "peakCpuAffinityPercent": 56.415934357150725,
+        "peakWorkingSetMB": 787.28515625
+      },
+      "k6.exe": {
+        "samples": 770,
+        "meanCpuAffinityPercent": 6.890124490945167,
+        "peakCpuAffinityPercent": 55.22302619363778,
+        "peakWorkingSetMB": 4512.9140625
+      }
+    }
+  },
+  "limitations": [
+    "Adaptive prior load differs",
+    "Shared machine, two repetitions",
+    "run-2/book/100 not measured",
+    "148 tests inherited, not rerun",
+    "No native CPU/RAM measurements in F1"
+  ]
+}

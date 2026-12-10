@@ -13,4 +13,6 @@ public interface AccountRepository {
 
 	/** @throws EmailTakenException if the email is already taken */
 	Account save(Account account);
+
+    default Account register(Account account) { return save(account); }
 }

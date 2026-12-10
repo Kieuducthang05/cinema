@@ -15,6 +15,11 @@ public interface BookingRepository {
 	/** The Customer's Pending Booking whose Hold is still running at {@code now}. */
 	Optional<Booking> findLivePending(UUID customerId, Instant now);
 
+	/** Only the id is needed by the pre-insert guard; adapters may avoid loading the Booking's Seats. */
+	default Optional<UUID> findLivePendingId(UUID customerId, Instant now) {
+		return findLivePending(customerId, now).map(Booking::id);
+	}
+
 	/**
 	 * Inserts a new Booking after expiring, in the same transaction, the lapsed Holds (as of {@code now}) on its
 	 * Seats and the Customer's own lapsed Pending Booking (releasing their seat occupancy while keeping history).

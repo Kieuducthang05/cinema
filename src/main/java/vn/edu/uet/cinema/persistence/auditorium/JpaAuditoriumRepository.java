@@ -5,6 +5,7 @@ import static vn.edu.uet.cinema.persistence.ConstraintViolations.hasConstraint;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,9 +18,11 @@ import vn.edu.uet.cinema.business.auditorium.AuditoriumRepository;
 class JpaAuditoriumRepository implements AuditoriumRepository {
 
 	private final AuditoriumEntityRepository jpa;
+	private final ApplicationEventPublisher events;
 
-	JpaAuditoriumRepository(AuditoriumEntityRepository jpa) {
+	JpaAuditoriumRepository(AuditoriumEntityRepository jpa, ApplicationEventPublisher events) {
 		this.jpa = jpa;
+		this.events = events;
 	}
 
 	@Override
@@ -48,7 +51,9 @@ class JpaAuditoriumRepository implements AuditoriumRepository {
 	@Transactional
 	public Auditorium save(Auditorium auditorium) {
 		try {
-			return jpa.saveAndFlush(AuditoriumEntity.from(auditorium)).toAuditorium();
+			Auditorium saved = jpa.saveAndFlush(AuditoriumEntity.from(auditorium)).toAuditorium();
+			events.publishEvent(new SeatLayoutChanged(saved.id()));
+			return saved;
 		} catch (DataIntegrityViolationException e) {
 			if (hasConstraint(e, "uq_auditorium_cinema_name")) {
 				throw new AuditoriumNameTakenException();
@@ -63,6 +68,7 @@ class JpaAuditoriumRepository implements AuditoriumRepository {
 		try {
 			jpa.deleteById(id);
 			jpa.flush();
+			events.publishEvent(new SeatLayoutChanged(id));
 		} catch (DataIntegrityViolationException e) {
 			if (hasConstraint(e, "fk_showtime_auditorium")) {
 				throw new ConflictException("Auditorium has Showtimes");

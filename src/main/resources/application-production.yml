@@ -1,0 +1,8 @@
+# Production requires an external SMTP service and a stable independent encryption key.
+spring:
+  mail:
+    host: ${SMTP_HOST}
+app:
+  email:
+    delivery: smtp
+    outbox-key: ${EMAIL_OUTBOX_KEY}

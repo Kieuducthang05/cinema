@@ -45,7 +45,7 @@ class JpaShowtimeRepository implements ShowtimeRepository {
 
 	@Override
 	public Optional<Showtime> findById(UUID id) {
-		return jpa.findById(id).map(ShowtimeEntity::toShowtime);
+		return jpa.findSnapshotById(id).map(ShowtimeEntity::toShowtime);
 	}
 
 	@Override

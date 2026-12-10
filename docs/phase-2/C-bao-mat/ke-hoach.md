@@ -4,6 +4,18 @@
 
 Thêm hạn mức gọi API, hạn mức tạo Hold và xác minh email trước khi đặt. Rate limit đếm các request vào API. Quota Hold đếm các lượt giữ ghế tạo thành công. Hai giới hạn cần được kiểm thử độc lập.
 
+## Trình tự triển khai
+
+Nhánh tích hợp của phần C trên origin là `phase2-c`. Thực hiện C1 → C2 → C3 theo thứ tự dưới đây. Sau mỗi mốc, chạy các ca tương ứng, cập nhật báo cáo và bảng nghiệm thu, rồi commit và push lên nhánh trước khi chuyển sang mốc sau.
+
+| Mốc | Công việc | Điều kiện hoàn thành |
+| --- | --- | --- |
+| C1 | Giới hạn theo email, IP và JWT cho login, tạo booking và chuẩn bị bộ đếm riêng cho resend. | CT-01–CT-03 kiểm tra vượt ngưỡng, dùng chung IP, qua cửa sổ, header giả và request đồng thời. Nối route resend trong C3. |
+| C2 | Thêm lịch sử Hold độc lập với booking và khóa account trong giao dịch hiện có. | CT-04–CT-05 trên PostgreSQL kiểm tra tạo, bỏ, hết hạn, tranh chấp và rollback. Đối chiếu lại transaction và số migration khi tích hợp B2. |
+| C3 | Xác minh email qua token dùng một lần, hàng đợi gửi bền vững và adapter mail; kiểm tra xác minh khi tạo Hold mới. | CT-06–CT-08 trên PostgreSQL và HTTP, bổ sung seed và OpenAPI, chạy toàn bộ `mvn verify`. |
+
+Tại thời điểm lập kế hoạch, `origin/phase2-b` còn ở commit tài liệu chung `17e6b66`. C2 và C3 triển khai, kiểm thử trên giao dịch hiện có của phần C. Khi B2 có mã, dùng [thứ tự khóa và ranh giới giao dịch đã thống nhất](../07-quyet-dinh-chung-ac-b.md#5-transaction-và-thứ-tự-khóa) để ghép và chạy lại các ca liên quan trên nhánh tích hợp.
+
 ## C1 · Rate limit đăng nhập và đặt vé
 
 | Route | Bộ đếm | Ngưỡng khởi đầu để nghiệm thu |

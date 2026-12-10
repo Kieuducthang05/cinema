@@ -1,5 +1,13 @@
 # Merged over src/main/resources/application.yml for tests only.
 app:
+  security:
+    rate:
+      enabled: false
+    hold:
+      quota-enabled: false
+      verification-required: false
+  email:
+    worker-enabled: false
   admin:
     password: admin12345
   jwt:

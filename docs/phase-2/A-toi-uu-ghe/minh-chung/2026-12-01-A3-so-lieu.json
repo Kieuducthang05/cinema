@@ -1,0 +1,368 @@
+{
+  "measuredCommit": "819aea9e921dd4e9b513c5d26277a1f0b1303207",
+  "environment": {
+    "started": "2026-12-01T15:27:13.466Z",
+    "commit": "819aea9e921dd4e9b513c5d26277a1f0b1303207",
+    "seedSha256": "d07c5705af0822194d9d61e9acd76e94b8263ec9d69197c474f0b2b079627fa4",
+    "jarSha256": "9b62fe076b4c3ade2fb7bdb910fae1bcc36afce3d7cc16cb0567389172ffe3a9",
+    "node": "v22.14.0",
+    "k6": "k6.exe v2.3.0 (commit/e088784614, go1.26.8, windows/amd64)",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+    "logicalCpus": 12,
+    "memoryBytes": 16674521088,
+    "platform": "win32",
+    "release": "10.0.26200",
+    "maxRate": 100,
+    "duration": 60,
+    "repeats": 2,
+    "container": "cinema-a3-baseline",
+    "scenarios": [
+      "browse",
+      "contention"
+    ],
+    "measurement": "A3",
+    "javaAffinity": "logical CPUs 0-3 (mask 15)",
+    "k6Affinity": "logical CPUs 4-5 (mask 48)",
+    "postgres": "postgres:17-alpine, 2 CPU quota, 1536m RAM",
+    "javaHeap": "512m-1536m, ActiveProcessorCount=4",
+    "hikariMax": 10,
+    "instrumentation": "copied k6 scripts under target; endpoint tags and summary submetrics only",
+    "backgroundContainers": "banking-qa-m7-backend-1 digitalbanking-backend:passcode-qa-c1092cc\nbanking-qa-m6-browser-backend-1 digitalbanking-backend:0.1.0-SNAPSHOT\nbanking-qa-m6-browser-postgres-1 postgres:16-alpine\nbanking-qa-m6-browser-sms-1 python:3.12-alpine\nbanking-qa-m7-postgres-1 postgres:16-alpine\nbanking-qa-m7-sms-1 python:3.12-alpine\nbanking-qa-m5-backend-1 871b2e7e12e8\nbanking-qa-m5-postgres-1 postgres:16-alpine\ndigitalbanking-backend-postgres-1 postgres:16-alpine\ncloude-postgres-1 postgres:16",
+    "postgresVersion": "PostgreSQL 17.11 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit",
+    "postgresImage": "sha256:18cfe3ef5e6815560c98237d6216d1e5119702fb0f3894c8785dd58b8bbe5d73",
+    "snapshotSha256": "d1165e9d2ddfcc15ea7e117aee3a24acdba2025cc8747d01e638f4aba79fc613",
+    "finished": "2026-12-01T15:41:56.893Z"
+  },
+  "inputSnapshot": {
+    "file": "input-seed-snapshot.sql",
+    "sha256": "d7a5134a39d182d6d7e15291947b8e0bce3ee93228fa4e8d740a71eef12fba77",
+    "source": "A1 2026-11-30T20-39-28-199Z/seed-snapshot.sql",
+    "purpose": "Snapshot restored before A3 run-1; output dump has its own checksum"
+  },
+  "independentCheck": {
+    "tests": {
+      "tests": 148,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "steps": 8,
+    "requests": 54011,
+    "sqlChecks": 4,
+    "p95GuardrailPassed": true,
+    "finalDatabase": {
+      "expectedRemainingBookingsAndSeats": 30,
+      "remainingBookings": 30,
+      "remainingSeats": 30,
+      "duplicateGroups": 0,
+      "partialBookings": 0,
+      "passed": true
+    }
+  },
+  "results": [
+    {
+      "run": "run-1",
+      "scenario": "browse",
+      "directory": "run-1\\browse\\50",
+      "target": 50,
+      "achieved": 50.016666666666666,
+      "p95": 12.764824999999995,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "layout": {
+        "calls": 0,
+        "rows": 0,
+        "totalMs": 0
+      },
+      "baselineLayout": {
+        "calls": 3001,
+        "rows": 360120,
+        "totalMs": 553.5968289999989
+      },
+      "iterations": 3001,
+      "baselineIterations": 3001,
+      "layoutReductionPercent": 100.0,
+      "endpoints": {
+        "showtimes": {
+          "p95": 9.1887,
+          "baselineP95": 13.9,
+          "guardrail": 15.290000000000001,
+          "passed": true
+        },
+        "seatmap": {
+          "p95": 14.8172,
+          "baselineP95": 28.8496,
+          "guardrail": 31.734560000000002,
+          "passed": true
+        }
+      }
+    },
+    {
+      "run": "run-1",
+      "scenario": "browse",
+      "directory": "run-1\\browse\\100",
+      "target": 100,
+      "achieved": 100.01666666666667,
+      "p95": 10.534379999999997,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "layout": {
+        "calls": 0,
+        "rows": 0,
+        "totalMs": 0
+      },
+      "baselineLayout": {
+        "calls": 6001,
+        "rows": 720120,
+        "totalMs": 1104.7771629999988
+      },
+      "iterations": 6001,
+      "baselineIterations": 6001,
+      "layoutReductionPercent": 100.0,
+      "endpoints": {
+        "showtimes": {
+          "p95": 7.4699,
+          "baselineP95": 11.7435,
+          "guardrail": 12.91785,
+          "passed": true
+        },
+        "seatmap": {
+          "p95": 12.0608,
+          "baselineP95": 31.1114,
+          "guardrail": 34.22254,
+          "passed": true
+        }
+      }
+    },
+    {
+      "run": "run-1",
+      "scenario": "contention",
+      "directory": "run-1\\contention\\50",
+      "target": 50,
+      "achieved": 50,
+      "p95": 33.895465,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "layout": {
+        "calls": 0,
+        "rows": 0,
+        "totalMs": 0
+      },
+      "baselineLayout": {
+        "calls": 3002,
+        "rows": 360240,
+        "totalMs": 595.7602180000009
+      },
+      "iterations": 3000,
+      "baselineIterations": 3001,
+      "layoutReductionPercent": 100.0,
+      "endpoints": {
+        "hold": {
+          "p95": 33.895465,
+          "baselineP95": 31.7283,
+          "guardrail": 35.40361,
+          "passed": true
+        }
+      }
+    },
+    {
+      "run": "run-1",
+      "scenario": "contention",
+      "directory": "run-1\\contention\\100",
+      "target": 100,
+      "achieved": 100.01666666666667,
+      "p95": 26.84,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "layout": {
+        "calls": 0,
+        "rows": 0,
+        "totalMs": 0
+      },
+      "baselineLayout": {
+        "calls": 6002,
+        "rows": 720240,
+        "totalMs": 1144.7197790000012
+      },
+      "iterations": 6001,
+      "baselineIterations": 6001,
+      "layoutReductionPercent": 100.0,
+      "endpoints": {
+        "hold": {
+          "p95": 26.84,
+          "baselineP95": 33.3899,
+          "guardrail": 36.72889,
+          "passed": true
+        }
+      }
+    },
+    {
+      "run": "run-2",
+      "scenario": "browse",
+      "directory": "run-2\\browse\\50",
+      "target": 50,
+      "achieved": 50.016666666666666,
+      "p95": 11.517584999999999,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "layout": {
+        "calls": 0,
+        "rows": 0,
+        "totalMs": 0
+      },
+      "baselineLayout": {
+        "calls": 3001,
+        "rows": 360120,
+        "totalMs": 595.9529240000022
+      },
+      "iterations": 3001,
+      "baselineIterations": 3001,
+      "layoutReductionPercent": 100.0,
+      "endpoints": {
+        "showtimes": {
+          "p95": 8.1118,
+          "baselineP95": 7.3249,
+          "guardrail": 15.290000000000001,
+          "passed": true
+        },
+        "seatmap": {
+          "p95": 13.1464,
+          "baselineP95": 17.4798,
+          "guardrail": 31.734560000000002,
+          "passed": true
+        }
+      }
+    },
+    {
+      "run": "run-2",
+      "scenario": "browse",
+      "directory": "run-2\\browse\\100",
+      "target": 100,
+      "achieved": 100.01666666666667,
+      "p95": 10.414245,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "layout": {
+        "calls": 0,
+        "rows": 0,
+        "totalMs": 0
+      },
+      "baselineLayout": {
+        "calls": 6001,
+        "rows": 720120,
+        "totalMs": 1114.936345000001
+      },
+      "iterations": 6001,
+      "baselineIterations": 6001,
+      "layoutReductionPercent": 100.0,
+      "endpoints": {
+        "showtimes": {
+          "p95": 7.6383,
+          "baselineP95": 5.4802,
+          "guardrail": 12.91785,
+          "passed": true
+        },
+        "seatmap": {
+          "p95": 11.9042,
+          "baselineP95": 14.6442,
+          "guardrail": 34.22254,
+          "passed": true
+        }
+      }
+    },
+    {
+      "run": "run-2",
+      "scenario": "contention",
+      "directory": "run-2\\contention\\50",
+      "target": 50,
+      "achieved": 50.016666666666666,
+      "p95": 32.1495,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "layout": {
+        "calls": 0,
+        "rows": 0,
+        "totalMs": 0
+      },
+      "baselineLayout": {
+        "calls": 3002,
+        "rows": 360240,
+        "totalMs": 570.151301
+      },
+      "iterations": 3001,
+      "baselineIterations": 3001,
+      "layoutReductionPercent": 100.0,
+      "endpoints": {
+        "hold": {
+          "p95": 32.1495,
+          "baselineP95": 32.1851,
+          "guardrail": 35.40361,
+          "passed": true
+        }
+      }
+    },
+    {
+      "run": "run-2",
+      "scenario": "contention",
+      "directory": "run-2\\contention\\100",
+      "target": 100,
+      "achieved": 100.01666666666667,
+      "p95": 27.8362,
+      "errors": 0,
+      "checks": 1,
+      "dropped": 0,
+      "exhausted": 0,
+      "reasons": [],
+      "status": "held",
+      "layout": {
+        "calls": 0,
+        "rows": 0,
+        "totalMs": 0
+      },
+      "baselineLayout": {
+        "calls": 6002,
+        "rows": 720240,
+        "totalMs": 1132.0671730000017
+      },
+      "iterations": 6001,
+      "baselineIterations": 6001,
+      "layoutReductionPercent": 100.0,
+      "endpoints": {
+        "hold": {
+          "p95": 27.8362,
+          "baselineP95": 31.0925,
+          "guardrail": 36.72889,
+          "passed": true
+        }
+      }
+    }
+  ]
+}

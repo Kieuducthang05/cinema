@@ -1,0 +1,11 @@
+spring:
+  mail:
+    host: localhost
+    port: 1025
+    properties:
+      mail.smtp.starttls.enable: false
+      mail.smtp.starttls.required: false
+
+app:
+  email:
+    delivery: smtp

@@ -1,5 +1,7 @@
 <div align="center">
 
+**Pha 2 · phần C:** tạo Hold mới yêu cầu xác minh email; login, đặt vé và resend có rate limit, Hold thành công có quota. Xem [cấu hình và kiểm thử C](docs/phase-2/C-bao-mat/van-hanh-va-kiem-thu.md).
+
 # Cinema Booking API
 
 [English](README.md) | Tiếng Việt

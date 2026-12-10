@@ -33,9 +33,13 @@ import vn.edu.uet.cinema.config.OpenApiConfig;
 class BookingController {
 
 	private final BookingService bookings;
-	private final Clock clock;
+    private final vn.edu.uet.cinema.business.security.EmailVerification verification;
+    private final boolean verificationRequired;
+    private final java.time.Clock clock;
 
-	BookingController(BookingService bookings, Clock clock) {
+	BookingController(BookingService bookings, vn.edu.uet.cinema.business.security.EmailVerification verification,
+        @org.springframework.beans.factory.annotation.Value("${app.security.hold.verification-required:true}") boolean verificationRequired, java.time.Clock clock) {
+        this.verification=verification;this.verificationRequired=verificationRequired;
 		this.bookings = bookings;
 		this.clock = clock;
 	}
@@ -44,11 +48,12 @@ class BookingController {
 	@Operation(summary = "Book seats", description = "Creates a 10-minute Pending hold for 1–8 unique seats in a future, "
 		+ "non-cancelled showtime. Customers can have at most one live Pending booking; taken seats, cancelled/started "
 		+ "showtimes, or an existing hold cause 409. Duplicate IDs or seats outside its auditorium are 400; an unknown "
-		+ "showtime is 404. Requires CUSTOMER.")
+		+ "showtime is 404. Requires CUSTOMER. Email verification is required for new holds; request limits and successful Hold quota return 429 with Retry-After.")
 	@ResponseStatus(HttpStatus.CREATED)
 	@SecurityRequirement(name = OpenApiConfig.BEARER_AUTH)
 	BookingResponse book(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody BookingRequest request) {
 		Instant now = clock.instant();
+		if(verificationRequired && verification.verifiedAt(customerId(jwt))==null) throw new vn.edu.uet.cinema.business.security.EmailNotVerifiedException();
 		return BookingResponse.from(bookings.book(customerId(jwt), request.showtimeId(), request.seatIds(), now), now);
 	}
 

@@ -45,19 +45,20 @@ public class SecurityConfig {
 		"/api/showtimes/**"};
 
 	@Bean
-	SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+	SecurityFilterChain securityFilterChain(HttpSecurity http, vn.edu.uet.cinema.business.security.RequestLimiter limiter) throws Exception {
 		AuthenticationEntryPoint unauthorized = problemJson(new BearerTokenAuthenticationEntryPoint());
 		AccessDeniedHandler forbidden = problemJson(new BearerTokenAccessDeniedHandler());
 		return http
 			.csrf(csrf -> csrf.disable())
 			.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-			.authorizeHttpRequests(auth -> auth
+			.addFilterAfter(new vn.edu.uet.cinema.api.SecurityRateFilter(limiter), org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter.class)
+            .authorizeHttpRequests(auth -> auth
 				.requestMatchers("/api/auth/**", "/error", "/actuator/health", "/swagger-ui.html", "/swagger-ui/**",
 					"/v3/api-docs/**", "/v3/api-docs.yaml").permitAll()
 				.requestMatchers(POST, "/api/payments/webhook/**").permitAll()
 				.requestMatchers(GET, CATALOGUE).permitAll()
 				.requestMatchers(CATALOGUE).hasRole("ADMIN")
-				.requestMatchers("/api/bookings/**").hasRole("CUSTOMER")
+				.requestMatchers("/api/bookings/**", "/api/me/email-verification/resend").hasRole("CUSTOMER")
 				.requestMatchers("/actuator/metrics/**").hasRole("ADMIN")
 				.anyRequest().authenticated())
 			.exceptionHandling(ex -> ex.authenticationEntryPoint(unauthorized).accessDeniedHandler(forbidden))

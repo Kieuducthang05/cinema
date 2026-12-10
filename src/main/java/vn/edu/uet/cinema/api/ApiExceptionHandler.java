@@ -207,6 +207,20 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 			HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE, RequestAttributes.SCOPE_REQUEST));
 	}
 
+    @ExceptionHandler
+    ResponseEntity<ProblemDetail> limited(vn.edu.uet.cinema.business.security.RateLimitException e) {
+        ProblemDetail p=ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS,e.getMessage());p.setProperty("code",e.code());
+        return ResponseEntity.status(429).header("Retry-After",Long.toString(e.retryAfter())).body(p);
+    }
+    @ExceptionHandler
+    ProblemDetail unverified(vn.edu.uet.cinema.business.security.EmailNotVerifiedException e) {
+        ProblemDetail p=ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN,e.getMessage());p.setProperty("code","EMAIL_NOT_VERIFIED");return p;
+    }
+    @ExceptionHandler
+    ProblemDetail invalidVerification(vn.edu.uet.cinema.business.security.InvalidVerificationException e) {
+        ProblemDetail p=ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,e.getMessage());p.setProperty("code","INVALID_VERIFICATION_TOKEN");return p;
+    }
+
 	record ValidationError(String field, String message) {
 	}
 

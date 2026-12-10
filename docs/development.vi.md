@@ -1,5 +1,7 @@
 # Hướng dẫn phát triển
 
+**Cập nhật C:** sau đăng ký/login cần xác minh email trước khi tạo Hold. Dev/test có bộ gửi mail trong RAM; dùng adapter SMTP để nhận mail thật. Xem [hướng dẫn C](phase-2/C-bao-mat/van-hanh-va-kiem-thu.md) về endpoint, cấu hình, outbox và profile production/benchmark.
+
 [English](development.md) | Tiếng Việt
 
 Cách chạy nhanh bằng Docker Compose nằm trong [README](../README.vi.md#bắt-đầu).

@@ -39,7 +39,7 @@ class ShowtimeServiceTest {
 	private final AuditoriumService auditoriums = new AuditoriumService(
 		new CinemaService(new InMemoryCinemas(), auditoriumRows), auditoriumRows, repository);
 	private final ShowtimeService service = new ShowtimeService(movies, auditoriums, repository,
-		new InMemorySeatOccupancy(new InMemoryBookings(repository)));
+		new InMemorySeatOccupancy(new InMemoryBookings(repository)), id -> auditoriums.get(id).seats());
 
 	private final UUID auditoriumId = auditoriumRows.save(new Auditorium(UUID.randomUUID(), UUID.randomUUID(), "Hall",
 		1, 1, List.of())).id();

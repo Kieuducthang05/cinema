@@ -52,6 +52,7 @@ class BookingPersistenceTest {
 	@Autowired CinemaService cinemas;
 	@Autowired AuditoriumService auditoriums;
 	@Autowired ShowtimeService showtimes;
+	@Autowired BookingEntityRepository entities;
 
 	private final Instant now = Instant.now();
 
@@ -195,6 +196,7 @@ class BookingPersistenceTest {
 			assertThat(saved.totalPrice()).isEqualTo(abandoned.totalPrice());
 		});
 		assertThat(occupancy.statuses(showtimeId, now)).isEmpty();
+		assertThat(entities.findOccupiedSeatIds(showtimeId, List.of(seatId), now)).isEmpty();
 		bookings.book(customer(), showtimeId, List.of(seatId), now);
 	}
 
@@ -301,6 +303,102 @@ class BookingPersistenceTest {
 				.map(Booking::status).toList();
 			assertThat(left).as("round %d", round).doesNotContain(BookingStatus.PENDING, BookingStatus.CONFIRMED);
 		}
+	}
+
+	@Test
+	void conflictQueryReturnsOnlyOccupiedRequestedSeatsOfItsShowtime() {
+		Auditorium hall = auditorium();
+		UUID showtimeId = showtime(hall);
+		UUID a = hall.seats().get(0).id();
+		UUID b = hall.seats().get(1).id();
+		UUID free = hall.seats().get(2).id();
+		bookings.book(customer(), showtimeId, List.of(a, b), now);
+
+		assertThat(entities.findOccupiedSeatIds(showtimeId, List.of(b, free), now)).containsExactly(b);
+		assertThat(entities.findOccupiedSeatIds(UUID.randomUUID(), List.of(a, b), now)).isEmpty();
+		assertThat(occupancy.statuses(showtimeId, now))
+			.containsOnly(Map.entry(a, SeatStatus.HELD), Map.entry(b, SeatStatus.HELD));
+	}
+
+	@Test
+	void conflictAndSeatMapQueriesExcludeExpiredAndRefundedButKeepConfirmedSeats() {
+		Auditorium hall = auditorium();
+		UUID showtimeId = showtime(hall);
+		List<UUID> ids = hall.seats().stream().map(seat -> seat.id()).toList();
+		bookings.book(customer(), showtimeId, List.of(ids.get(0)), now);
+		repository.saveNew(new Booking(UUID.randomUUID(), customer(), showtimeId, BookingStatus.PENDING,
+			now.minusSeconds(600), now, List.of(new BookedSeat(ids.get(1), 100_000))), now.minusSeconds(1));
+		repository.saveNew(new Booking(UUID.randomUUID(), customer(), showtimeId, BookingStatus.CONFIRMED,
+			now.minusSeconds(660), now.minusSeconds(60), List.of(new BookedSeat(ids.get(2), 100_000))), now);
+		repository.saveNew(new Booking(UUID.randomUUID(), customer(), showtimeId, BookingStatus.REFUNDED,
+			now, now.plusSeconds(600), List.of(new BookedSeat(ids.get(3), 100_000))), now);
+
+		assertThat(entities.findOccupiedSeatIds(showtimeId, ids, now))
+			.containsExactlyInAnyOrder(ids.get(0), ids.get(2));
+		assertThat(occupancy.statuses(showtimeId, now))
+			.containsOnly(Map.entry(ids.get(0), SeatStatus.HELD), Map.entry(ids.get(2), SeatStatus.SOLD));
+		assertThat(entities.findOccupiedSeatIds(showtimeId, ids, now.plusSeconds(600)))
+			.containsExactly(ids.get(2));
+	}
+
+	@Test
+	void losingAMultiSeatBookingRollsBackItsFreeSeatsAndPendingBooking() {
+		Auditorium hall = auditorium();
+		UUID showtimeId = showtime(hall);
+		UUID taken = hall.seats().get(0).id();
+		UUID free = hall.seats().get(1).id();
+		bookings.book(customer(), showtimeId, List.of(taken), now);
+		Booking loser = new Booking(UUID.randomUUID(), customer(), showtimeId, BookingStatus.PENDING,
+			now, now.plusSeconds(600), List.of(new BookedSeat(free, 100_000), new BookedSeat(taken, 100_000)));
+
+		assertThatThrownBy(() -> repository.saveNew(loser, now)).isInstanceOfSatisfying(SeatsTakenException.class,
+			error -> assertThat(error.seatIds()).containsExactly(taken));
+		assertThat(repository.findById(loser.id())).isEmpty();
+		assertThat(entities.findOccupiedSeatIds(showtimeId, List.of(free), now)).isEmpty();
+		bookings.book(loser.customerId(), showtimeId, List.of(free), now);
+		assertThat(occupancy.statuses(showtimeId, now))
+			.containsOnly(Map.entry(taken, SeatStatus.HELD), Map.entry(free, SeatStatus.HELD));
+	}
+
+	@Test
+	void occupiedSeatPrecheckRollsBackCleanupAndDoesNotLeaveAPartialBooking() {
+		Auditorium hall = auditorium();
+		UUID showtimeId = showtime(hall);
+		UUID customerId = customer();
+		UUID expiredSeat = hall.seats().get(0).id();
+		UUID taken = hall.seats().get(1).id();
+		UUID free = hall.seats().get(2).id();
+		Booking expired = bookings.book(customerId, showtimeId, List.of(expiredSeat), now.minusSeconds(660));
+		bookings.book(customer(), showtimeId, List.of(taken), now);
+		Booking attempt = new Booking(UUID.randomUUID(), customerId, showtimeId, BookingStatus.PENDING,
+			now, now.plusSeconds(600), List.of(new BookedSeat(free, 100_000), new BookedSeat(taken, 100_000)));
+
+		assertThatThrownBy(() -> repository.saveNew(attempt, now)).isInstanceOfSatisfying(SeatsTakenException.class,
+			error -> assertThat(error.seatIds()).containsExactly(taken));
+		// Cleanup ran before the rejection; it must roll back with the failed transaction.
+		assertThat(repository.findById(expired.id())).contains(expired);
+		assertThat(repository.findById(attempt.id())).isEmpty();
+		assertThat(entities.findOccupiedSeatIds(showtimeId, List.of(free), now)).isEmpty();
+		Booking retry = bookings.book(customerId, showtimeId, List.of(expiredSeat, free), now);
+		assertThat(retry.seats()).extracting(BookedSeat::seatId).containsExactlyInAnyOrder(expiredSeat, free);
+		assertThat(repository.findById(expired.id()).orElseThrow().status()).isEqualTo(BookingStatus.EXPIRED);
+	}
+
+	@Test
+	void releasedSeatCanBeBookedAgainAfterAnOccupiedSeatRejection() {
+		Auditorium hall = auditorium();
+		UUID showtimeId = showtime(hall);
+		UUID seatId = hall.seats().get(0).id();
+		Booking winner = bookings.book(customer(), showtimeId, List.of(seatId), now);
+		UUID loser = customer();
+
+		assertThatThrownBy(() -> bookings.book(loser, showtimeId, List.of(seatId), now))
+			.isInstanceOf(SeatsTakenException.class);
+		bookings.abandon(winner.customerId(), winner.id());
+		Booking next = bookings.book(loser, showtimeId, List.of(seatId), now);
+		assertThat(repository.findById(winner.id()).orElseThrow().status()).isEqualTo(BookingStatus.CANCELLED);
+		assertThat(repository.findLivePending(loser, now)).contains(next);
+		assertThat(occupancy.statuses(showtimeId, now)).containsExactly(Map.entry(seatId, SeatStatus.HELD));
 	}
 
 	private UUID customer() {
