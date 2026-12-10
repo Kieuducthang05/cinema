@@ -36,7 +36,7 @@ class JpaBookingRepositoryTest {
 
 	private final BookingEntityRepository jpa = mock(BookingEntityRepository.class);
 	private final JpaBookingRepository repository = new JpaBookingRepository(jpa,
-		TransactionOperations.withoutTransaction(), Clock.fixed(NOW, ZoneOffset.UTC));
+		TransactionOperations.withoutTransaction(), Clock.fixed(NOW, ZoneOffset.UTC), mock(vn.edu.uet.cinema.persistence.security.HoldSecurity.class));
 	private final Booking booking = new Booking(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(),
 		BookingStatus.PENDING, NOW, NOW.plusSeconds(600), List.of(new BookedSeat(UUID.randomUUID(), 100_000)));
 
@@ -81,7 +81,7 @@ class JpaBookingRepositoryTest {
 	void conflictReadUsesCurrentTimeAndCanReportSeatsAlreadyReleased() {
 		Instant readTime = NOW.plusSeconds(601);
 		JpaBookingRepository delayed = new JpaBookingRepository(jpa, TransactionOperations.withoutTransaction(),
-			Clock.fixed(readTime, ZoneOffset.UTC));
+			Clock.fixed(readTime, ZoneOffset.UTC), mock(vn.edu.uet.cinema.persistence.security.HoldSecurity.class));
 		List<UUID> requested = booking.seats().stream().map(BookedSeat::seatId).toList();
 		when(jpa.saveAndFlush(any())).thenThrow(seatConflict());
 		when(jpa.findOccupiedSeatIds(booking.showtimeId(), requested, readTime)).thenReturn(List.of());

@@ -1,0 +1,1382 @@
+{
+  "date": "2026-12-10",
+  "timezone": "Asia/Bangkok",
+  "branch": "phase2-a",
+  "baseCommit": "80546f4c9b5944530620f56d0764577bf56677ac",
+  "source": "Uncommitted working tree including pre-existing A4/F4 changes",
+  "command": "mvn verify -Dstyle.color=never",
+  "exitCode": 0,
+  "finishedAt": "2026-12-10T17:27:14+07:00",
+  "elapsed": "02:57 min",
+  "java": "21.0.12.1",
+  "maven": "3.9.11",
+  "springBoot": "4.1.1",
+  "postgres": "17.11 / postgres:17-alpine",
+  "testcontainers": "2.0.5",
+  "tests": 186.0,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "cAcceptanceTests": 24,
+  "filterTests": 3,
+  "smtpTests": 1,
+  "profiles": "default; legacy tests disable new controls; C acceptance explicitly enables all three",
+  "suites": [
+    {
+      "name": "vn.edu.uet.cinema.api.account.AuthenticationApiTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 39.8,
+      "cases": [
+        {
+          "name": "metricsAreAdminOnly",
+          "seconds": 2.11,
+          "result": "PASS"
+        },
+        {
+          "name": "overlongAndUnicodePasswordsHaveSafeValidationMessages",
+          "seconds": 0.26,
+          "result": "PASS"
+        },
+        {
+          "name": "customerRegistersLogsInAndReadsOwnAccount",
+          "seconds": 0.468,
+          "result": "PASS"
+        },
+        {
+          "name": "apiDocsArePublic",
+          "seconds": 1.473,
+          "result": "PASS"
+        },
+        {
+          "name": "apiDocsDescribeValidationErrorsAndHideStorageLimits",
+          "seconds": 0.086,
+          "result": "PASS"
+        },
+        {
+          "name": "loginFailuresStayGenericAndDoNotApplyRegistrationLengthRule",
+          "seconds": 0.608,
+          "result": "PASS"
+        },
+        {
+          "name": "catalogueWritesAreAdminOnly",
+          "seconds": 0.463,
+          "result": "PASS"
+        },
+        {
+          "name": "unreadableRegistrationBodyDoesNotEchoPassword",
+          "seconds": 0.017,
+          "result": "PASS"
+        },
+        {
+          "name": "invalidRegistrationListsEveryFieldWithSafeMessages",
+          "seconds": 0.081,
+          "result": "PASS"
+        },
+        {
+          "name": "apiDocsLockOnlyProtectedOperations",
+          "seconds": 0.063,
+          "result": "PASS"
+        },
+        {
+          "name": "protectedEndpointsRequireAValidToken",
+          "seconds": 0.03,
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "name": "vn.edu.uet.cinema.api.account.RegistrationPasswordLimitTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.318,
+      "cases": [
+        {
+          "name": "openApiCustomizerKeepsPasswordMinimumAndRemovesRawMaximumSentinel",
+          "seconds": 0.256,
+          "result": "PASS"
+        },
+        {
+          "name": "enforcesBcryptUtf8LimitWithoutChangingTheEightCharacterMinimum",
+          "seconds": 0.058,
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "name": "vn.edu.uet.cinema.api.ApiExceptionHandlerTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.612,
+      "cases": [
+        {
+          "name": "malformedLoginGetsGenericProblemWithoutEchoingPassword",
+          "seconds": 0.382,
+          "result": "PASS"
+        },
+        {
+          "name": "blankLoginGetsGenericProblemWithoutErrorsWithNormalMockMvcRequest",
+          "seconds": 0.079,
+          "result": "PASS"
+        },
+        {
+          "name": "loginPrivacyUsesMatchedRouteWhenApplicationHasContextPath",
+          "seconds": 0.036,
+          "result": "PASS"
+        },
+        {
+          "name": "registrationValidationStillIncludesSafeFieldErrors",
+          "seconds": 0.068,
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "name": "vn.edu.uet.cinema.api.auditorium.AuditoriumApiTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 1.615,
+      "cases": [
+        {
+          "name": "rejectsAuditoriumsExceedingSeatLimit",
+          "seconds": 0.244,
+          "result": "PASS"
+        },
+        {
+          "name": "validatesIdsLayoutAndWriteAuthorization",
+          "seconds": 0.44,
+          "result": "PASS"
+        },
+        {
+          "name": "adminCreatesAndPubliclyReadsStableAuditoriumLayout",
+          "seconds": 0.662,
+          "result": "PASS"
+        },
+        {
+          "name": "catalogueOpenApiMarksOnlyWritesAsProtected",
+          "seconds": 0.047,
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "name": "vn.edu.uet.cinema.api.booking.BookingApiTest",
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 5.308,
+      "cases": [
+        {
+          "name": "holdOnACancelledShowtimeIsGoneAndTheShowtimeCannotBeBooked",
+          "seconds": 0.612,
+          "result": "PASS"
+        },
+        {
+          "name": "takenSeatIsConflictAndInvalidSeatSetIsBadRequest",
+          "seconds": 1.301,
+          "result": "PASS"
+        },
+        {
+          "name": "customerPaysForAHoldAndThenItIsFinal",
+          "seconds": 0.585,
+          "result": "PASS"
+        },
+        {
+          "name": "someoneElsesBookingIsNotFound",
+          "seconds": 0.761,
+          "result": "PASS"
+        },
+        {
+          "name": "bookingIsForCustomersOnlyAndMarkedProtectedInOpenApi",
+          "seconds": 0.177,
+          "result": "PASS"
+        },
+        {
+          "name": "customerHoldsSeatsAndSeatMapShowsThemHeld",
+          "seconds": 0.433,
+          "result": "PASS"
+        },
+        {
+          "name": "customerWhoPaidSeesTheBookingRefundedWhenTheShowtimeIsCancelled",
+          "seconds": 0.426,
+          "result": "PASS"
+        },
+        {
+          "name": "lapsedHoldIsShownExpiredAndCannotBePaid",
+          "seconds": 0.432,
+          "result": "PASS"
+        },
+        {
+          "name": "abandonedHoldIsGoneAndItsSeatsAreFree",
+          "seconds": 0.44,
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "name": "vn.edu.uet.cinema.api.cinema.CinemaApiTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.828,
+      "cases": [
+        {
+          "name": "cinemaWithAuditoriumCannotBeDeleted",
+          "seconds": 0.215,
+          "result": "PASS"
+        },
+        {
+          "name": "adminCanCreateReadUpdateAndDeleteCinema",
+          "seconds": 0.291,
+          "result": "PASS"
+        },
+        {
+          "name": "unknownCinemaWritesAreNotFound",
+          "seconds": 0.205,
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "name": "vn.edu.uet.cinema.api.movie.MovieApiTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.873,
+      "cases": [
+        {
+          "name": "movieWritesRequireAuthenticationAndAdminRole",
+          "seconds": 0.277,
+          "result": "PASS"
+        },
+        {
+          "name": "invalidMovieRequestsAreProblemDetails",
+          "seconds": 0.208,
+          "result": "PASS"
+        },
+        {
+          "name": "adminCanCreateListReadUpdateAndDeleteMovie",
+          "seconds": 0.271,
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "name": "vn.edu.uet.cinema.api.OpenApiContractTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 15.125,
+      "cases": [
+        {
+          "name": "yamlSpecificationIsPublic",
+          "seconds": 3.396,
+          "result": "PASS"
+        },
+        {
+          "name": "actualProblemResponsesSatisfyTheOpenApiRequiredFields",
+          "seconds": 0.384,
+          "result": "PASS"
+        },
+        {
+          "name": "nestedTestConfigurationDoesNotReplaceTheApplicationConfiguration",
+          "seconds": 0.026,
+          "result": "PASS"
+        },
+        {
+          "name": "generatedOpenApiCoversAllOperationsErrorsSecurityAndBounds",
+          "seconds": 0.371,
+          "result": "PASS"
+        },
+        {
+          "name": "publicCatalogueAllowsAnonymousRequestsButRejectsAnInvalidBearerToken",
+          "seconds": 0.198,
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "name": "vn.edu.uet.cinema.api.Phase2CSecurityAcceptanceTest",
+      "tests": 24,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 28.397,
+      "cases": [
+        {
+          "name": "ct05DatabaseFailureRollsBackBothBookingAndQuotaHistory",
+          "seconds": 0.909,
+          "result": "PASS"
+        },
+        {
+          "name": "ct01RetryAfterWaitsForEveryBlockingBucket",
+          "seconds": 0.339,
+          "result": "PASS"
+        },
+        {
+          "name": "ct07RegistrationOutboxIsEncryptedAndRecoversAfterSenderFailure",
+          "seconds": 0.398,
+          "result": "PASS"
+        },
+        {
+          "name": "ct03BoundedSharedStoreDoesNotEvictAnActiveBucket",
+          "seconds": 0.274,
+          "result": "PASS"
+        },
+        {
+          "name": "ct07VerificationDoesNotLogRawToken(CapturedOutput)",
+          "seconds": 0.372,
+          "result": "PASS"
+        },
+        {
+          "name": "ct01SixthLoginForNormalizedEmailIsRateLimited",
+          "seconds": 0.834,
+          "result": "PASS"
+        },
+        {
+          "name": "ct07ResendIsLimitedAndAlreadyVerifiedIsIdempotent",
+          "seconds": 0.506,
+          "result": "PASS"
+        },
+        {
+          "name": "ct02BookingAccountLimitIgnoresSpoofedForwardedHeaders",
+          "seconds": 1.329,
+          "result": "PASS"
+        },
+        {
+          "name": "ct07InvalidVerificationTokenIsBadRequest",
+          "seconds": 0.026,
+          "result": "PASS"
+        },
+        {
+          "name": "ct06VerifyEmailThenUseTheSameJwtAndExposeState",
+          "seconds": 0.401,
+          "result": "PASS"
+        },
+        {
+          "name": "ct08UnverifiedLegacyCustomerCanReadAndPayOldHoldButCannotCreateNewOne",
+          "seconds": 0.647,
+          "result": "PASS"
+        },
+        {
+          "name": "ct03LastRequestSlotIsAtomicAndBucketsAreIndependent",
+          "seconds": 0.238,
+          "result": "PASS"
+        },
+        {
+          "name": "ct01TwentyFirstLoginFromSameIpIsRateLimited",
+          "seconds": 2.856,
+          "result": "PASS"
+        },
+        {
+          "name": "ct06UnverifiedCustomerCannotCreateHold",
+          "seconds": 0.376,
+          "result": "PASS"
+        },
+        {
+          "name": "ct07ExpiredRotatedAndReusedTokensHaveOneGenericResponse",
+          "seconds": 0.348,
+          "result": "PASS"
+        },
+        {
+          "name": "ct07OnlyOneConcurrentTokenConsumptionSucceeds",
+          "seconds": 0.267,
+          "result": "PASS"
+        },
+        {
+          "name": "ct08UnverifiedLegacyCustomerCanAbandonAnExistingHold",
+          "seconds": 0.615,
+          "result": "PASS"
+        },
+        {
+          "name": "ct05QuotaRollbackDoesNotConsumeTheLastSlot",
+          "seconds": 1.1,
+          "result": "PASS"
+        },
+        {
+          "name": "ct05ConcurrentLastQuotaSlotProducesOneHoldAndOneHistoryEntry",
+          "seconds": 0.659,
+          "result": "PASS"
+        },
+        {
+          "name": "ct02SharedIpAndIndependentCustomerLimitsAreSeparate",
+          "seconds": 0.956,
+          "result": "PASS"
+        },
+        {
+          "name": "ct04QuotaRecoversAtExactWindowAndHistorySurvivesDelete",
+          "seconds": 0.825,
+          "result": "PASS"
+        },
+        {
+          "name": "ct08MigrationFromV9PreservesLegacyAccountAndBooking",
+          "seconds": 0.927,
+          "result": "PASS"
+        },
+        {
+          "name": "ct01LoginRecoversAtExactSlidingWindowAndKeepsGenericFailure",
+          "seconds": 1.062,
+          "result": "PASS"
+        },
+        {
+          "name": "ct04FourthHoldAfterThreeAbandonsExceedsQuota",
+          "seconds": 0.552,
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "name": "vn.edu.uet.cinema.api.SecurityRateFilterTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.106,
+      "cases": [
+        {
+          "name": "malformedAndOversizedLoginStillCountAgainstIpWithoutEchoingBody",
+          "seconds": 0.045,
+          "result": "PASS"
+        },
+        {
+          "name": "rejectionHappensBeforeAuthenticationAndDoesNotTrustForwardedHeaders",
+          "seconds": 0.025,
+          "result": "PASS"
+        },
+        {
+          "name": "storeFailureFailsClosedWithSafeProblem",
+          "seconds": 0.008,
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "name": "vn.edu.uet.cinema.api.showtime.ShowtimeApiTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 2.291,
+      "cases": [
+        {
+          "name": "seatMapUsesAuditoriumLayoutAndShowsCurrentPricesAndAvailability",
+          "seconds": 0.113,
+          "result": "PASS"
+        },
+        {
+          "name": "showtimesByDateUseVietnameseMidnightBoundariesAndOptionalFilters",
+          "seconds": 0.322,
+          "result": "PASS"
+        },
+        {
+          "name": "adminSchedulesAReplacementInACancelledShowtimesSlot",
+          "seconds": 0.24,
+          "result": "PASS"
+        },
+        {
+          "name": "showtimeWritesRequireAdmin",
+          "seconds": 0.319,
+          "result": "PASS"
+        },
+        {
+          "name": "adminSchedulesAndDeletesShowtimeWithOffsetConvertedToInstant",
+          "seconds": 0.241,
+          "result": "PASS"
+        },
+        {
+          "name": "invalidCancellationIsBadRequestAndCancellingTwiceIsConflict",
+          "seconds": 0.225,
+          "result": "PASS"
+        },
+        {
+          "name": "invalidShowtimeRequestIsProblemDetail",
+          "seconds": 0.126,
+          "result": "PASS"
+        },
+        {
+          "name": "adminCancelsShowtimeAndItKeepsItsCancellationReason",
+          "seconds": 0.225,
+          "result": "PASS"
+        },
+        {
+          "name": "showtimeWriteOperationsAreMarkedProtectedInOpenApi",
+          "seconds": 0.042,
+          "result": "PASS"
+        },
+        {
+          "name": "cancelledShowtimeHasNoSeatMap",
+          "seconds": 0.235,
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "name": "vn.edu.uet.cinema.ArchitectureTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 9.622,
+      "cases": [
+        {
+          "name": "layers",
+          "seconds": 9.622,
+          "result": "PASS"
+        },
+        {
+          "name": "businessIsFrameworkFree",
+          "seconds": 0.0,
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "name": "vn.edu.uet.cinema.business.account.AccountServiceTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.09,
+      "cases": [
+        {
+          "name": "authenticatesWithCorrectPasswordOnly",
+          "seconds": 0.011,
+          "result": "PASS"
+        },
+        {
+          "name": "ensureAdminCreatesTheAdminOnceAndRotatesItsPassword",
+          "seconds": 0.003,
+          "result": "PASS"
+        },
+        {
+          "name": "ensureAdminRefusesToPromoteACustomer",
+          "seconds": 0.002,
+          "result": "PASS"
+        },
+        {
+          "name": "unknownEmailStillCostsAHashComparison",
+          "seconds": 0.001,
+          "result": "PASS"
+        },
+        {
+          "name": "registersCustomerWithNormalizedEmailAndHashedPassword",
+          "seconds": 0.055,
+          "result": "PASS"
+        },
+        {
+          "name": "rejectsDuplicateEmailRegardlessOfCase",
+          "seconds": 0.01,
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "name": "vn.edu.uet.cinema.business.auditorium.SeatLayoutTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.062,
+      "cases": [
+        {
+          "name": "generatedSeatsHaveDistinctIdsAndReturnedListIsImmutable",
+          "seconds": 0.038,
+          "result": "PASS"
+        },
+        {
+          "name": "rejectsLayoutsExceedingGeneratedSeatLimit",
+          "seconds": 0.005,
+          "result": "PASS"
+        },
+        {
+          "name": "coupleRowHasOneSeatPerPosition",
+          "seconds": 0.001,
+          "result": "PASS"
+        },
+        {
+          "name": "rejectsInvalidDimensionsAndRowLists",
+          "seconds": 0.005,
+          "result": "PASS"
+        },
+        {
+          "name": "generatesRowMajorSeatsWithConfiguredTypes",
+          "seconds": 0.004,
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "name": "vn.edu.uet.cinema.business.booking.BookingServiceTest",
+      "tests": 21,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.121,
+      "cases": [
+        {
+          "name": "customerOnlySeesTheirOwnBookings",
+          "seconds": 0.006,
+          "result": "PASS"
+        },
+        {
+          "name": "seatsHeldOrSoldAreTakenAndNamed",
+          "seconds": 0.016,
+          "result": "PASS"
+        },
+        {
+          "name": "customerWithLivePendingBookingIsToldItsId",
+          "seconds": 0.002,
+          "result": "PASS"
+        },
+        {
+          "name": "payingAConfirmedBookingReturnsItUnchanged",
+          "seconds": 0.001,
+          "result": "PASS"
+        },
+        {
+          "name": "pendingBookingCanBeAbandonedButConfirmedOneCannot",
+          "seconds": 0.004,
+          "result": "PASS"
+        },
+        {
+          "name": "eachRequestGetsTheErrorOfTheFirstRuleItBreaks",
+          "seconds": 0.005,
+          "result": "PASS"
+        },
+        {
+          "name": "customerWhoseHoldLapsedCanBookAgain",
+          "seconds": 0.004,
+          "result": "PASS"
+        },
+        {
+          "name": "paymentOfABookingWhoseHoldLapsesDuringPaymentIsConflict",
+          "seconds": 0.004,
+          "result": "PASS"
+        },
+        {
+          "name": "refundedBookingCannotBeAbandonedAndIsToldSo",
+          "seconds": 0.004,
+          "result": "PASS"
+        },
+        {
+          "name": "pendingBookingPastItsHoldIsExpired",
+          "seconds": 0.005,
+          "result": "PASS"
+        },
+        {
+          "name": "paymentOfAnExpiredBookingIsConflictAndLeavesItUnpaid",
+          "seconds": 0.002,
+          "result": "PASS"
+        },
+        {
+          "name": "occupancyShowsLiveHoldsAsHeldPaidSeatsAsSoldAndLapsedHoldsNotAtAll",
+          "seconds": 0.003,
+          "result": "PASS"
+        },
+        {
+          "name": "paymentConfirmsALiveHold",
+          "seconds": 0.003,
+          "result": "PASS"
+        },
+        {
+          "name": "payingTwiceAtOnceReturnsTheConfirmedBookingToTheLoserToo",
+          "seconds": 0.002,
+          "result": "PASS"
+        },
+        {
+          "name": "cancelledShowtimeCannotBeBooked",
+          "seconds": 0.001,
+          "result": "PASS"
+        },
+        {
+          "name": "onlyTheHoldDecidesSoPaymentAfterTheShowtimeStartedIsAllowed",
+          "seconds": 0.001,
+          "result": "PASS"
+        },
+        {
+          "name": "seatWhoseHoldLapsedIsFreeAgainAndTheLapsedHoldIsRemoved",
+          "seconds": 0.005,
+          "result": "PASS"
+        },
+        {
+          "name": "showtimeThatHasStartedCannotBeBooked",
+          "seconds": 0.004,
+          "result": "PASS"
+        },
+        {
+          "name": "newBookingIsPendingWithTenMinuteHoldAndCopiedSeatPrices",
+          "seconds": 0.006,
+          "result": "PASS"
+        },
+        {
+          "name": "abandoningABookingThatVanishedMeanwhileIsNotFound",
+          "seconds": 0.0,
+          "result": "PASS"
+        },
+        {
+          "name": "seatsMustBeOneToEightDistinctSeatsOfTheShowtimesAuditorium",
+          "seconds": 0.0,
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "name": "vn.edu.uet.cinema.business.showtime.SeatPricingTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.016,
+      "cases": [
+        {
+          "name": "pricesEverySeatTypeInVnd",
+          "seconds": 0.0,
+          "result": "PASS"
+        },
+        {
+          "name": "rejectsPricingOverflow",
+          "seconds": 0.0,
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "name": "vn.edu.uet.cinema.business.showtime.ShowtimeServiceTest",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.125,
+      "cases": [
+        {
+          "name": "durationArithmeticDoesNotOverflow",
+          "seconds": 0.016,
+          "result": "PASS"
+        },
+        {
+          "name": "pricedSeatsPriceEachSeatTypeFromTheBasePrice",
+          "seconds": 0.0,
+          "result": "PASS"
+        },
+        {
+          "name": "overlappingShowtimeInSameAuditoriumIsRejected",
+          "seconds": 0.0,
+          "result": "PASS"
+        },
+        {
+          "name": "noteIsAtMostTwoHundredCharacters",
+          "seconds": 0.0,
+          "result": "PASS"
+        },
+        {
+          "name": "seatMapOfAnUnknownShowtimeIsNotFoundAndOfACancelledOneAConflict",
+          "seconds": 0.015,
+          "result": "PASS"
+        },
+        {
+          "name": "seatMapShowsPriceAndStatusOfEverySeat",
+          "seconds": 0.004,
+          "result": "PASS"
+        },
+        {
+          "name": "endedOrAlreadyCancelledShowtimeCannotBeCancelled",
+          "seconds": 0.005,
+          "result": "PASS"
+        },
+        {
+          "name": "creationSnapshotsMovieDurationPlusCleaningTime",
+          "seconds": 0.011,
+          "result": "PASS"
+        },
+        {
+          "name": "cancellingReturnsTheCancelledShowtimeAndSettlesItsBookings",
+          "seconds": 0.016,
+          "result": "PASS"
+        },
+        {
+          "name": "deletingAtAFixedTimeRemovesLapsedHoldsButALiveHoldBlocks",
+          "seconds": 0.015,
+          "result": "PASS"
+        },
+        {
+          "name": "rejectsNonPositiveBasePrice",
+          "seconds": 0.0,
+          "result": "PASS"
+        },
+        {
+          "name": "otherNeedsANoteAndABlankNoteIsNoNote",
+          "seconds": 0.0,
+          "result": "PASS"
+        },
+        {
+          "name": "unknownShowtimeCannotBeCancelled",
+          "seconds": 0.014,
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "name": "vn.edu.uet.cinema.CinemaApplicationTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 6.649,
+      "cases": [
+        {
+          "name": "contextLoads",
+          "seconds": 0.005,
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "name": "vn.edu.uet.cinema.config.SeatLayoutCacheConfigTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.235,
+      "cases": [
+        {
+          "name": "rejectsZeroAndNegativeTtlOrCapacityAtStartup",
+          "seconds": 0.209,
+          "result": "PASS"
+        },
+        {
+          "name": "acceptsConfigurablePositiveLimits",
+          "seconds": 0.011,
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "name": "vn.edu.uet.cinema.config.VerificationMailConfigTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.176,
+      "cases": [
+        {
+          "name": "smtpAdapterDeliversToLocalTestServer",
+          "seconds": 0.174,
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "name": "vn.edu.uet.cinema.persistence.auditorium.CachedSeatLayoutReaderTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.086,
+      "cases": [
+        {
+          "name": "expiresExactlyAtTtlWithoutExtendingOnReadAndKeepsImmutableOrder",
+          "seconds": 0.023,
+          "result": "PASS"
+        },
+        {
+          "name": "concurrentColdReadersShareOneLoad",
+          "seconds": 0.017,
+          "result": "PASS"
+        },
+        {
+          "name": "commitInvalidationCannotLeaveAnOldInFlightLoadCached",
+          "seconds": 0.01,
+          "result": "PASS"
+        },
+        {
+          "name": "boundsRoomCountAndReloadsEvictedLayout",
+          "seconds": 0.017,
+          "result": "PASS"
+        },
+        {
+          "name": "missingRoomAndFailedLoadsAreNotCached",
+          "seconds": 0.006,
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "name": "vn.edu.uet.cinema.persistence.auditorium.SeatLayoutCachePersistenceTest",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 7.411,
+      "cases": [
+        {
+          "name": "coldAndHotHaveIdenticalOrderedValuesAndHotExecutesNoLayoutSql",
+          "seconds": 0.153,
+          "result": "PASS"
+        },
+        {
+          "name": "committedDeleteInvalidatesButRolledBackDeletePreservesCachedRoom",
+          "seconds": 0.135,
+          "result": "PASS"
+        },
+        {
+          "name": "warmCacheKeepsPricesPerShowtimeAndOccupancyFreshAtExactHoldExpiry",
+          "seconds": 0.481,
+          "result": "PASS"
+        },
+        {
+          "name": "rolledBackChangeKeepsWarmCacheAndNeverPublishesTransactionLocalData",
+          "seconds": 0.065,
+          "result": "PASS"
+        },
+        {
+          "name": "cancelledAndMissingShowtimesStillFailAfterCacheWarmup",
+          "seconds": 0.19,
+          "result": "PASS"
+        },
+        {
+          "name": "changedLayoutIsVisibleOnlyAfterSuccessfulCommit",
+          "seconds": 0.081,
+          "result": "PASS"
+        },
+        {
+          "name": "coldReadInsideRolledBackTransactionDoesNotPoisonSharedCache",
+          "seconds": 0.049,
+          "result": "PASS"
+        },
+        {
+          "name": "failedWriteAndForeignKeyDeleteDoNotEvictCommittedLayout",
+          "seconds": 0.119,
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "name": "vn.edu.uet.cinema.persistence.booking.BookingPersistenceTest",
+      "tests": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 19.109,
+      "cases": [
+        {
+          "name": "persistenceRefusesABookingOnACancelledShowtimeEvenWhenServiceGuardWasBypassed",
+          "seconds": 0.352,
+          "result": "PASS"
+        },
+        {
+          "name": "releasedSeatCanBeBookedAgainAfterAnOccupiedSeatRejection",
+          "seconds": 0.387,
+          "result": "PASS"
+        },
+        {
+          "name": "losingAMultiSeatBookingRollsBackItsFreeSeatsAndPendingBooking",
+          "seconds": 0.356,
+          "result": "PASS"
+        },
+        {
+          "name": "occupiedSeatPrecheckRollsBackCleanupAndDoesNotLeaveAPartialBooking",
+          "seconds": 0.367,
+          "result": "PASS"
+        },
+        {
+          "name": "conflictAndSeatMapQueriesExcludeExpiredAndRefundedButKeepConfirmedSeats",
+          "seconds": 0.712,
+          "result": "PASS"
+        },
+        {
+          "name": "seatMapShowsHeldForLiveHoldAndSoldForConfirmedBooking",
+          "seconds": 0.386,
+          "result": "PASS"
+        },
+        {
+          "name": "showtimeWithLiveHoldCannotBeDeletedButLapsedHoldsGoWithIt",
+          "seconds": 0.655,
+          "result": "PASS"
+        },
+        {
+          "name": "customersBookingsAreListedNewestFirst",
+          "seconds": 0.451,
+          "result": "PASS"
+        },
+        {
+          "name": "cancellingAShowtimeDeletesItsPendingBookingsIncludingExpiredOnes",
+          "seconds": 0.404,
+          "result": "PASS"
+        },
+        {
+          "name": "seatOfALapsedHoldIsFreeAndItsBookingIsDeletedWhenSomeoneElseBooksIt",
+          "seconds": 0.472,
+          "result": "PASS"
+        },
+        {
+          "name": "paymentIsAConditionalUpdateThatOnlyALiveHoldPasses",
+          "seconds": 0.342,
+          "result": "PASS"
+        },
+        {
+          "name": "concurrentBookingsOfTheSameSeatsInAnyOrderHaveExactlyOneWinnerAndNoOtherError",
+          "seconds": 1.364,
+          "result": "PASS"
+        },
+        {
+          "name": "cancellingAShowtimeRefundsItsConfirmedBookings",
+          "seconds": 0.245,
+          "result": "PASS"
+        },
+        {
+          "name": "noPendingOrConfirmedBookingOutlivesACancelWhateverTheInterleaving",
+          "seconds": 11.583,
+          "result": "PASS"
+        },
+        {
+          "name": "abandonedBookingIsGoneAndItsSeatsAreFree",
+          "seconds": 0.423,
+          "result": "PASS"
+        },
+        {
+          "name": "customersOwnLapsedPendingBookingDoesNotStopANewOne",
+          "seconds": 0.287,
+          "result": "PASS"
+        },
+        {
+          "name": "conflictQueryReturnsOnlyOccupiedRequestedSeatsOfItsShowtime",
+          "seconds": 0.212,
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "name": "vn.edu.uet.cinema.persistence.booking.BookingReadPersistenceTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 1.695,
+      "cases": [
+        {
+          "name": "bookingReadIsOneSnapshotWithEverySeatAndNoSurroundingTransaction",
+          "seconds": 0.193,
+          "result": "PASS"
+        },
+        {
+          "name": "customerListFetchesAllSeatsOnceAndKeepsNewestFirst",
+          "seconds": 0.384,
+          "result": "PASS"
+        },
+        {
+          "name": "singleShowtimeReadIsFreshAfterCancellation",
+          "seconds": 0.328,
+          "result": "PASS"
+        },
+        {
+          "name": "fullPendingReadIsCompleteAndBecomesEmptyAfterConfirmation",
+          "seconds": 0.263,
+          "result": "PASS"
+        },
+        {
+          "name": "readParticipatesInCallerTransactionAndDoesNotEscapeItsRollback",
+          "seconds": 0.243,
+          "result": "PASS"
+        },
+        {
+          "name": "pendingGuardSelectsOnlyIdAndExcludesTheExactExpiryBoundary",
+          "seconds": 0.234,
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "name": "vn.edu.uet.cinema.persistence.booking.JpaBookingRepositoryTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.518,
+      "cases": [
+        {
+          "name": "conflictQueriesOnlyRequestedSeatsAndKeepsRequestOrder",
+          "seconds": 0.011,
+          "result": "PASS"
+        },
+        {
+          "name": "conflictReadUsesCurrentTimeAndCanReportSeatsAlreadyReleased",
+          "seconds": 0.004,
+          "result": "PASS"
+        },
+        {
+          "name": "alreadyOccupiedSeatsAreReportedWithoutAttemptingAnInsert",
+          "seconds": 0.003,
+          "result": "PASS"
+        },
+        {
+          "name": "bookingThatLosesADeadlockIsRetriedOnce",
+          "seconds": 0.002,
+          "result": "PASS"
+        },
+        {
+          "name": "secondDeadlockIsAConflictThatDoesNotClaimTheSeatsAreTaken",
+          "seconds": 0.004,
+          "result": "PASS"
+        },
+        {
+          "name": "cancelledShowtimeTakesPrecedenceOverOccupiedSeats",
+          "seconds": 0.004,
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "name": "vn.edu.uet.cinema.persistence.ConstraintViolationsTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.005,
+      "cases": [
+        {
+          "name": "findsSqlStateAnywhereInTheChain",
+          "seconds": 0.001,
+          "result": "PASS"
+        },
+        {
+          "name": "findsNamedConstraintAnywhereInTheChain",
+          "seconds": 0.001,
+          "result": "PASS"
+        }
+      ]
+    },
+    {
+      "name": "vn.edu.uet.cinema.persistence.showtime.ShowtimePersistenceTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.991,
+      "cases": [
+        {
+          "name": "adapterDeleteTranslatesForeignKeyViolationToConflictWhenServiceGuardWasBypassed",
+          "seconds": 0.059,
+          "result": "PASS"
+        },
+        {
+          "name": "refusesToDeleteMovieOrAuditoriumWithShowtimesThenAllowsAfterShowtimeDelete",
+          "seconds": 0.126,
+          "result": "PASS"
+        },
+        {
+          "name": "savesAndFiltersByStartingTimeCinemaAndMovie",
+          "seconds": 0.234,
+          "result": "PASS"
+        },
+        {
+          "name": "persistenceRejectsOverlapEvenWhenServicePrecheckWasBypassed",
+          "seconds": 0.033,
+          "result": "PASS"
+        },
+        {
+          "name": "rejectsOverlapButAllowsBackToBackAndKeepsOriginalEndAfterMovieEdit",
+          "seconds": 0.085,
+          "result": "PASS"
+        },
+        {
+          "name": "cancelledShowtimeNoLongerHoldsItsSlotInTheDatabase",
+          "seconds": 0.068,
+          "result": "PASS"
+        },
+        {
+          "name": "cancelledShowtimeIsLeftOutOfTheListing",
+          "seconds": 0.08,
+          "result": "PASS"
+        },
+        {
+          "name": "showtimeCanBeCancelledOnlyOnceAndOnlyUntilItEnds",
+          "seconds": 0.078,
+          "result": "PASS"
+        },
+        {
+          "name": "persistenceRejectsSaveWhenMovieOrAuditoriumWasDeletedAfterLookup",
+          "seconds": 0.041,
+          "result": "PASS"
+        },
+        {
+          "name": "replacementShowtimeCanTakeACancelledOnesSlot",
+          "seconds": 0.055,
+          "result": "PASS"
+        },
+        {
+          "name": "cancelledShowtimeKeepsItsReasonAndNote",
+          "seconds": 0.041,
+          "result": "PASS"
+        }
+      ]
+    }
+  ],
+  "sourceHashes": [
+    {
+      "file": "loadtest/seed.sql",
+      "sha256": "acb34c9032f0aaba998c2f35ed4a5cadc4bf663778fef0a9bafdd5c3076c2a86"
+    },
+    {
+      "file": "pom.xml",
+      "sha256": "7d09f7f1a7b317c379f234af5653993d70100105b31e41ec4474ecea29c365b9"
+    },
+    {
+      "file": "src/main/java/vn/edu/uet/cinema/api/account/AccountController.java",
+      "sha256": "1b3706e8690bacbe9bda0ef862fc464451ce0cdc1e4879023bbf09329cf5cdd7"
+    },
+    {
+      "file": "src/main/java/vn/edu/uet/cinema/api/ApiExceptionHandler.java",
+      "sha256": "95ac053450e2648b83b0537802fd3f511ee47ea9d8e144b680fbe539a0e42bc3"
+    },
+    {
+      "file": "src/main/java/vn/edu/uet/cinema/api/booking/BookingController.java",
+      "sha256": "ca24f094655fedbedee7f0c91dc2be76c132299eb8ca1dc9a49904af9d53810a"
+    },
+    {
+      "file": "src/main/java/vn/edu/uet/cinema/api/SecurityRateFilter.java",
+      "sha256": "872e4baf854dd2b0567955a89935dd57aafb564d5d558020cdbdfab049331aca"
+    },
+    {
+      "file": "src/main/java/vn/edu/uet/cinema/business/account/Account.java",
+      "sha256": "3f20f043003689ac15470f5db6f786e060856915ecc76bb68fc83addd6cfe954"
+    },
+    {
+      "file": "src/main/java/vn/edu/uet/cinema/business/account/AccountRepository.java",
+      "sha256": "846f57c97052bcc6aa2e02fbb00ad451db8c2b792909fc20d05cce366eb3c3e1"
+    },
+    {
+      "file": "src/main/java/vn/edu/uet/cinema/business/account/AccountService.java",
+      "sha256": "b4e39fb182ed5b180a6a96a24732c13b6ec070a0b1f179c420bcf3f3115cf54a"
+    },
+    {
+      "file": "src/main/java/vn/edu/uet/cinema/business/security/EmailNotVerifiedException.java",
+      "sha256": "97eafa2d04562ee52c9369e3b6787230275b2fa6200bf26aaa64f2e958961b73"
+    },
+    {
+      "file": "src/main/java/vn/edu/uet/cinema/business/security/EmailVerification.java",
+      "sha256": "2d0db32985a2b56506c5b99397599d3f98890342296c5cfe2056f996eeb3272b"
+    },
+    {
+      "file": "src/main/java/vn/edu/uet/cinema/business/security/InvalidVerificationException.java",
+      "sha256": "e054bc7309f637ec639cdbd15979ff1d4189f6692f02fae9e9f20de83d2071fb"
+    },
+    {
+      "file": "src/main/java/vn/edu/uet/cinema/business/security/RateLimitException.java",
+      "sha256": "b0da89bbf9fcc868b35bdd10872f2376553c380e20bdc7327317ae9571c5cfd6"
+    },
+    {
+      "file": "src/main/java/vn/edu/uet/cinema/business/security/RequestLimiter.java",
+      "sha256": "965afa6f419338bec5b48f8cec2dfffbcb6a45318cbaf0a0eb4c6778a6eb5fbe"
+    },
+    {
+      "file": "src/main/java/vn/edu/uet/cinema/business/security/VerificationMailSender.java",
+      "sha256": "6f63d5c24b07bd14b8d97dc320b8a31cd288109d1a1d9c3cd16382823a47c030"
+    },
+    {
+      "file": "src/main/java/vn/edu/uet/cinema/config/OpenApiConfig.java",
+      "sha256": "e699abb216a27685b9a5dfa2780d326ff74d6c197939ee15192a669596b22304"
+    },
+    {
+      "file": "src/main/java/vn/edu/uet/cinema/config/SecurityConfig.java",
+      "sha256": "ada8bc6c820e2383cc9f9de30cad2adb4e653d38dcf768f6040e3742ba16d54a"
+    },
+    {
+      "file": "src/main/java/vn/edu/uet/cinema/config/VerificationMailConfig.java",
+      "sha256": "2af652cdb6f8a76b5fc3e1a95d7026735cf2ab1279496c232949f5292fb5a516"
+    },
+    {
+      "file": "src/main/java/vn/edu/uet/cinema/persistence/account/AccountEntity.java",
+      "sha256": "56fd1892bc84730fbce6cbe9cdcdf95a80d47aa7f00ef1f46aed23d1170a654a"
+    },
+    {
+      "file": "src/main/java/vn/edu/uet/cinema/persistence/account/JpaAccountRepository.java",
+      "sha256": "2b9c938ce073f1dc29f5529a7a3dc2363deaeda0d7cd7dd1b9b96f3873cb396b"
+    },
+    {
+      "file": "src/main/java/vn/edu/uet/cinema/persistence/booking/JpaBookingRepository.java",
+      "sha256": "2eb73046377cbd577879e646c781bd3fe12267cff0ee9d5525b0f65d2ead477a"
+    },
+    {
+      "file": "src/main/java/vn/edu/uet/cinema/persistence/security/HoldSecurity.java",
+      "sha256": "cd6ca71d0a87af0a328fd9303df854d0aec1a77a946a609cd9adbab49a7ec31d"
+    },
+    {
+      "file": "src/main/java/vn/edu/uet/cinema/persistence/security/JdbcEmailVerification.java",
+      "sha256": "19b177317c38324cecb551e1b2e8cef6ecd187b70abe482023debca741a2db0c"
+    },
+    {
+      "file": "src/main/java/vn/edu/uet/cinema/persistence/security/JdbcRequestLimiter.java",
+      "sha256": "65e35c1aef98851e38597770d69bba3246ed1463c8b2376e6721bfcc2980b7cd"
+    },
+    {
+      "file": "src/main/java/vn/edu/uet/cinema/persistence/security/TokenCipher.java",
+      "sha256": "c175d2e6cd8b5d06d594184c70ea602a75d7aa4c5f67de7d890eba44c79f7fd2"
+    },
+    {
+      "file": "src/main/java/vn/edu/uet/cinema/persistence/security/VerificationOutbox.java",
+      "sha256": "820d6bbf9c572bb2c02c181b17a774db53469eefa1913821814c913fe4149966"
+    },
+    {
+      "file": "src/main/resources/application-benchmark.yml",
+      "sha256": "adfaf4ce77ffbef7761a72e29a35f9fae775faff5d37a2b2b1825d7b13547daa"
+    },
+    {
+      "file": "src/main/resources/application-production.yml",
+      "sha256": "b7f2a94fb9dad47fc4e38c639aedeb5497f4f6879ec4cfd0315dd340c06afe88"
+    },
+    {
+      "file": "src/main/resources/application.yml",
+      "sha256": "a506bf432fac546c7095975b2cf703107cde5ba59dd1e8d98e9b17d2cd91b367"
+    },
+    {
+      "file": "src/main/resources/db/migration/V10__security_limits_and_email_verification.sql",
+      "sha256": "36f50f1318a7a45ab46ca88d5c2747892c17a93e5465b4259b2dd8a3c60b0d9f"
+    },
+    {
+      "file": "src/test/java/vn/edu/uet/cinema/api/OpenApiContractTest.java",
+      "sha256": "c491917ea9aef0972acef5a699c316890de3e22e6da4af3ec3699f925477783f"
+    },
+    {
+      "file": "src/test/java/vn/edu/uet/cinema/api/Phase2CSecurityAcceptanceTest.java",
+      "sha256": "98ee4db1135493f35c2145eb1e45a0380491d67e5b98379236157aa875a93faf"
+    },
+    {
+      "file": "src/test/java/vn/edu/uet/cinema/api/SecurityRateFilterTest.java",
+      "sha256": "e7347311d6b9d4d32cd6f7fdd4191f65290d150fd3d85e22516e96b7e2d33879"
+    },
+    {
+      "file": "src/test/java/vn/edu/uet/cinema/config/VerificationMailConfigTest.java",
+      "sha256": "04d86a8ad8a56d2453815a325a659c9dcc53da82a76dce903be1f128665c4d0c"
+    },
+    {
+      "file": "src/test/java/vn/edu/uet/cinema/persistence/booking/BookingPersistenceTest.java",
+      "sha256": "8f47f6f82ce1fdeb68c7617777be649dd5b41448c1c95f6c7459ea7924e648aa"
+    },
+    {
+      "file": "src/test/java/vn/edu/uet/cinema/persistence/booking/JpaBookingRepositoryTest.java",
+      "sha256": "668e21e10c8d70f9ae9158e8a2f21d71f110e2c88ec1fa863abd02e2745f6f85"
+    },
+    {
+      "file": "src/test/resources/config/application.yml",
+      "sha256": "05d999e3088450d6d5718d8a250616c9ea30c546dc49de5920e81b3130f54452"
+    }
+  ],
+  "logHash": "536e7cbddf57ffa6bdc061f7304605262477f216712c791ea4e2bb172a70b63e",
+  "limitations": [
+    "SMTP tested with loopback server, no external provider credentials",
+    "Shared DB tested using two adapters, not a deployed multi-process cluster",
+    "Production load and A4 performance acceptance not repeated"
+  ]
+}

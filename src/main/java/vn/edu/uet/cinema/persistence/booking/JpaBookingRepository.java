@@ -26,8 +26,10 @@ class JpaBookingRepository implements BookingRepository {
 	private final BookingEntityRepository jpa;
 	private final TransactionOperations transaction;
 	private final Clock clock;
+    private final vn.edu.uet.cinema.persistence.security.HoldSecurity security;
 
-	JpaBookingRepository(BookingEntityRepository jpa, TransactionOperations transaction, Clock clock) {
+	JpaBookingRepository(BookingEntityRepository jpa, TransactionOperations transaction, Clock clock, vn.edu.uet.cinema.persistence.security.HoldSecurity security) {
+        this.security=security;
 		this.jpa = jpa;
 		this.transaction = transaction;
 		this.clock = clock;
@@ -76,6 +78,7 @@ class JpaBookingRepository implements BookingRepository {
 				if ("CANCELLED".equals(jpa.lockShowtimeStatus(booking.showtimeId()))) {
 					throw new ConflictException("Showtime is Cancelled");
 				}
+                security.check(booking,now);
 				jpa.deleteLapsedHolds(booking.customerId(), booking.showtimeId(), seatIds, now);
 				// Avoid a failed write when the requested Seats are already occupied. This snapshot is only a
 				// fast rejection: a concurrent winner after this read is still caught by the unique constraint.
@@ -83,7 +86,9 @@ class JpaBookingRepository implements BookingRepository {
 				if (!occupied.isEmpty()) {
 					throw new SeatsTakenException(seatIds.stream().filter(occupied::contains).toList());
 				}
-				return jpa.saveAndFlush(BookingEntity.from(booking)).toBooking();
+				Booking saved=jpa.saveAndFlush(BookingEntity.from(booking)).toBooking();
+                security.record(saved,now);
+                return saved;
 			});
 		} catch (DataIntegrityViolationException e) {
 			// The insert that loses the race fails here (ADR 0004).

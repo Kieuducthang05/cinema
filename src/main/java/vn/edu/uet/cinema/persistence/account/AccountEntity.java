@@ -16,6 +16,7 @@ class AccountEntity {
 	@Id
 	private UUID id;
 	private String email;
+    private java.time.Instant emailVerifiedAt;
 	private String passwordHash;
 	private String fullName;
 	@Enumerated(EnumType.STRING)
@@ -28,6 +29,7 @@ class AccountEntity {
 		AccountEntity entity = new AccountEntity();
 		entity.id = account.id();
 		entity.email = account.email();
+        entity.emailVerifiedAt = account.emailVerifiedAt();
 		entity.passwordHash = account.passwordHash();
 		entity.fullName = account.fullName();
 		entity.role = account.role();
@@ -35,6 +37,6 @@ class AccountEntity {
 	}
 
 	Account toAccount() {
-		return new Account(id, email, passwordHash, fullName, role);
+		return new Account(id, email, passwordHash, fullName, role, emailVerifiedAt);
 	}
 }

@@ -1,5 +1,7 @@
 # Development guide
 
+**Security C update:** verify email after registration before creating new holds. Use SMTP for real delivery; the default in-memory sender is for dev/test. See the [C guide (Vietnamese)](phase-2/C-bao-mat/van-hanh-va-kiem-thu.md) for endpoints, limits, outbox and profiles.
+
 English | [Tiếng Việt](development.vi.md)
 
 For the Docker Compose quick start, see the [README](../README.md#getting-started).

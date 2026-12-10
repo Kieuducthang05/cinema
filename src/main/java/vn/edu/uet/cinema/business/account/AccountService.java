@@ -24,7 +24,7 @@ public class AccountService {
 		if (accounts.existsByEmail(normalizedEmail)) {
 			throw new EmailTakenException();
 		}
-		return accounts.save(new Account(UUID.randomUUID(), normalizedEmail, passwordHasher.hash(password),
+		return accounts.register(new Account(UUID.randomUUID(), normalizedEmail, passwordHasher.hash(password),
 			fullName.strip(), Role.CUSTOMER));
 	}
 
@@ -42,7 +42,7 @@ public class AccountService {
 			}
 			if (!passwordHasher.matches(password, admin.passwordHash())) {
 				accounts.save(new Account(admin.id(), admin.email(), passwordHasher.hash(password), admin.fullName(),
-					Role.ADMIN));
+					Role.ADMIN, admin.emailVerifiedAt()));
 			}
 			return;
 		}
@@ -69,7 +69,7 @@ public class AccountService {
 		return accounts.findById(id).orElseThrow(() -> new NotFoundException("Account not found"));
 	}
 
-	private static String normalize(String email) {
+	public static String normalize(String email) {
 		return email.strip().toLowerCase(Locale.ROOT);
 	}
 }

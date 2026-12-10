@@ -1,4 +1,16 @@
 spring:
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:587}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${SMTP_AUTH:false}
+      mail.smtp.starttls.enable: ${SMTP_STARTTLS:true}
+      mail.smtp.connectiontimeout: 10000
+      mail.smtp.timeout: 10000
+      mail.smtp.writetimeout: 10000
+
   application:
     name: cinema
   datasource:
@@ -33,3 +45,7 @@ management:
     web:
       exposure:
         include: health,metrics
+
+# Forwarded headers are ignored; remoteAddr is the socket peer (configure trusted ingress separately).
+server:
+  forward-headers-strategy: none

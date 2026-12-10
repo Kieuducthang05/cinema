@@ -12,8 +12,10 @@ import vn.edu.uet.cinema.business.account.EmailTakenException;
 class JpaAccountRepository implements AccountRepository {
 
 	private final AccountEntityRepository jpa;
+    private final vn.edu.uet.cinema.business.security.EmailVerification verification;
 
-	JpaAccountRepository(AccountEntityRepository jpa) {
+	JpaAccountRepository(AccountEntityRepository jpa, vn.edu.uet.cinema.business.security.EmailVerification verification) {
+        this.verification=verification;
 		this.jpa = jpa;
 	}
 
@@ -31,6 +33,14 @@ class JpaAccountRepository implements AccountRepository {
 	public boolean existsByEmail(String email) {
 		return jpa.existsByEmail(email);
 	}
+
+    @Override
+    @org.springframework.transaction.annotation.Transactional
+    public Account register(Account account) {
+        Account saved=save(account);
+        verification.issue(saved.id());
+        return saved;
+    }
 
 	@Override
 	public Account save(Account account) {
