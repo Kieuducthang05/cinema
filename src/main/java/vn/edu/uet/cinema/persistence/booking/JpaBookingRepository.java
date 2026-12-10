@@ -77,6 +77,12 @@ class JpaBookingRepository implements BookingRepository {
 					throw new ConflictException("Showtime is Cancelled");
 				}
 				jpa.deleteLapsedHolds(booking.customerId(), booking.showtimeId(), seatIds, now);
+				// Avoid a failed write when the requested Seats are already occupied. This snapshot is only a
+				// fast rejection: a concurrent winner after this read is still caught by the unique constraint.
+				Set<UUID> occupied = new HashSet<>(jpa.findOccupiedSeatIds(booking.showtimeId(), seatIds, now));
+				if (!occupied.isEmpty()) {
+					throw new SeatsTakenException(seatIds.stream().filter(occupied::contains).toList());
+				}
 				return jpa.saveAndFlush(BookingEntity.from(booking)).toBooking();
 			});
 		} catch (DataIntegrityViolationException e) {

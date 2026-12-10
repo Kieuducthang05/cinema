@@ -350,6 +350,47 @@ class BookingPersistenceTest {
 			.containsOnly(Map.entry(taken, SeatStatus.HELD), Map.entry(free, SeatStatus.HELD));
 	}
 
+	@Test
+	void occupiedSeatPrecheckRollsBackCleanupAndDoesNotLeaveAPartialBooking() {
+		Auditorium hall = auditorium();
+		UUID showtimeId = showtime(hall);
+		UUID customerId = customer();
+		UUID expiredSeat = hall.seats().get(0).id();
+		UUID taken = hall.seats().get(1).id();
+		UUID free = hall.seats().get(2).id();
+		Booking expired = bookings.book(customerId, showtimeId, List.of(expiredSeat), now.minusSeconds(660));
+		bookings.book(customer(), showtimeId, List.of(taken), now);
+		Booking attempt = new Booking(UUID.randomUUID(), customerId, showtimeId, BookingStatus.PENDING,
+			now, now.plusSeconds(600), List.of(new BookedSeat(free, 100_000), new BookedSeat(taken, 100_000)));
+
+		assertThatThrownBy(() -> repository.saveNew(attempt, now)).isInstanceOfSatisfying(SeatsTakenException.class,
+			error -> assertThat(error.seatIds()).containsExactly(taken));
+		// Cleanup ran before the rejection; it must roll back with the failed transaction.
+		assertThat(repository.findById(expired.id())).contains(expired);
+		assertThat(repository.findById(attempt.id())).isEmpty();
+		assertThat(entities.findOccupiedSeatIds(showtimeId, List.of(free), now)).isEmpty();
+		Booking retry = bookings.book(customerId, showtimeId, List.of(expiredSeat, free), now);
+		assertThat(retry.seats()).extracting(BookedSeat::seatId).containsExactlyInAnyOrder(expiredSeat, free);
+		assertThat(repository.findById(expired.id())).isEmpty();
+	}
+
+	@Test
+	void releasedSeatCanBeBookedAgainAfterAnOccupiedSeatRejection() {
+		Auditorium hall = auditorium();
+		UUID showtimeId = showtime(hall);
+		UUID seatId = hall.seats().get(0).id();
+		Booking winner = bookings.book(customer(), showtimeId, List.of(seatId), now);
+		UUID loser = customer();
+
+		assertThatThrownBy(() -> bookings.book(loser, showtimeId, List.of(seatId), now))
+			.isInstanceOf(SeatsTakenException.class);
+		bookings.abandon(winner.customerId(), winner.id());
+		Booking next = bookings.book(loser, showtimeId, List.of(seatId), now);
+		assertThat(repository.findById(winner.id())).isEmpty();
+		assertThat(repository.findLivePending(loser, now)).contains(next);
+		assertThat(occupancy.statuses(showtimeId, now)).containsExactly(Map.entry(seatId, SeatStatus.HELD));
+	}
+
 	private UUID customer() {
 		return accounts.registerCustomer("booking-" + UUID.randomUUID() + "@example.com", "password123", "Customer")
 			.id();

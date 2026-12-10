@@ -68,11 +68,12 @@ class JpaBookingRepositoryTest {
 			BookingStatus.PENDING, NOW, NOW.plusSeconds(600),
 			requested.stream().map(id -> new BookedSeat(id, 100_000)).toList());
 		when(jpa.saveAndFlush(any())).thenThrow(seatConflict());
-		when(jpa.findOccupiedSeatIds(attempt.showtimeId(), requested, NOW)).thenReturn(List.of(b, a));
+		// Precheck sees free Seats; another transaction wins before our INSERT.
+		when(jpa.findOccupiedSeatIds(attempt.showtimeId(), requested, NOW)).thenReturn(List.of(), List.of(b, a));
 
 		assertThatThrownBy(() -> repository.saveNew(attempt, NOW)).isInstanceOfSatisfying(SeatsTakenException.class,
 			error -> assertThat(error.seatIds()).containsExactly(a, b));
-		verify(jpa).findOccupiedSeatIds(attempt.showtimeId(), requested, NOW);
+		verify(jpa, times(2)).findOccupiedSeatIds(attempt.showtimeId(), requested, NOW);
 		verify(jpa, never()).findOccupiedSeats(any(), any());
 	}
 
@@ -89,6 +90,26 @@ class JpaBookingRepositoryTest {
 			error -> assertThat(error.seatIds()).isEmpty());
 		verify(jpa).findOccupiedSeatIds(booking.showtimeId(), requested, readTime);
 		verify(jpa, never()).findOccupiedSeats(any(), any());
+	}
+
+	@Test
+	void alreadyOccupiedSeatsAreReportedWithoutAttemptingAnInsert() {
+		List<UUID> requested = booking.seats().stream().map(BookedSeat::seatId).toList();
+		when(jpa.findOccupiedSeatIds(booking.showtimeId(), requested, NOW)).thenReturn(requested);
+
+		assertThatThrownBy(() -> repository.saveNew(booking, NOW)).isInstanceOfSatisfying(SeatsTakenException.class,
+			error -> assertThat(error.seatIds()).containsExactlyElementsOf(requested));
+		verify(jpa, never()).saveAndFlush(any());
+	}
+
+	@Test
+	void cancelledShowtimeTakesPrecedenceOverOccupiedSeats() {
+		when(jpa.lockShowtimeStatus(booking.showtimeId())).thenReturn("CANCELLED");
+
+		assertThatThrownBy(() -> repository.saveNew(booking, NOW)).isInstanceOf(ConflictException.class)
+			.isNotInstanceOf(SeatsTakenException.class).hasMessage("Showtime is Cancelled");
+		verify(jpa, never()).findOccupiedSeatIds(any(), any(), any());
+		verify(jpa, never()).saveAndFlush(any());
 	}
 
 	private DataIntegrityViolationException seatConflict() {

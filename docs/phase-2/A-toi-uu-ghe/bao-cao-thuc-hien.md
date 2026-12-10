@@ -6,10 +6,10 @@ Báo cáo ghi những thay đổi thực tế và kết quả đã xác minh. Đ
 
 | Trường | Giá trị |
 | --- | --- |
-| Lần cập nhật gần nhất | 02/12/2026 |
+| Lần cập nhật gần nhất | 11/12/2026 |
 | Người phụ trách | Chủ việc A/C, chạy đo Codex |
 | Nhánh hoặc PR | phase2-a |
-| Commit được kiểm thử | 9732c4b33912fd831299433b6f3ca03d8dec18fe cho A4; mã nghiệp vụ giữ nguyên A3 819aea9 |
+| Commit được kiểm thử | F5 local gốc 80546f4, JAR hiện tại aaa571cf55c48f20d9d665ea1ee7024b80a4cf2b3ab24c3b89c2325d465e71de, source/gate 187 test lưu trong F5; A riêng giữ đúng JAR F4, chưa commit/push |
 | Môi trường và cấu hình | Windows, Java 21, PostgreSQL 17.11, k6 v2.3.0. Cache PT10M/256 phòng; chi tiết trong bằng chứng A1, A2 và A3 |
 
 ## A1 · Đo baseline
@@ -92,6 +92,30 @@ Sáu test PostgreSQL mới; Maven verify mới **154 test PASS**. Baseline A1 d�
 
 Bằng chứng: [báo cáo F3](minh-chung/2026-12-02-A4-F3-giam-vong-jdbc.md), [số liệu](minh-chung/2026-12-02-A4-F3-so-lieu.json), [công cụ](../../../loadtest/f3/README.vi.md). ZIP ngoài Git chứa raw/gates/fixture/audit/manifest; giữ mọi bước FAIL và quá tải. Báo cáo chỉ rõ từng điểm chưa đạt và phương án cần thử tiếp. A1/A4 chưa có xác nhận nghiệm thu; B/C và INT theo dõi riêng.
 
+## A4-F4 · Chẩn đoán race và thử đọc ghế trước khi ghi
+
+Ngày 04/12/2026, giữ nhánh phase2-a và mã chưa commit/push. Thêm precheck hẹp sau khóa suất/cleanup trong transaction tạo booking; unique constraint và rollback → fresh read giữ nguyên. Bốn test mới và toàn bộ **158 test PASS**; A1 archive dựng/verify mới **128 test PASS**.
+
+Hai lượt chẩn đoán trước/sau đã audit đủ hold/abandon và phân rã cùng request. SQL lỗi race giảm 2.923→1.286 và 2.580→977, contention 4.825→4 và 4.825→3; nhưng cải thiện này không đủ để nghiệm thu full. Fixture chẩn đoán +7 ngày giữ riêng; fixture full +2 ngày được chốt trước tải để tương thích browse hôm nay/ngày mai. Chỉ đổi starts_at/ends_at, giữ mọi cột khác.
+
+Full ứng viên có **29 step, 362.242 request phase:load**, đủ tám điểm common100 qua hai phase. Run-1 dừng sau book vì đối soát workflow FAIL: 8.606 hold/8.434 payment được client ghi nhận; DB có 8.612 booking, 8.595 CONFIRMED, 17 PENDING, không phát hiện trùng ghế/đơn thiếu ghế/lệch giá. Log có Hikari timeout trên 30 giây, pool active 10/10 và hàng chờ tới 189. Giữ nguyên raw/metadata chưa hoàn tất của phase đó. Protocol chạy tiếp được ghi trước khi chạy riêng run-2 trên DB/app mới, cùng JAR/fixture/cấu hình; run-2 book đối soát PASS 11.224/11.224. Không coi đây là hai lượt liền mạch, không thay thế lượt FAIL.
+
+**A4/AT-06 vẫn Cần sửa.** Browse hai endpoint vượt guardrail cả hai lượt; contention lượt hai vượt; race/hold 866,87 và 585,60 ms >66,04 ms; book còn quá tải và workflow lượt một FAIL. Mục tiêu SQL và kiểm tra atomicity từ DB đạt, audit nhất quán không đồng nghĩa nghiệm thu PASS. Cần tái hiện/phân rã chính các ca full còn FAIL và chốt môi trường đối chứng trước thay đổi tiếp; chưa cô lập nguyên nhân vật lý storage. Giữ pool/durability/ngưỡng và trạng thái nghiệm thu A1/A4, B/C/INT riêng.
+
+Bằng chứng: [báo cáo F4](minh-chung/2026-12-04-A4-F4-race-precheck.md), [số liệu](minh-chung/2026-12-04-A4-F4-so-lieu.json), [công cụ](../../../loadtest/f4/README.vi.md). Raw/JAR/JFR/gate/manifest ở loadtest/results và target/a4-f4 ngoài Git; ứng viên còn chờ đánh giá, chưa nghiệm thu.
+
+## A4-F5 · Collector độc lập, readiness và nghiệm thu lại
+
+Ngày 10–11/12/2026, dùng đúng JAR A1/F4 đã verify để đo A riêng, giữ workload, pool 10, durability và ngưỡng. Collector PostgreSQL dùng connection độc lập, HTTP sampler ở tiến trình riêng; sau mỗi bước, ngoài cửa sổ đo, chờ pool/transaction hết hàng chờ. Focus book đối chiếu 36.006/36.006 request client/server; có bằng chứng acquire và WALWrite/WalSync, chưa cô lập duy nhất nguyên nhân storage vật lý.
+
+`full-before` phát hiện readiness 503 vì probe SMTP không dùng trong memory benchmark. Sửa riêng `application-benchmark.yml` (`management.health.mail.enabled=false`), thêm `BenchmarkReadinessTest` RED 503 → GREEN 200. Verify mới **187 test PASS**, lưu JAR/source/gate. `full-after` bị gián đoạn ở race/200 lượt một; giữ FAIL do thiếu dữ liệu và chạy lại trọn hai lượt ở `full-after-retry-01`, không ghép dữ liệu. Ghi nhận host/Docker khởi động lại, không coi chênh lệch p95 là hiệu quả duy nhất của sửa mã.
+
+**Kỹ thuật AT-01–AT-06 PASS.** A riêng: 43 bước/1,000,707 request, layout giảm tối thiểu 99.983%, contention rows/call giảm 89.153%. A+C/benchmark: 44 bước/1,114,872 request, giảm 99.983% và 89.153%. Mỗi bản đủ hai lượt, bốn scenario và 8/8 common100; guardrail lịch sử/mới, collector và book/atomicity đều đạt. Book A riêng 32,804 và 33,004; mã hiện tại 32,865 và 54,996, mọi lượng hold/payment/booking/confirmed/ghế bằng nhau, không đơn dở hoặc ghế trùng. Giữ mọi bước quá tải FAIL.
+
+A4 chuyển **Chờ nghiệm thu**, A1 vẫn **Chờ nghiệm thu**; A2/A3/F2 giữ xác nhận cũ. Chủ việc A/C cần duyệt bản local theo JAR/source hash và chốt commit bàn giao khi được phép commit. Chưa có xác nhận mới, chưa commit/push. Benchmark mã hiện tại tắt rate/quota C, vẫn kiểm tra xác minh/khóa account; B/C/INT được nghiệm thu riêng.
+
+Bằng chứng: [báo cáo F5](minh-chung/2026-12-11-A4-F5-connection-va-nghiem-thu.md), [số liệu](minh-chung/2026-12-11-A4-F5-so-lieu.json), [biên bản](minh-chung/2026-12-11-A4-F5-bien-ban.md), [công cụ](../../../loadtest/f5/README.vi.md). Raw/JAR/JFR/source/gate/protocol/manifest giữ local ngoài Git. Các kết luận A4–F4 phía trên là lịch sử theo ngày, không bị thay số liệu.
+
 ## Nhật ký thực hiện
 
 Thêm một dòng mỗi lần có thay đổi hoặc kết quả mới. Dùng link đến tệp trong `minh-chung/` nếu cần mô tả chi tiết.
@@ -109,3 +133,5 @@ Thêm một dòng mỗi lần có thay đổi hoặc kết quả mới. Dùng li
 | 02/12/2026 | A4-F2 | Đã phân rã request/Hikari/JDBC/PG, kiểm tra coverage và calibration PASS | Codex | [Báo cáo F2](minh-chung/2026-12-02-A4-F2-phan-ra-thoi-gian-cho.md) | Chờ duyệt F2; F3 chưa làm, A4 Cần sửa |
 | 02/12/2026 | A4-F2 | Chủ việc A/C xác nhận nghiệm thu F2 trong chat | Chủ việc A/C | [Báo cáo F2](minh-chung/2026-12-02-A4-F2-phan-ra-thoi-gian-cho.md) | Triển khai F3; A4 vẫn mở |
 | 02/12/2026 | A4-F3 | Giảm vòng JDBC, 154 test PASS mới, full/focus có audit tái chạy | Codex | [Báo cáo F3](minh-chung/2026-12-02-A4-F3-giam-vong-jdbc.md) | Còn FAIL độ trễ; A4 Cần sửa, chưa đóng phần A |
+| 04/12/2026 | A4-F4 | Precheck ghế, 158 test PASS mới, 29 step full qua hai phase; audit giữ mọi FAIL và giới hạn chạy tiếp | Codex | [Báo cáo F4](minh-chung/2026-12-04-A4-F4-race-precheck.md) | Chưa commit/push; còn FAIL hiệu năng/book workflow, A4 Cần sửa |
+| 11/12/2026 | A4-F5 | Collector độc lập; sửa readiness benchmark, 187 test PASS; full A riêng và A+C/benchmark đủ hai lượt, toàn bộ tiêu chí kỹ thuật PASS | Codex | [F5](minh-chung/2026-12-11-A4-F5-connection-va-nghiem-thu.md), [biên bản](minh-chung/2026-12-11-A4-F5-bien-ban.md) | Chủ việc duyệt A1/A4 và chốt commit bàn giao; chưa commit/push |

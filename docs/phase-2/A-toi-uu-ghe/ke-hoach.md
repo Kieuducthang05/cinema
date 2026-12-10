@@ -11,6 +11,8 @@ Mục tiêu là giảm chi phí đọc sơ đồ ghế và xử lý yêu cầu t
 - Ghi p95 từng endpoint, workflow/s, dropped iterations, lỗi ngoài dự kiến và `409` theo lý do. Lấy số lần gọi, tổng thời gian và thời gian trung bình của SQL đọc ghế. Khi cần phân tích, dùng execution plan trên database test và lưu dữ liệu thô. Xem [hướng dẫn load test](../../../loadtest/README.vi.md).
 - Giữ tiêu chí một step đạt của baseline. p95 ≤ 200 ms, lỗi ngoài dự kiến ≤ 1%, checks ≥ 99%, không dropped iteration và đạt ≥ 95% tốc độ mục tiêu. Báo cáo riêng throughput cao nhất còn đạt. `409` do tranh ghế là kết quả kỳ vọng ở `race` và `contention`. Xem [báo cáo baseline](../../loadtest-baseline.vi.md).
 
+Bảng dưới là số đo lịch sử của A4 ngày 02/12, giữ để truy nguyên. Kết quả mới nhất: [F5 ngày 11/12](minh-chung/2026-12-11-A4-F5-connection-va-nghiem-thu.md) và [biên bản](minh-chung/2026-12-11-A4-F5-bien-ban.md); ngưỡng đã chốt bên trên không thay đổi.
+
 | Scenario và step | p95 trước / sau | workflow/s trước / sau | SQL mục tiêu calls và ms trước / sau | Minh chứng |
 | --- | --- | --- | --- | --- |
 | browse · 100 | 13.37–22.71 → 14.55–19.58 ms | 100.02–100.02 → 100.00–100.02 | SQL layout calls 6001.00–6001.00 → 0.00–0.00 | [A4](minh-chung/2026-12-02-A4-nghiem-thu-phan-a.md) |
