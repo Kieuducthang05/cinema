@@ -40,26 +40,45 @@ interface BookingEntityRepository extends JpaRepository<BookingEntity, UUID> {
 		""")
 	int confirm(UUID id, Instant now);
 
-	/** booked_seat rows go by ON DELETE CASCADE. */
+	/** Marks a Pending Booking as CANCELLED; caller releases its booked_seat rows in the same transaction. */
 	@Modifying
-	@Query(nativeQuery = true, value = "delete from booking where id = :id and status = 'PENDING'")
-	int deletePending(UUID id);
+	@Query(nativeQuery = true, value = "update booking set status = 'CANCELLED' where id = :id and status = 'PENDING'")
+	int cancelPendingBooking(UUID id);
+
+	@Modifying
+	@Query(nativeQuery = true, value = "delete from booked_seat where booking_id = :bookingId")
+	void releaseBookedSeats(UUID bookingId);
+
+	@Modifying
+	@Query(nativeQuery = true, value = """
+		insert into booked_seat (booking_id, showtime_id, seat_id, price)
+		values (:bookingId, :showtimeId, :seatId, :price)
+		""")
+	void insertBookedSeat(UUID bookingId, UUID showtimeId, UUID seatId, long price);
 
 	/**
-	 * Holds the Showtime row until commit, so a cancel waits for this Booking and then deletes it, or has already
+	 * Holds the Showtime row until commit, so a cancel waits for this Booking and then cancels it, or has already
 	 * committed and is seen here. Null if the Showtime does not exist.
 	 */
 	@Query(nativeQuery = true, value = "select status from showtime where id = :showtimeId for share")
 	String lockShowtimeStatus(UUID showtimeId);
 
-	/** Lapsed Holds on these Seats, and the Customer's own lapsed one. booked_seat rows go by ON DELETE CASCADE. */
+	/**
+	 * Marks lapsed Holds on these Seats and the Customer's own lapsed Hold as EXPIRED, and releases their
+	 * booked_seat occupancy in one atomic statement while keeping booking and booking_item history intact.
+	 */
 	@Modifying
 	@Query(nativeQuery = true, value = """
-		delete from booking b where b.status = 'PENDING' and b.expires_at <= :now
-		and (b.customer_id = :customerId or b.id in (select s.booking_id from booked_seat s
-			where s.showtime_id = :showtimeId and s.seat_id in (:seatIds)))
+		with expired as (
+			update booking b set status = 'EXPIRED'
+			where b.status = 'PENDING' and b.expires_at <= :now
+			and (b.customer_id = :customerId or b.id in (select s.booking_id from booked_seat s
+				where s.showtime_id = :showtimeId and s.seat_id in (:seatIds)))
+			returning b.id
+		)
+		delete from booked_seat bs using expired e where bs.booking_id = e.id
 		""")
-	void deleteLapsedHolds(UUID customerId, UUID showtimeId, Collection<UUID> seatIds, Instant now);
+	void expireLapsedHolds(UUID customerId, UUID showtimeId, Collection<UUID> seatIds, Instant now);
 
 	@Query(nativeQuery = true, value = """
 		select s.seat_id as seatId, b.status as status from booking b join booked_seat s on s.booking_id = b.id

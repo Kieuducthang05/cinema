@@ -4,6 +4,7 @@ import static vn.edu.uet.cinema.persistence.ConstraintViolations.hasConstraint;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -79,7 +80,7 @@ class JpaBookingRepository implements BookingRepository {
 					throw new ConflictException("Showtime is Cancelled");
 				}
                 security.check(booking,now);
-				jpa.deleteLapsedHolds(booking.customerId(), booking.showtimeId(), seatIds, now);
+				jpa.expireLapsedHolds(booking.customerId(), booking.showtimeId(), seatIds, now);
 				// Avoid a failed write when the requested Seats are already occupied. This snapshot is only a
 				// fast rejection: a concurrent winner after this read is still caught by the unique constraint.
 				Set<UUID> occupied = new HashSet<>(jpa.findOccupiedSeatIds(booking.showtimeId(), seatIds, now));
@@ -87,6 +88,9 @@ class JpaBookingRepository implements BookingRepository {
 					throw new SeatsTakenException(seatIds.stream().filter(occupied::contains).toList());
 				}
 				Booking saved=jpa.saveAndFlush(BookingEntity.from(booking)).toBooking();
+                booking.seats().stream()
+                    .sorted(Comparator.comparing(BookedSeat::seatId))
+                    .forEach(seat -> jpa.insertBookedSeat(booking.id(), booking.showtimeId(), seat.seatId(), seat.price()));
                 security.record(saved,now);
                 return saved;
 			});
@@ -117,7 +121,11 @@ class JpaBookingRepository implements BookingRepository {
 
 	@Override
 	@Transactional
-	public boolean deletePending(UUID id) {
-		return jpa.deletePending(id) == 1;
+	public boolean cancelPending(UUID id) {
+		if (jpa.cancelPendingBooking(id) == 1) {
+			jpa.releaseBookedSeats(id);
+			return true;
+		}
+		return false;
 	}
 }

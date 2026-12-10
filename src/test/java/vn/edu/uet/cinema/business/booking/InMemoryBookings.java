@@ -50,9 +50,16 @@ public class InMemoryBookings implements BookingRepository {
 				throw new ConflictException("Showtime is Cancelled");
 			});
 		List<UUID> seatIds = booking.seats().stream().map(BookedSeat::seatId).toList();
-		rows.values().removeIf(b -> b.statusAt(now) == BookingStatus.EXPIRED && (b.customerId().equals(booking.customerId())
-			|| b.showtimeId().equals(booking.showtimeId()) && b.seats().stream().anyMatch(s -> seatIds.contains(s.seatId()))));
-		Set<UUID> taken = rows.values().stream().filter(b -> b.showtimeId().equals(booking.showtimeId()))
+		rows.replaceAll((id, b) -> b.status() == BookingStatus.PENDING && b.statusAt(now) == BookingStatus.EXPIRED
+			&& (b.customerId().equals(booking.customerId())
+				|| b.showtimeId().equals(booking.showtimeId())
+					&& b.seats().stream().anyMatch(s -> seatIds.contains(s.seatId())))
+			? withStatus(b, BookingStatus.EXPIRED)
+			: b);
+		Set<UUID> taken = rows.values().stream()
+			.filter(b -> b.showtimeId().equals(booking.showtimeId())
+				&& (b.status() == BookingStatus.CONFIRMED
+					|| (b.status() == BookingStatus.PENDING && b.expiresAt().isAfter(now))))
 			.flatMap(b -> b.seats().stream()).map(BookedSeat::seatId).collect(Collectors.toSet());
 		List<UUID> clash = seatIds.stream().filter(taken::contains).toList();
 		if (!clash.isEmpty()) {
@@ -77,7 +84,16 @@ public class InMemoryBookings implements BookingRepository {
 	}
 
 	@Override
-	public boolean deletePending(UUID id) {
-		return rows.values().removeIf(b -> b.id().equals(id) && b.status() == BookingStatus.PENDING);
+	public boolean cancelPending(UUID id) {
+		Booking b = rows.get(id);
+		if (b == null || b.status() != BookingStatus.PENDING) {
+			return false;
+		}
+		rows.put(id, withStatus(b, BookingStatus.CANCELLED));
+		return true;
+	}
+
+	private static Booking withStatus(Booking b, BookingStatus status) {
+		return new Booking(b.id(), b.customerId(), b.showtimeId(), status, b.createdAt(), b.expiresAt(), b.seats());
 	}
 }

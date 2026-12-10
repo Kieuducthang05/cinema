@@ -116,25 +116,28 @@ class BookingApiTest {
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.status").value("PENDING"))
 			.andExpect(jsonPath("$.totalPrice").value(100_000));
-		mvc.perform(post("/api/bookings/" + id + "/payment").header("Authorization", "Bearer " + token))
-			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.id").value(id))
-			.andExpect(jsonPath("$.status").value("CONFIRMED"));
+		String firstCheckout = mvc.perform(post("/api/bookings/" + id + "/payment").header("Authorization", "Bearer " + token))
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$.bookingId").value(id))
+			.andExpect(jsonPath("$.bookingStatus").value("PENDING"))
+			.andExpect(jsonPath("$.paymentStatus").value("PENDING"))
+			.andExpect(jsonPath("$.amount").value(100_000))
+			.andExpect(jsonPath("$.currency").value("VND"))
+			.andExpect(jsonPath("$.checkoutUrl").isNotEmpty())
+			.andReturn().getResponse().getContentAsString();
+		String attemptId = JsonPath.read(firstCheckout, "$.attemptId");
 
-		// A retried payment is safe: same Booking, still 200.
+		// A retried payment is safe: same attempt, 200 OK.
 		mvc.perform(post("/api/bookings/" + id + "/payment").header("Authorization", "Bearer " + token))
 			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.id").value(id))
-			.andExpect(jsonPath("$.status").value("CONFIRMED"));
-		mvc.perform(delete("/api/bookings/" + id).header("Authorization", "Bearer " + token))
-			.andExpect(status().isConflict())
-			.andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON));
+			.andExpect(jsonPath("$.attemptId").value(attemptId))
+			.andExpect(jsonPath("$.paymentStatus").value("PENDING"));
 		mvc.perform(get("/api/showtimes/" + showtimeId + "/seats"))
-			.andExpect(jsonPath("$[0].status").value("SOLD"));
+			.andExpect(jsonPath("$[0].status").value("HELD"));
 		mvc.perform(get("/api/bookings").header("Authorization", "Bearer " + token))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$[*].id").value(contains(id)))
-			.andExpect(jsonPath("$[0].status").value("CONFIRMED"));
+			.andExpect(jsonPath("$[0].status").value("PENDING"));
 	}
 
 	@Test
@@ -142,26 +145,27 @@ class BookingApiTest {
 		Auditorium hall = auditorium();
 		UUID showtimeId = showtime(hall);
 		String token = customer();
+		UUID customerId = UUID.fromString(JsonPath.read(mvc.perform(get("/api/me")
+			.header("Authorization", "Bearer " + token)).andReturn().getResponse().getContentAsString(), "$.id"));
 		String id = hold(token, showtimeId, hall.seats().get(0).id());
-		mvc.perform(post("/api/bookings/" + id + "/payment").header("Authorization", "Bearer " + token))
-			.andExpect(status().isOk());
+		bookings.pay(customerId, UUID.fromString(id), Instant.now());
 
 		showtimes.cancel(showtimeId, CancellationReason.POWER_OUTAGE, null, Instant.now());
 
 		mvc.perform(get("/api/bookings").header("Authorization", "Bearer " + token))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$[0].id").value(id))
-			.andExpect(jsonPath("$[0].status").value("REFUNDED"))
+			.andExpect(jsonPath("$[0].status").value("CANCELLED"))
 			.andExpect(jsonPath("$[0].totalPrice").value(100_000));
 		mvc.perform(delete("/api/bookings/" + id).header("Authorization", "Bearer " + token))
 			.andExpect(status().isConflict())
-			.andExpect(jsonPath("$.detail").value(containsString("REFUNDED")));
+			.andExpect(jsonPath("$.detail").value(containsString("CANCELLED")));
 		mvc.perform(get("/api/showtimes/" + showtimeId))
 			.andExpect(jsonPath("$.cancellation.reason").value("POWER_OUTAGE"));
 	}
 
 	@Test
-	void holdOnACancelledShowtimeIsGoneAndTheShowtimeCannotBeBooked() throws Exception {
+	void holdOnACancelledShowtimeIsCancelledAndTheShowtimeCannotBeBooked() throws Exception {
 		Auditorium hall = auditorium();
 		UUID showtimeId = showtime(hall);
 		String token = customer();
@@ -170,9 +174,10 @@ class BookingApiTest {
 		showtimes.cancel(showtimeId, CancellationReason.EMERGENCY, "Fire alarm", Instant.now());
 
 		mvc.perform(post("/api/bookings/" + id + "/payment").header("Authorization", "Bearer " + token))
-			.andExpect(status().isNotFound());
+			.andExpect(status().isConflict());
 		mvc.perform(get("/api/bookings").header("Authorization", "Bearer " + token))
-			.andExpect(jsonPath("$").isEmpty());
+			.andExpect(jsonPath("$[0].id").value(id))
+			.andExpect(jsonPath("$[0].status").value("CANCELLED"));
 		mvc.perform(post("/api/bookings").header("Authorization", "Bearer " + token)
 				.contentType(MediaType.APPLICATION_JSON).content(bookingJson(showtimeId, hall.seats().get(1).id())))
 			.andExpect(status().isConflict())
@@ -180,7 +185,7 @@ class BookingApiTest {
 	}
 
 	@Test
-	void abandonedHoldIsGoneAndItsSeatsAreFree() throws Exception {
+	void abandonedHoldKeepsHistoryAsCancelledAndItsSeatsAreFree() throws Exception {
 		Auditorium hall = auditorium();
 		UUID showtimeId = showtime(hall);
 		String token = customer();
@@ -190,7 +195,8 @@ class BookingApiTest {
 			.andExpect(status().isNoContent());
 
 		mvc.perform(get("/api/bookings/" + id).header("Authorization", "Bearer " + token))
-			.andExpect(status().isNotFound());
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.status").value("CANCELLED"));
 		mvc.perform(get("/api/showtimes/" + showtimeId + "/seats"))
 			.andExpect(jsonPath("$[0].status").value("AVAILABLE"));
 	}

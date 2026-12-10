@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -38,8 +39,9 @@ class BookingController {
 
 	BookingController(BookingService bookings, vn.edu.uet.cinema.business.security.EmailVerification verification,
         @org.springframework.beans.factory.annotation.Value("${app.security.hold.verification-required:true}") boolean verificationRequired, java.time.Clock clock) {
-        this.verification=verification;this.verificationRequired=verificationRequired;this.clock=clock;
+        this.verification=verification;this.verificationRequired=verificationRequired;
 		this.bookings = bookings;
+		this.clock = clock;
 	}
 
 	@PostMapping("/api/bookings")
@@ -72,18 +74,6 @@ class BookingController {
 		@Parameter(description = "Booking UUID owned by the authenticated customer.",
 			example = "550e8400-e29b-41d4-a716-446655440030") @PathVariable UUID id) {
 		return BookingResponse.from(bookings.get(customerId(jwt), id), clock.instant());
-	}
-
-	@PostMapping("/api/bookings/{id}/payment")
-	@Operation(summary = "Pay for my booking", description = "Simulates payment for a live Pending booking. An expired hold "
-		+ "returns 409; retrying payment for an already Confirmed booking returns it unchanged. Missing or another customer's "
-		+ "booking returns 404. Requires CUSTOMER.")
-	@SecurityRequirement(name = OpenApiConfig.BEARER_AUTH)
-	BookingResponse pay(@AuthenticationPrincipal Jwt jwt,
-		@Parameter(description = "Booking UUID owned by the authenticated customer.",
-			example = "550e8400-e29b-41d4-a716-446655440030") @PathVariable UUID id) {
-		Instant now = clock.instant();
-		return BookingResponse.from(bookings.pay(customerId(jwt), id, now), now);
 	}
 
 	@DeleteMapping("/api/bookings/{id}")

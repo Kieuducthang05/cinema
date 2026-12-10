@@ -321,6 +321,44 @@ class Phase2CSecurityAcceptanceTest {
         clock.advance(1800);
         assertThat(JsonPath.<String>read(verifyFailure(fresh),"$.detail")).isEqualTo(JsonPath.<String>read(bad,"$.detail"));
     }
+    @Autowired vn.edu.uet.cinema.persistence.payment.gateway.fake.FakePaymentAdapter paymentGateway;
+    @Autowired vn.edu.uet.cinema.business.payment.RefundService refunds;
+
+    @Test
+    void integratedVerifiedHoldCheckoutWebhookCancellationAndRefundPreserveQuotaHistory() throws Exception {
+        String jwt=verifiedCustomer(), body=bookingBody();
+        String id=holdId(jwt,body);
+        UUID bookingId=UUID.fromString(id);
+        UUID showtimeId=UUID.fromString(JsonPath.read(body,"$.showtimeId"));
+        String checkout=mvc.perform(post("/api/bookings/"+id+"/payment")
+                .header("Authorization","Bearer "+jwt))
+            .andExpect(status().isCreated()).andExpect(jsonPath("$.paymentStatus").value("PENDING"))
+            .andReturn().getResponse().getContentAsString();
+        String merchant=JsonPath.read(checkout,"$.merchantReference");
+        String event=UUID.randomUUID().toString();
+        byte[] payload=("{\"eventId\":\"%s\",\"merchantReference\":\"%s\",\"providerTransactionId\":\"%s\","
+            +"\"status\":\"SUCCEEDED\",\"amount\":100000,\"currency\":\"VND\"}")
+            .formatted(event,merchant,UUID.randomUUID()).getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        for(int i=0;i<2;i++) {
+            mvc.perform(post("/api/payments/webhook/fake")
+                    .header(vn.edu.uet.cinema.persistence.payment.gateway.fake.FakePaymentAdapter.SIGNATURE_HEADER,
+                        paymentGateway.signWebhookPayload(payload))
+                    .contentType(MediaType.APPLICATION_JSON).content(payload)).andExpect(status().isOk());
+        }
+        mvc.perform(get("/api/showtimes/"+showtimeId+"/seats"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$[0].status").value("SOLD"));
+        showtimes.cancel(showtimeId,vn.edu.uet.cinema.business.showtime.CancellationReason.EMERGENCY,null,clock.instant());
+        refunds.processPendingBatch(10,clock.instant().plusSeconds(1));
+        refunds.processPendingBatch(10,clock.instant().plusSeconds(5));
+        mvc.perform(get("/api/bookings/"+id+"/payment").header("Authorization","Bearer "+jwt))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.bookingStatus").value("CANCELLED"))
+            .andExpect(jsonPath("$.paymentStatus").value("SUCCEEDED"))
+            .andExpect(jsonPath("$.refund.status").value("SUCCEEDED"));
+        assertThat(jdbc.queryForObject("select count(*) from refund_request where booking_id=?",Integer.class,bookingId)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("select count(*) from booked_seat where booking_id=?",Integer.class,bookingId)).isZero();
+        assertThat(jdbc.queryForObject("select count(*) from booking_item where booking_id=?",Integer.class,bookingId)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("select count(*) from hold_created where booking_id=?",Integer.class,bookingId)).isEqualTo(1);
+    }
     private String verifyFailure(String token) throws Exception {
         return mvc.perform(post("/api/auth/email-verification").contentType(MediaType.APPLICATION_JSON).content("{\"token\":\""+token+"\"}"))
             .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("INVALID_VERIFICATION_TOKEN"))
@@ -354,7 +392,7 @@ class Phase2CSecurityAcceptanceTest {
         jdbc.update("update account set email_verified_at=null where id=?",account);
         hold(jwt,bookingBody()).andExpect(status().isForbidden()).andExpect(jsonPath("$.code").value("EMAIL_NOT_VERIFIED"));
         mvc.perform(get("/api/bookings/"+id).header("Authorization","Bearer "+jwt)).andExpect(status().isOk());
-        mvc.perform(post("/api/bookings/"+id+"/payment").header("Authorization","Bearer "+jwt)).andExpect(status().isOk());
+        mvc.perform(post("/api/bookings/"+id+"/payment").header("Authorization","Bearer "+jwt)).andExpect(status().isCreated());
     }
     @Test
     void ct07RegistrationOutboxIsEncryptedAndRecoversAfterSenderFailure() throws Exception {

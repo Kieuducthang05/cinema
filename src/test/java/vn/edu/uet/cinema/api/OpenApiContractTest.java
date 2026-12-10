@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
+import java.time.Clock;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -20,6 +21,7 @@ import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.test.context.AnnotatedClassFinder;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
@@ -32,6 +34,7 @@ import vn.edu.uet.cinema.business.auditorium.AuditoriumService;
 import vn.edu.uet.cinema.business.booking.BookingService;
 import vn.edu.uet.cinema.business.cinema.CinemaService;
 import vn.edu.uet.cinema.business.movie.MovieService;
+import vn.edu.uet.cinema.business.payment.PaymentService;
 import vn.edu.uet.cinema.business.showtime.SeatOccupancyReader;
 import vn.edu.uet.cinema.business.showtime.ShowtimeService;
 import vn.edu.uet.cinema.config.OpenApiConfig;
@@ -57,6 +60,8 @@ class OpenApiContractTest {
 		Map.entry("DELETE /api/showtimes/{id}", "204"),
 		Map.entry("POST /api/bookings", "201"),
 		Map.entry("DELETE /api/bookings/{id}", "204"));
+	private static final Map<String, Set<String>> MULTI_SUCCESS_RESPONSES = Map.of(
+		"POST /api/bookings/{id}/payment", Set.of("200", "201"));
 	private static final Map<String, Set<String>> ERROR_MATRIX = Map.ofEntries(
 		Map.entry("POST /api/auth/register", Set.of("400", "401", "409")),
 		Map.entry("POST /api/auth/login", Set.of("400", "401", "429")),
@@ -87,6 +92,8 @@ class OpenApiContractTest {
 		Map.entry("GET /api/bookings", Set.of("401", "403")),
 		Map.entry("GET /api/bookings/{id}", Set.of("400", "401", "403", "404")),
 		Map.entry("POST /api/bookings/{id}/payment", Set.of("400", "401", "403", "404", "409")),
+		Map.entry("GET /api/bookings/{id}/payment", Set.of("400", "401", "403", "404")),
+		Map.entry("POST /api/payments/webhook/{provider}", Set.of("400", "401", "404")),
 		Map.entry("DELETE /api/bookings/{id}", Set.of("400", "401", "403", "404", "409")));
 
 	@Autowired
@@ -112,6 +119,8 @@ class OpenApiContractTest {
 	SeatOccupancyReader occupancy;
 	@MockitoBean
 	BookingService bookings;
+	@MockitoBean
+	PaymentService payments;
 
 	@Test
 	void yamlSpecificationIsPublic() throws Exception {
@@ -122,6 +131,9 @@ class OpenApiContractTest {
 	void generatedOpenApiCoversAllOperationsErrorsSecurityAndBounds() throws Exception {
 		String json = mvc.perform(get("/v3/api-docs")).andExpect(status().isOk())
 			.andReturn().getResponse().getContentAsString();
+		if (System.getProperty("openapi.output") != null) {
+            java.nio.file.Files.writeString(java.nio.file.Path.of(System.getProperty("openapi.output")), json);
+        }
 		Map<String, Object> api = JsonPath.read(json, "$");
 		Map<String, Object> paths = map(api.get("paths"));
 		Map<String, Object> components = map(api.get("components"));
@@ -130,9 +142,9 @@ class OpenApiContractTest {
 		Map<String, Object> validationProblem = map(schemas.get("ValidationProblem"));
 		Map<String, Object> properties = map(validationProblem.get("properties"));
 
-		assertThat(ERROR_MATRIX).hasSize(30);
+		assertThat(ERROR_MATRIX).hasSize(32);
 		assertThat(paths.values().stream().map(OpenApiContractTest::map).mapToInt(path -> (int) path.keySet().stream()
-			.filter(Set.of("get", "post", "put", "delete")::contains).count()).sum()).isEqualTo(30);
+			.filter(Set.of("get", "post", "put", "delete")::contains).count()).sum()).isEqualTo(32);
 		assertThat(api.get("security")).isNull();
 		assertThat(properties).containsKeys("type", "title", "status", "detail", "instance", "errors", "seatIds");
 		assertThat(new HashSet<>((List<?>) validationProblem.get("required")))
@@ -156,9 +168,11 @@ class OpenApiContractTest {
 			Set<String> actualErrors = operationResponses.keySet().stream().filter(code -> code.startsWith("4"))
 				.collect(java.util.stream.Collectors.toSet());
 			assertThat(actualErrors).as(expected.getKey()).isEqualTo(expected.getValue());
+			Set<String> expectedSuccess = MULTI_SUCCESS_RESPONSES.getOrDefault(expected.getKey(),
+				Set.of(SUCCESS_RESPONSES.getOrDefault(expected.getKey(), "200")));
 			assertThat(operationResponses.keySet().stream().filter(code -> code.startsWith("2"))
 				.collect(java.util.stream.Collectors.toSet())).as(expected.getKey())
-				.isEqualTo(Set.of(SUCCESS_RESPONSES.getOrDefault(expected.getKey(), "200")));
+				.isEqualTo(expectedSuccess);
 			if(expected.getValue().contains("429")) assertThat(operationResponses).containsKey("503");
             else assertThat(operationResponses.keySet()).noneMatch(code -> code.startsWith("5"));
 			for (String code : expected.getValue()) {
@@ -183,14 +197,14 @@ class OpenApiContractTest {
 				}
 			}
 			boolean shouldRequireBearer = path.equals("/api/me") || path.startsWith("/api/bookings")
-				|| !method.equals("get") && !path.startsWith("/api/auth/");
+				|| !method.equals("get") && !path.startsWith("/api/auth/") && !path.startsWith("/api/payments/webhook/");
 			assertThat(operation.containsKey("security")).as(expected.getKey()).isEqualTo(shouldRequireBearer);
 			if (shouldRequireBearer) {
 				secured++;
 			}
 		}
-		assertThat(secured).isEqualTo(18);
-		assertThat(tags).containsExactlyInAnyOrder("Accounts", "Cinemas", "Auditoriums", "Movies", "Showtimes", "Bookings");
+		assertThat(secured).isEqualTo(19);
+		assertThat(tags).containsExactlyInAnyOrder("Accounts", "Cinemas", "Auditoriums", "Movies", "Showtimes", "Bookings", "Payments");
 		assertSecurityProblemExamples(responses);
 
 		assertRequestExamples(schemas, "RegisterRequest", "email", "password", "fullName");
@@ -362,8 +376,14 @@ class OpenApiContractTest {
 		"vn.edu.uet.cinema.api.booking",
 		"vn.edu.uet.cinema.api.cinema",
 		"vn.edu.uet.cinema.api.movie",
+		"vn.edu.uet.cinema.api.payment",
 		"vn.edu.uet.cinema.api.showtime"})
 	@Import({ApiExceptionHandler.class, OpenApiConfig.class, SecurityConfig.class})
 	static class TestApplication {
+
+		@Bean
+		Clock clock() {
+			return Clock.systemUTC();
+		}
 	}
 }

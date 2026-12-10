@@ -19,6 +19,7 @@ import java.util.UUID;
 import vn.edu.uet.cinema.business.booking.BookedSeat;
 import vn.edu.uet.cinema.business.booking.Booking;
 import vn.edu.uet.cinema.business.booking.BookingStatus;
+import vn.edu.uet.cinema.business.payment.PaymentSource;
 
 @Entity
 @Table(name = "booking")
@@ -32,12 +33,15 @@ class BookingEntity {
 	private UUID showtimeId;
 	@Enumerated(EnumType.STRING)
 	private BookingStatus status;
+	@Enumerated(EnumType.STRING)
+	@Column(name = "payment_source")
+	private PaymentSource paymentSource = PaymentSource.GATEWAY;
 	@Column(name = "created_at")
 	private Instant createdAt;
 	@Column(name = "expires_at")
 	private Instant expiresAt;
 	@ElementCollection
-	@CollectionTable(name = "booked_seat", joinColumns = @JoinColumn(name = "booking_id"))
+	@CollectionTable(name = "booking_item", joinColumns = @JoinColumn(name = "booking_id"))
 	private List<BookedSeatEmbeddable> seats = new ArrayList<>();
 
 	protected BookingEntity() {
@@ -49,6 +53,7 @@ class BookingEntity {
 		entity.customerId = booking.customerId();
 		entity.showtimeId = booking.showtimeId();
 		entity.status = booking.status();
+		entity.paymentSource = PaymentSource.GATEWAY;
 		// timestamptz keeps microseconds; truncate so the saved Booking equals the one read back later.
 		entity.createdAt = booking.createdAt().truncatedTo(ChronoUnit.MICROS);
 		entity.expiresAt = booking.expiresAt().truncatedTo(ChronoUnit.MICROS);

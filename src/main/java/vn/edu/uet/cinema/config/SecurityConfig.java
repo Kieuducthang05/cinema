@@ -1,6 +1,7 @@
 package vn.edu.uet.cinema.config;
 
 import static org.springframework.http.HttpMethod.GET;
+import static org.springframework.http.HttpMethod.POST;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import jakarta.servlet.http.HttpServletResponse;
@@ -54,6 +55,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
 				.requestMatchers("/api/auth/**", "/error", "/actuator/health", "/swagger-ui.html", "/swagger-ui/**",
 					"/v3/api-docs/**", "/v3/api-docs.yaml").permitAll()
+				.requestMatchers(POST, "/api/payments/webhook/**").permitAll()
 				.requestMatchers(GET, CATALOGUE).permitAll()
 				.requestMatchers(CATALOGUE).hasRole("ADMIN")
 				.requestMatchers("/api/bookings/**", "/api/me/email-verification/resend").hasRole("CUSTOMER")

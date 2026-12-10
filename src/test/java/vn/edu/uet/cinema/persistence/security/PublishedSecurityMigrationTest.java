@@ -71,7 +71,7 @@ class PublishedSecurityMigrationTest {
         var latest = Flyway.configure().dataSource(source).schemas(schema).defaultSchema(schema).load();
         latest.migrate();
         latest.validate();
-        assertThat(latest.info().current().getVersion().toString()).isEqualTo("12");
+        assertThat(latest.info().current().getVersion().toString()).isEqualTo("13");
         assertThat(jdbc.queryForObject("select email_verified_at from account where id=?", Timestamp.class, verified))
             .isEqualTo(Timestamp.from(NOW.minusSeconds(60)));
         assertThat(jdbc.queryForObject("select count(*) from hold_created where booking_id=? and account_id=?",

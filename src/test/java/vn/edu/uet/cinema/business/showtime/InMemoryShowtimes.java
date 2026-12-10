@@ -41,7 +41,6 @@ public class InMemoryShowtimes implements ShowtimeRepository {
 
 	@Override
 	public void deleteById(UUID id, Instant now) {
-		bookingRows.values().removeIf(b -> b.showtimeId().equals(id) && b.statusAt(now) == BookingStatus.EXPIRED);
 		if (bookingRows.values().stream().anyMatch(b -> b.showtimeId().equals(id))) {
 			throw new ConflictException("Showtime has Bookings");
 		}
@@ -56,9 +55,9 @@ public class InMemoryShowtimes implements ShowtimeRepository {
 		}
 		rows.put(id, new Showtime(id, s.movieId(), s.auditoriumId(), s.startsAt(), s.endsAt(), s.basePrice(),
 			ShowtimeStatus.CANCELLED, cancellation));
-		bookingRows.values().removeIf(b -> b.showtimeId().equals(id) && b.status() == BookingStatus.PENDING);
-		bookingRows.replaceAll((bookingId, b) -> b.showtimeId().equals(id) && b.status() == BookingStatus.CONFIRMED
-			? new Booking(b.id(), b.customerId(), b.showtimeId(), BookingStatus.REFUNDED, b.createdAt(), b.expiresAt(),
+		bookingRows.replaceAll((bookingId, b) -> b.showtimeId().equals(id)
+			&& (b.status() == BookingStatus.PENDING || b.status() == BookingStatus.CONFIRMED)
+			? new Booking(b.id(), b.customerId(), b.showtimeId(), BookingStatus.CANCELLED, b.createdAt(), b.expiresAt(),
 				b.seats())
 			: b);
 		return true;

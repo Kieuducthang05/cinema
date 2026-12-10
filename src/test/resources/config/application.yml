@@ -12,3 +12,11 @@ app:
     password: admin12345
   jwt:
     secret: test-secret-not-for-production-0123456789
+  payment:
+    provider: fake
+    workers:
+      enabled: false
+    redis:
+      enabled: false
+    fake:
+      webhook-secret: test-fake-webhook-secret-at-least-32-bytes

@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
+import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
@@ -39,9 +40,11 @@ class ShowtimeController {
 	private static final ZoneId VIETNAM_ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
 
 	private final ShowtimeService showtimes;
+	private final Clock clock;
 
-	ShowtimeController(ShowtimeService showtimes) {
+	ShowtimeController(ShowtimeService showtimes, Clock clock) {
 		this.showtimes = showtimes;
+		this.clock = clock;
 	}
 
 	@PostMapping("/api/showtimes")
@@ -83,7 +86,7 @@ class ShowtimeController {
 		+ "calculated VND price. An unknown showtime returns 404; a cancelled showtime returns 409. This read is public.")
 	List<SeatMapResponse> seats(
 		@Parameter(description = "Showtime UUID.", example = "550e8400-e29b-41d4-a716-446655440010") @PathVariable UUID id) {
-		return showtimes.seatMap(id, Instant.now()).stream()
+		return showtimes.seatMap(id, clock.instant()).stream()
 			.map(entry -> SeatMapResponse.from(entry.seat().seat(), entry.seat().price(), entry.status())).toList();
 	}
 
@@ -95,7 +98,7 @@ class ShowtimeController {
 	ShowtimeResponse cancel(
 		@Parameter(description = "Showtime UUID.", example = "550e8400-e29b-41d4-a716-446655440010") @PathVariable UUID id,
 		@Valid @RequestBody CancellationRequest request) {
-		return ShowtimeResponse.from(showtimes.cancel(id, request.reason(), request.note(), Instant.now()));
+		return ShowtimeResponse.from(showtimes.cancel(id, request.reason(), request.note(), clock.instant()));
 	}
 
 	@DeleteMapping("/api/showtimes/{id}")
@@ -106,7 +109,7 @@ class ShowtimeController {
 	@SecurityRequirement(name = OpenApiConfig.BEARER_AUTH)
 	void delete(@Parameter(description = "Showtime UUID.", example = "550e8400-e29b-41d4-a716-446655440010")
 		@PathVariable UUID id) {
-		showtimes.delete(id, Instant.now());
+		showtimes.delete(id, clock.instant());
 	}
 
 	record ShowtimeRequest(@NotNull(message = "Movie is required")

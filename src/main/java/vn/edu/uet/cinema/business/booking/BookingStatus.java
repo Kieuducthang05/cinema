@@ -1,9 +1,9 @@
 package vn.edu.uet.cinema.business.booking;
 
 /**
- * PENDING, CONFIRMED and REFUNDED are stored. EXPIRED is a PENDING Booking past its {@code expiresAt}, never stored.
- * REFUNDED is a CONFIRMED Booking whose Showtime was Cancelled.
+ * PENDING, CONFIRMED, EXPIRED, CANCELLED and REFUNDED (legacy Phase 1 compatibility) are stored.
+ * A PENDING Booking past its {@code expiresAt} is also reported as EXPIRED by {@link Booking#statusAt}.
  */
 public enum BookingStatus {
-	PENDING, CONFIRMED, EXPIRED, REFUNDED
+	PENDING, CONFIRMED, EXPIRED, CANCELLED, REFUNDED
 }

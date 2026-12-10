@@ -67,6 +67,8 @@ public class OpenApiConfig {
 		Map.entry("GET /api/bookings", Set.of("401", "403")),
 		Map.entry("GET /api/bookings/{id}", Set.of("400", "401", "403", "404")),
 		Map.entry("POST /api/bookings/{id}/payment", Set.of("400", "401", "403", "404", "409")),
+		Map.entry("GET /api/bookings/{id}/payment", Set.of("400", "401", "403", "404")),
+		Map.entry("POST /api/payments/webhook/{provider}", Set.of("400", "401", "404")),
 		Map.entry("DELETE /api/bookings/{id}", Set.of("400", "401", "403", "404", "409")));
 
 	@Bean
@@ -140,13 +142,15 @@ public class OpenApiConfig {
 		problem.addProperty("detail", new StringSchema());
 		problem.addProperty("instance", new StringSchema());
 		problem.addProperty("errors", errors);
-        problem.addProperty("code", new StringSchema().description("Machine-readable security code: RATE_LIMITED, HOLD_QUOTA_EXCEEDED, EMAIL_NOT_VERIFIED, INVALID_VERIFICATION_TOKEN or SECURITY_STORE_UNAVAILABLE."));
 		ArraySchema seatIds = new ArraySchema();
 		StringSchema seatId = new StringSchema();
 		seatId.setFormat("uuid");
 		seatIds.setItems(seatId);
 		seatIds.setDescription("Seat IDs that were already held or sold; only present for seat-taken conflicts.");
 		problem.addProperty("seatIds", seatIds);
+		StringSchema code = new StringSchema();
+		code.setDescription("Optional machine-readable error code, including PAYMENT_NOT_FOUND, RATE_LIMITED, HOLD_QUOTA_EXCEEDED, EMAIL_NOT_VERIFIED, INVALID_VERIFICATION_TOKEN or SECURITY_STORE_UNAVAILABLE.");
+		problem.addProperty("code", code);
 		problem.setRequired(List.of("title", "status"));
 		problem.setDescription("RFC 9457 problem details. Validation errors and seatIds are optional extensions.");
 		openApi.getComponents().addSchemas("ValidationProblem", problem);
@@ -193,7 +197,9 @@ public class OpenApiConfig {
 			Map.entry("auditorium", example("Auditorium not found", 404, "Auditorium not found")),
 			Map.entry("movie", example("Movie not found", 404, "Movie not found")),
 			Map.entry("showtime", example("Showtime not found", 404, "Showtime not found")),
-			Map.entry("booking", example("Booking not found", 404, "Booking not found")))));
+			Map.entry("booking", example("Booking not found", 404, "Booking not found")),
+			Map.entry("paymentNotFound", example("Payment attempt not found", 404,
+				"Payment attempt not found for booking", Map.of("code", "PAYMENT_NOT_FOUND"))))));
 		components.addResponses("Conflict", problemResponse("The request conflicts with the current business state.",
 			Map.ofEntries(
 				Map.entry("emailTaken", example("Email already registered", 409, "Email already registered")),

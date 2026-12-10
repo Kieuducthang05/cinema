@@ -24,7 +24,7 @@ public class InMemorySeatOccupancy implements SeatOccupancyReader {
 				continue;
 			}
 			SeatStatus status = b.status() == BookingStatus.CONFIRMED ? SeatStatus.SOLD
-				: b.expiresAt().isAfter(now) ? SeatStatus.HELD : null;
+				: (b.status() == BookingStatus.PENDING && b.expiresAt().isAfter(now)) ? SeatStatus.HELD : null;
 			if (status != null) {
 				b.seats().forEach(seat -> statuses.put(seat.seatId(), status));
 			}

@@ -115,7 +115,7 @@ class BookingReadPersistenceTest {
 		assertThat(showtimeRows.findById(saved.showtimeId()).orElseThrow().status())
 			.isEqualTo(ShowtimeStatus.CANCELLED);
 		oneStatementWithoutTransaction(statistics);
-		assertThat(repository.findById(saved.id())).isEmpty();
+		assertThat(repository.findById(saved.id()).orElseThrow().status()).isEqualTo(BookingStatus.CANCELLED);
 	}
 
 	@Test
