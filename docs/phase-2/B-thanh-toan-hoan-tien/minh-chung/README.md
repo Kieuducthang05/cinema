@@ -11,3 +11,5 @@ Hợp đồng adapter, sơ đồ trạng thái, kết quả migration, log kiể
 | 2026-12-08 | B3 / BT-03, BT-04 | [`2026-12-08-BT-03-BT-04-lan-01.md`](2026-12-08-BT-03-BT-04-lan-01.md) | `df532db` (working tree `phase2-b`) | Nostagi | PASS (146/146 clean verify + Testcontainers) |
 | 2026-12-08 | B4 / BT-05, BT-06, BT-07 | [`2026-12-08-BT-05-BT-06-BT-07-lan-01.md`](2026-12-08-BT-05-BT-06-BT-07-lan-01.md) | `8e6aed6` (working tree `phase2-b`) | Nostagi | PASS (150/150 full verify + Testcontainers) |
 | 2026-12-08 | B5 / BT-08, BT-09 | [`2026-12-08-BT-08-BT-09-lan-01.md`](2026-12-08-BT-08-BT-09-lan-01.md) | `73c6383` (working tree `phase2-b`) | Nostagi | PASS (152/152 full verify + Testcontainers) |
+
+- [Hoàn thiện B 11/12: 224 test và 8 lượt tải PASS; sandbox còn mở](2026-12-11-B-hoan-thien.md).

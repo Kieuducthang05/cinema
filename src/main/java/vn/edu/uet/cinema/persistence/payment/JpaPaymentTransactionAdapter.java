@@ -193,15 +193,18 @@ class JpaPaymentTransactionAdapter implements PaymentTransactionPort {
 	@Override
 	public PaymentSummary loadPaymentSummary(UUID customerId, UUID bookingId, Instant now) {
 		return transaction.execute(status -> {
-			Booking owned = bookings.findById(bookingId)
-				.filter(b -> b.customerId().equals(customerId))
-				.orElseThrow(() -> new NotFoundException("Booking not found"));
-			BookingStatus currentStatus = owned.statusAt(now);
-			Optional<PaymentSummary> cached = cache.get(bookingId);
-			if (cached.isPresent()) {
-				PaymentSummary hit = cached.get();
-				return new PaymentSummary(owned.id(), currentStatus, hit.attempt(), hit.refund(), false);
-			}
+            var stamp = attempts.findCacheStamp(bookingId)
+                .filter(row -> row.getCustomerId().equals(customerId))
+                .orElseThrow(() -> new NotFoundException("Booking not found"));
+            BookingStatus currentStatus = BookingStatus.valueOf(stamp.getBookingStatus());
+            if (currentStatus == BookingStatus.PENDING && !now.isBefore(stamp.getExpiresAt())) {
+                currentStatus = BookingStatus.EXPIRED;
+            }
+            Optional<PaymentSummary> cached = cache.get(bookingId);
+            if (cached.isPresent() && matchesStamp(cached.get(), stamp)) {
+                PaymentSummary hit = cached.get();
+                return new PaymentSummary(bookingId, currentStatus, hit.attempt(), hit.refund(), false);
+            }
 			PaymentAttempt attempt = attempts.findActiveByBookingId(bookingId)
 				.or(() -> attempts.findFirstByBookingIdOrderByCreatedAtDesc(bookingId))
 				.map(PaymentAttemptEntity::toDomain)
@@ -209,11 +212,25 @@ class JpaPaymentTransactionAdapter implements PaymentTransactionPort {
 			RefundRequest refund = refunds.findByPaymentAttemptId(attempt.id())
 				.map(RefundRequestEntity::toDomain)
 				.orElse(null);
-			PaymentSummary summary = new PaymentSummary(owned.id(), currentStatus, attempt, refund, false);
+			PaymentSummary summary = new PaymentSummary(bookingId, currentStatus, attempt, refund, false);
 			cache.put(bookingId, summary);
 			return summary;
 		});
 	}
+
+    private static boolean matchesStamp(PaymentSummary summary,
+        PaymentAttemptEntityRepository.PaymentCacheStamp stamp) {
+        PaymentAttempt attempt = summary.attempt();
+        RefundRequest refund = summary.refund();
+        return attempt.id().equals(stamp.getAttemptId())
+            && attempt.status().name().equals(stamp.getPaymentStatus())
+            && attempt.updatedAt().equals(stamp.getPaymentUpdatedAt())
+            && (refund == null ? stamp.getRefundId() == null
+                : refund.id().equals(stamp.getRefundId())
+                    && refund.status().name().equals(stamp.getRefundStatus())
+                    && refund.updatedAt().equals(stamp.getRefundUpdatedAt())
+                    && java.util.Objects.equals(refund.attemptCount(), stamp.getRefundAttemptCount()));
+    }
 
 	@Override
 	public Optional<PaymentAttempt> findAttemptById(UUID attemptId) {

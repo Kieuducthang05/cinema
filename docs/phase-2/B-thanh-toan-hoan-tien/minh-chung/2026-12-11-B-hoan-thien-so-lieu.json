@@ -1,0 +1,760 @@
+{
+  "date": "2026-12-11",
+  "base_main": "815a0e8",
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "java": "21.0.12.1",
+    "docker": "28.0.4",
+    "k6": "1.4.2",
+    "postgres": "17-alpine",
+    "redis": "7-alpine",
+    "provider": "fake",
+    "profile": "benchmark; rate/quota disabled; verified fixture users"
+  },
+  "automated_tests": {
+    "tests": 224,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "load_runs": [
+    {
+      "scenario": "payment_poll",
+      "redis": false,
+      "vus": 5,
+      "duration": "15s",
+      "requests_including_setup_teardown": 3398,
+      "p95_ms": 55.25258094999998,
+      "checks": {
+        "fails": 0,
+        "rate": 1,
+        "passes": 3398
+      },
+      "http_req_failed": {
+        "passes": 0,
+        "fails": 3398,
+        "rate": 0
+      },
+      "refund_first_observation_p95_ms": null,
+      "invariants": {
+        "attempts": 5,
+        "bookings": 5
+      },
+      "sql_select_calls_including_setup": 10190,
+      "sql_queries": [
+        {
+          "sha256": "ad126614e2d48f4102786813c38f5a5761930272d73450b1f537f293211e5190",
+          "calls": 3383,
+          "rows": 3383,
+          "total_exec_ms": 226.54645299999987
+        },
+        {
+          "sha256": "217a64ed533c7b2e98d5e0b5b8c830ef0d019482e939c088c3142b7d745f5f7c",
+          "calls": 3393,
+          "rows": 3383,
+          "total_exec_ms": 122.41009399999975
+        },
+        {
+          "sha256": "2dc4e5c3ca0297ca390b0805f8964456b59729efa9e58d49030c3b63de30bcfe",
+          "calls": 3383,
+          "rows": 0,
+          "total_exec_ms": 93.26654900000004
+        },
+        {
+          "sha256": "ee76b10afb6f8a6d0729138d175fa883eee72586dc9e80fc737b0983217fd953",
+          "calls": 1,
+          "rows": 1,
+          "total_exec_ms": 7.222295
+        },
+        {
+          "sha256": "d80ff390c894ad36ecb5a9f21fe1bb7de0368606f73b3f5102140be3377dacc6",
+          "calls": 5,
+          "rows": 5,
+          "total_exec_ms": 1.652968
+        },
+        {
+          "sha256": "935be46af9fa2450b1c3b92ba6ef1d75185c58eb69804233c67768567c42d261",
+          "calls": 5,
+          "rows": 5,
+          "total_exec_ms": 1.292883
+        },
+        {
+          "sha256": "886ad9caf79e9afb8fa0c3671d89835ce3539ec527146edd259588375b7670a5",
+          "calls": 5,
+          "rows": 5,
+          "total_exec_ms": 0.863846
+        },
+        {
+          "sha256": "71fa9c50552179373963d0fde633a649300c29c40cc3f30a0e8a9bca37235fa6",
+          "calls": 5,
+          "rows": 5,
+          "total_exec_ms": 0.595249
+        },
+        {
+          "sha256": "fa810397f77f29ea967d5736af875e173252f6d3ee80706ef6e42e986e98e8c8",
+          "calls": 10,
+          "rows": 0,
+          "total_exec_ms": 0.531842
+        },
+        {
+          "sha256": "3202302a0545b19936b129791facd9e5ba6ebdb9ecefc432a099c3f98e56d4aa",
+          "calls": 10,
+          "rows": 5,
+          "total_exec_ms": 0.449443
+        },
+        {
+          "sha256": "5dd949d55ffae80b60c1a251bc97a7c14dc693961bb1bbf711a79c3a604f8eb7",
+          "calls": 5,
+          "rows": 5,
+          "total_exec_ms": 0.356879
+        },
+        {
+          "sha256": "8ab6028627a5f29a4c319ac11c0998d81ddb7a626935ca7eb5f00a56b04a1d2a",
+          "calls": 5,
+          "rows": 5,
+          "total_exec_ms": 0.244077
+        }
+      ]
+    },
+    {
+      "scenario": "payment_idempotency",
+      "redis": false,
+      "vus": 5,
+      "duration": "15s",
+      "requests_including_setup_teardown": 3338,
+      "p95_ms": 300.9449976499999,
+      "checks": {
+        "passes": 426,
+        "fails": 0,
+        "rate": 1
+      },
+      "http_req_failed": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 3338
+      },
+      "refund_first_observation_p95_ms": null,
+      "invariants": {
+        "attempts": 5,
+        "bookings": 5
+      },
+      "sql_select_calls_including_setup": 3364,
+      "sql_queries": [
+        {
+          "sha256": "43c13dd6acc392afd3dde4c433e2690168fd05a15b0ad7e066a2eeb2f796706f",
+          "calls": 3343,
+          "rows": 3328,
+          "total_exec_ms": 127.10282900000038
+        },
+        {
+          "sha256": "935be46af9fa2450b1c3b92ba6ef1d75185c58eb69804233c67768567c42d261",
+          "calls": 5,
+          "rows": 5,
+          "total_exec_ms": 1.80673
+        },
+        {
+          "sha256": "71fa9c50552179373963d0fde633a649300c29c40cc3f30a0e8a9bca37235fa6",
+          "calls": 5,
+          "rows": 5,
+          "total_exec_ms": 0.78884
+        },
+        {
+          "sha256": "3202302a0545b19936b129791facd9e5ba6ebdb9ecefc432a099c3f98e56d4aa",
+          "calls": 10,
+          "rows": 5,
+          "total_exec_ms": 0.41031599999999996
+        },
+        {
+          "sha256": "cb61527fd5597f45c896b475f3444304779fc85902ccd6284d2be917cb5da688",
+          "calls": 5,
+          "rows": 5,
+          "total_exec_ms": 0.300343
+        },
+        {
+          "sha256": "ee76b10afb6f8a6d0729138d175fa883eee72586dc9e80fc737b0983217fd953",
+          "calls": 1,
+          "rows": 1,
+          "total_exec_ms": 0.296161
+        },
+        {
+          "sha256": "2dc4e5c3ca0297ca390b0805f8964456b59729efa9e58d49030c3b63de30bcfe",
+          "calls": 5,
+          "rows": 0,
+          "total_exec_ms": 0.081804
+        }
+      ]
+    },
+    {
+      "scenario": "webhook_ingest",
+      "redis": false,
+      "vus": 5,
+      "duration": "15s",
+      "requests_including_setup_teardown": 8120,
+      "p95_ms": 23.03533829999997,
+      "checks": {
+        "rate": 1,
+        "passes": 8120,
+        "fails": 0
+      },
+      "http_req_failed": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 8120
+      },
+      "refund_first_observation_p95_ms": null,
+      "invariants": {
+        "attempts": 5,
+        "bookings": 5
+      },
+      "sql_select_calls_including_setup": 9792,
+      "sql_queries": [
+        {
+          "sha256": "fa810397f77f29ea967d5736af875e173252f6d3ee80706ef6e42e986e98e8c8",
+          "calls": 4873,
+          "rows": 4853,
+          "total_exec_ms": 256.0683540000003
+        },
+        {
+          "sha256": "ad126614e2d48f4102786813c38f5a5761930272d73450b1f537f293211e5190",
+          "calls": 1626,
+          "rows": 1626,
+          "total_exec_ms": 121.85947600000006
+        },
+        {
+          "sha256": "43c13dd6acc392afd3dde4c433e2690168fd05a15b0ad7e066a2eeb2f796706f",
+          "calls": 1636,
+          "rows": 1626,
+          "total_exec_ms": 66.87694099999996
+        },
+        {
+          "sha256": "2dc4e5c3ca0297ca390b0805f8964456b59729efa9e58d49030c3b63de30bcfe",
+          "calls": 1626,
+          "rows": 0,
+          "total_exec_ms": 47.86637499999995
+        },
+        {
+          "sha256": "d80ff390c894ad36ecb5a9f21fe1bb7de0368606f73b3f5102140be3377dacc6",
+          "calls": 10,
+          "rows": 10,
+          "total_exec_ms": 2.0649129999999998
+        },
+        {
+          "sha256": "935be46af9fa2450b1c3b92ba6ef1d75185c58eb69804233c67768567c42d261",
+          "calls": 5,
+          "rows": 5,
+          "total_exec_ms": 1.9218250000000001
+        },
+        {
+          "sha256": "71fa9c50552179373963d0fde633a649300c29c40cc3f30a0e8a9bca37235fa6",
+          "calls": 5,
+          "rows": 5,
+          "total_exec_ms": 0.775758
+        },
+        {
+          "sha256": "9b110bef8037af2c74332a0b07c6850fb1432d23d3ced0f01c03b1c2b0e20365",
+          "calls": 5,
+          "rows": 5,
+          "total_exec_ms": 0.471453
+        },
+        {
+          "sha256": "3202302a0545b19936b129791facd9e5ba6ebdb9ecefc432a099c3f98e56d4aa",
+          "calls": 10,
+          "rows": 5,
+          "total_exec_ms": 0.451953
+        },
+        {
+          "sha256": "8ab6028627a5f29a4c319ac11c0998d81ddb7a626935ca7eb5f00a56b04a1d2a",
+          "calls": 10,
+          "rows": 10,
+          "total_exec_ms": 0.300713
+        },
+        {
+          "sha256": "5dd949d55ffae80b60c1a251bc97a7c14dc693961bb1bbf711a79c3a604f8eb7",
+          "calls": 10,
+          "rows": 10,
+          "total_exec_ms": 0.21531399999999998
+        },
+        {
+          "sha256": "ee76b10afb6f8a6d0729138d175fa883eee72586dc9e80fc737b0983217fd953",
+          "calls": 1,
+          "rows": 1,
+          "total_exec_ms": 0.123068
+        }
+      ]
+    },
+    {
+      "scenario": "refund_drain",
+      "redis": false,
+      "vus": 5,
+      "duration": "15s",
+      "requests_including_setup_teardown": 673,
+      "p95_ms": 34.70910219999999,
+      "checks": {
+        "rate": 1,
+        "passes": 678,
+        "fails": 0
+      },
+      "http_req_failed": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 673
+      },
+      "refund_first_observation_p95_ms": 294.8,
+      "invariants": {
+        "attempts": 5,
+        "bookings": 5
+      },
+      "sql_select_calls_including_setup": 2021,
+      "sql_queries": [
+        {
+          "sha256": "cb61527fd5597f45c896b475f3444304779fc85902ccd6284d2be917cb5da688",
+          "calls": 657,
+          "rows": 657,
+          "total_exec_ms": 56.208310999999966
+        },
+        {
+          "sha256": "2dc4e5c3ca0297ca390b0805f8964456b59729efa9e58d49030c3b63de30bcfe",
+          "calls": 657,
+          "rows": 652,
+          "total_exec_ms": 31.16871400000005
+        },
+        {
+          "sha256": "43c13dd6acc392afd3dde4c433e2690168fd05a15b0ad7e066a2eeb2f796706f",
+          "calls": 667,
+          "rows": 657,
+          "total_exec_ms": 27.763876000000014
+        },
+        {
+          "sha256": "d80ff390c894ad36ecb5a9f21fe1bb7de0368606f73b3f5102140be3377dacc6",
+          "calls": 5,
+          "rows": 5,
+          "total_exec_ms": 1.420221
+        },
+        {
+          "sha256": "935be46af9fa2450b1c3b92ba6ef1d75185c58eb69804233c67768567c42d261",
+          "calls": 5,
+          "rows": 5,
+          "total_exec_ms": 0.995473
+        },
+        {
+          "sha256": "33c316a7566e9187344327dd690d5f13e30b688674ae47dad4c975803dfce564",
+          "calls": 1,
+          "rows": 5,
+          "total_exec_ms": 0.8935390000000001
+        },
+        {
+          "sha256": "fa810397f77f29ea967d5736af875e173252f6d3ee80706ef6e42e986e98e8c8",
+          "calls": 10,
+          "rows": 0,
+          "total_exec_ms": 0.7202959999999999
+        },
+        {
+          "sha256": "3202302a0545b19936b129791facd9e5ba6ebdb9ecefc432a099c3f98e56d4aa",
+          "calls": 15,
+          "rows": 10,
+          "total_exec_ms": 0.561772
+        },
+        {
+          "sha256": "aa33d1704b44c1780f7b39a9f8b910e5b5622c5d028dcaa4851cac72851c1338",
+          "calls": 10,
+          "rows": 10,
+          "total_exec_ms": 0.544958
+        },
+        {
+          "sha256": "71fa9c50552179373963d0fde633a649300c29c40cc3f30a0e8a9bca37235fa6",
+          "calls": 5,
+          "rows": 5,
+          "total_exec_ms": 0.412625
+        },
+        {
+          "sha256": "886ad9caf79e9afb8fa0c3671d89835ce3539ec527146edd259588375b7670a5",
+          "calls": 5,
+          "rows": 5,
+          "total_exec_ms": 0.408421
+        },
+        {
+          "sha256": "5dd949d55ffae80b60c1a251bc97a7c14dc693961bb1bbf711a79c3a604f8eb7",
+          "calls": 5,
+          "rows": 5,
+          "total_exec_ms": 0.19269400000000003
+        }
+      ]
+    },
+    {
+      "scenario": "payment_poll",
+      "redis": true,
+      "vus": 5,
+      "duration": "15s",
+      "requests_including_setup_teardown": 3123,
+      "p95_ms": 63.32841949999998,
+      "checks": {
+        "rate": 1,
+        "passes": 3123,
+        "fails": 0
+      },
+      "http_req_failed": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 3123
+      },
+      "refund_first_observation_p95_ms": null,
+      "invariants": {
+        "attempts": 5,
+        "bookings": 5
+      },
+      "sql_select_calls_including_setup": 3187,
+      "sql_queries": [
+        {
+          "sha256": "ad126614e2d48f4102786813c38f5a5761930272d73450b1f537f293211e5190",
+          "calls": 3108,
+          "rows": 3108,
+          "total_exec_ms": 254.22108199999954
+        },
+        {
+          "sha256": "935be46af9fa2450b1c3b92ba6ef1d75185c58eb69804233c67768567c42d261",
+          "calls": 5,
+          "rows": 5,
+          "total_exec_ms": 1.3595329999999999
+        },
+        {
+          "sha256": "d80ff390c894ad36ecb5a9f21fe1bb7de0368606f73b3f5102140be3377dacc6",
+          "calls": 5,
+          "rows": 5,
+          "total_exec_ms": 0.9958979999999998
+        },
+        {
+          "sha256": "217a64ed533c7b2e98d5e0b5b8c830ef0d019482e939c088c3142b7d745f5f7c",
+          "calls": 29,
+          "rows": 19,
+          "total_exec_ms": 0.8161189999999999
+        },
+        {
+          "sha256": "2dc4e5c3ca0297ca390b0805f8964456b59729efa9e58d49030c3b63de30bcfe",
+          "calls": 19,
+          "rows": 0,
+          "total_exec_ms": 0.598343
+        },
+        {
+          "sha256": "71fa9c50552179373963d0fde633a649300c29c40cc3f30a0e8a9bca37235fa6",
+          "calls": 5,
+          "rows": 5,
+          "total_exec_ms": 0.58961
+        },
+        {
+          "sha256": "886ad9caf79e9afb8fa0c3671d89835ce3539ec527146edd259588375b7670a5",
+          "calls": 5,
+          "rows": 5,
+          "total_exec_ms": 0.44383599999999995
+        },
+        {
+          "sha256": "fa810397f77f29ea967d5736af875e173252f6d3ee80706ef6e42e986e98e8c8",
+          "calls": 10,
+          "rows": 0,
+          "total_exec_ms": 0.377298
+        },
+        {
+          "sha256": "3202302a0545b19936b129791facd9e5ba6ebdb9ecefc432a099c3f98e56d4aa",
+          "calls": 10,
+          "rows": 5,
+          "total_exec_ms": 0.167653
+        },
+        {
+          "sha256": "5dd949d55ffae80b60c1a251bc97a7c14dc693961bb1bbf711a79c3a604f8eb7",
+          "calls": 5,
+          "rows": 5,
+          "total_exec_ms": 0.147277
+        },
+        {
+          "sha256": "ee76b10afb6f8a6d0729138d175fa883eee72586dc9e80fc737b0983217fd953",
+          "calls": 1,
+          "rows": 1,
+          "total_exec_ms": 0.12519699999999997
+        },
+        {
+          "sha256": "8ab6028627a5f29a4c319ac11c0998d81ddb7a626935ca7eb5f00a56b04a1d2a",
+          "calls": 5,
+          "rows": 5,
+          "total_exec_ms": 0.083533
+        }
+      ]
+    },
+    {
+      "scenario": "payment_idempotency",
+      "redis": true,
+      "vus": 5,
+      "duration": "15s",
+      "requests_including_setup_teardown": 3562,
+      "p95_ms": 249.14617464999992,
+      "checks": {
+        "rate": 1,
+        "passes": 454,
+        "fails": 0
+      },
+      "http_req_failed": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 3562
+      },
+      "refund_first_observation_p95_ms": null,
+      "invariants": {
+        "attempts": 5,
+        "bookings": 5
+      },
+      "sql_select_calls_including_setup": 3595,
+      "sql_queries": [
+        {
+          "sha256": "217a64ed533c7b2e98d5e0b5b8c830ef0d019482e939c088c3142b7d745f5f7c",
+          "calls": 3574,
+          "rows": 3552,
+          "total_exec_ms": 93.78897299999983
+        },
+        {
+          "sha256": "935be46af9fa2450b1c3b92ba6ef1d75185c58eb69804233c67768567c42d261",
+          "calls": 5,
+          "rows": 5,
+          "total_exec_ms": 1.2285920000000001
+        },
+        {
+          "sha256": "71fa9c50552179373963d0fde633a649300c29c40cc3f30a0e8a9bca37235fa6",
+          "calls": 5,
+          "rows": 5,
+          "total_exec_ms": 0.534682
+        },
+        {
+          "sha256": "cb61527fd5597f45c896b475f3444304779fc85902ccd6284d2be917cb5da688",
+          "calls": 5,
+          "rows": 5,
+          "total_exec_ms": 0.320429
+        },
+        {
+          "sha256": "2dc4e5c3ca0297ca390b0805f8964456b59729efa9e58d49030c3b63de30bcfe",
+          "calls": 5,
+          "rows": 0,
+          "total_exec_ms": 0.219975
+        },
+        {
+          "sha256": "3202302a0545b19936b129791facd9e5ba6ebdb9ecefc432a099c3f98e56d4aa",
+          "calls": 10,
+          "rows": 5,
+          "total_exec_ms": 0.17590099999999997
+        },
+        {
+          "sha256": "ee76b10afb6f8a6d0729138d175fa883eee72586dc9e80fc737b0983217fd953",
+          "calls": 1,
+          "rows": 1,
+          "total_exec_ms": 0.12766200000000003
+        }
+      ]
+    },
+    {
+      "scenario": "webhook_ingest",
+      "redis": true,
+      "vus": 5,
+      "duration": "15s",
+      "requests_including_setup_teardown": 7640,
+      "p95_ms": 25.478917399999972,
+      "checks": {
+        "rate": 1,
+        "passes": 7640,
+        "fails": 0
+      },
+      "http_req_failed": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 7640
+      },
+      "refund_first_observation_p95_ms": null,
+      "invariants": {
+        "attempts": 5,
+        "bookings": 5
+      },
+      "sql_select_calls_including_setup": 6205,
+      "sql_queries": [
+        {
+          "sha256": "fa810397f77f29ea967d5736af875e173252f6d3ee80706ef6e42e986e98e8c8",
+          "calls": 4585,
+          "rows": 4565,
+          "total_exec_ms": 245.54425399999982
+        },
+        {
+          "sha256": "ad126614e2d48f4102786813c38f5a5761930272d73450b1f537f293211e5190",
+          "calls": 1530,
+          "rows": 1530,
+          "total_exec_ms": 108.90970999999996
+        },
+        {
+          "sha256": "d80ff390c894ad36ecb5a9f21fe1bb7de0368606f73b3f5102140be3377dacc6",
+          "calls": 10,
+          "rows": 10,
+          "total_exec_ms": 1.7642200000000001
+        },
+        {
+          "sha256": "935be46af9fa2450b1c3b92ba6ef1d75185c58eb69804233c67768567c42d261",
+          "calls": 5,
+          "rows": 5,
+          "total_exec_ms": 1.312293
+        },
+        {
+          "sha256": "43c13dd6acc392afd3dde4c433e2690168fd05a15b0ad7e066a2eeb2f796706f",
+          "calls": 25,
+          "rows": 15,
+          "total_exec_ms": 0.643374
+        },
+        {
+          "sha256": "71fa9c50552179373963d0fde633a649300c29c40cc3f30a0e8a9bca37235fa6",
+          "calls": 5,
+          "rows": 5,
+          "total_exec_ms": 0.6404639999999999
+        },
+        {
+          "sha256": "3202302a0545b19936b129791facd9e5ba6ebdb9ecefc432a099c3f98e56d4aa",
+          "calls": 25,
+          "rows": 20,
+          "total_exec_ms": 0.55325
+        },
+        {
+          "sha256": "9b110bef8037af2c74332a0b07c6850fb1432d23d3ced0f01c03b1c2b0e20365",
+          "calls": 5,
+          "rows": 5,
+          "total_exec_ms": 0.5122669999999999
+        },
+        {
+          "sha256": "23f90f2cf4232402c1c849a765f6cdcb8783179b81e425df811080b5763c63ee",
+          "calls": 5,
+          "rows": 5,
+          "total_exec_ms": 0.445623
+        },
+        {
+          "sha256": "5dd949d55ffae80b60c1a251bc97a7c14dc693961bb1bbf711a79c3a604f8eb7",
+          "calls": 10,
+          "rows": 10,
+          "total_exec_ms": 0.374015
+        },
+        {
+          "sha256": "2dc4e5c3ca0297ca390b0805f8964456b59729efa9e58d49030c3b63de30bcfe",
+          "calls": 15,
+          "rows": 0,
+          "total_exec_ms": 0.35390499999999997
+        },
+        {
+          "sha256": "8ab6028627a5f29a4c319ac11c0998d81ddb7a626935ca7eb5f00a56b04a1d2a",
+          "calls": 15,
+          "rows": 15,
+          "total_exec_ms": 0.331644
+        }
+      ]
+    },
+    {
+      "scenario": "refund_drain",
+      "redis": true,
+      "vus": 5,
+      "duration": "15s",
+      "requests_including_setup_teardown": 664,
+      "p95_ms": 65.56461975,
+      "checks": {
+        "rate": 1,
+        "passes": 669,
+        "fails": 0
+      },
+      "http_req_failed": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 664
+      },
+      "refund_first_observation_p95_ms": 781.2,
+      "invariants": {
+        "attempts": 5,
+        "bookings": 5
+      },
+      "sql_select_calls_including_setup": 750,
+      "sql_queries": [
+        {
+          "sha256": "cb61527fd5597f45c896b475f3444304779fc85902ccd6284d2be917cb5da688",
+          "calls": 648,
+          "rows": 648,
+          "total_exec_ms": 50.44173899999999
+        },
+        {
+          "sha256": "d80ff390c894ad36ecb5a9f21fe1bb7de0368606f73b3f5102140be3377dacc6",
+          "calls": 5,
+          "rows": 5,
+          "total_exec_ms": 1.782498
+        },
+        {
+          "sha256": "935be46af9fa2450b1c3b92ba6ef1d75185c58eb69804233c67768567c42d261",
+          "calls": 5,
+          "rows": 5,
+          "total_exec_ms": 1.299385
+        },
+        {
+          "sha256": "217a64ed533c7b2e98d5e0b5b8c830ef0d019482e939c088c3142b7d745f5f7c",
+          "calls": 36,
+          "rows": 26,
+          "total_exec_ms": 1.239429
+        },
+        {
+          "sha256": "886ad9caf79e9afb8fa0c3671d89835ce3539ec527146edd259588375b7670a5",
+          "calls": 5,
+          "rows": 5,
+          "total_exec_ms": 1.072819
+        },
+        {
+          "sha256": "2dc4e5c3ca0297ca390b0805f8964456b59729efa9e58d49030c3b63de30bcfe",
+          "calls": 26,
+          "rows": 21,
+          "total_exec_ms": 0.9948270000000001
+        },
+        {
+          "sha256": "33c316a7566e9187344327dd690d5f13e30b688674ae47dad4c975803dfce564",
+          "calls": 1,
+          "rows": 5,
+          "total_exec_ms": 0.7819870000000001
+        },
+        {
+          "sha256": "71fa9c50552179373963d0fde633a649300c29c40cc3f30a0e8a9bca37235fa6",
+          "calls": 5,
+          "rows": 5,
+          "total_exec_ms": 0.7810079999999999
+        },
+        {
+          "sha256": "fa810397f77f29ea967d5736af875e173252f6d3ee80706ef6e42e986e98e8c8",
+          "calls": 10,
+          "rows": 0,
+          "total_exec_ms": 0.578545
+        },
+        {
+          "sha256": "aa33d1704b44c1780f7b39a9f8b910e5b5622c5d028dcaa4851cac72851c1338",
+          "calls": 10,
+          "rows": 10,
+          "total_exec_ms": 0.5730100000000001
+        },
+        {
+          "sha256": "3202302a0545b19936b129791facd9e5ba6ebdb9ecefc432a099c3f98e56d4aa",
+          "calls": 15,
+          "rows": 10,
+          "total_exec_ms": 0.368709
+        },
+        {
+          "sha256": "5dd949d55ffae80b60c1a251bc97a7c14dc693961bb1bbf711a79c3a604f8eb7",
+          "calls": 5,
+          "rows": 5,
+          "total_exec_ms": 0.233701
+        }
+      ]
+    }
+  ],
+  "sandbox": {
+    "status": "BLOCKED_NO_MERCHANT_ACCOUNT",
+    "collection": "NOT_RUN",
+    "refund": "NOT_RUN",
+    "provider_refund_contract": "NOT_VERIFIED",
+    "decision": "KEEP_SEPAY_WAIT_FOR_VERIFIED_REFUND_CONTRACT"
+  },
+  "limitations": [
+    "Single local smoke run per scenario/cache setting, not maximum capacity or a statistically stable performance comparison.",
+    "HTTP metrics include setup/teardown. SQL counts cover setup and load and only the collected payment-related query set.",
+    "Redis polling p95 increased in this run; cache stays disabled by default.",
+    "k6 fixtures/JWT are local under target, not included."
+  ],
+  "jar_sha256": "bc6bc7cb95091752105fc31bc26a24a3d8ce962b7ef27793046d2b5b2ce6ee1d"
+}

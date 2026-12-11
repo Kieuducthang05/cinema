@@ -66,6 +66,8 @@ app:
       webhook-secret: ${FAKE_PAYMENT_WEBHOOK_SECRET:local-dev-fake-webhook-secret-32b}
     sepay:
       base-url: ${SEPAY_SANDBOX_BASE_URL:https://pay-sandbox.sepay.vn}
+      api-base-url: ${SEPAY_API_BASE_URL:https://pgapi-sandbox.sepay.vn}
+      ipn-secret: ${SEPAY_IPN_SECRET:}
       merchant-id: ${SEPAY_MERCHANT_ID:}
       secret-key: ${SEPAY_SECRET_KEY:}
 

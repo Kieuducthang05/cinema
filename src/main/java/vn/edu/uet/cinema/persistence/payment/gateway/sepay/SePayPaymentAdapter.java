@@ -1,271 +1,158 @@
 package vn.edu.uet.cinema.persistence.payment.gateway.sepay;
 
+import java.math.BigDecimal;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Base64;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.Objects;
-import org.springframework.http.HttpStatus;
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
 import org.springframework.http.MediaType;
+import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
+import org.springframework.web.util.UriComponentsBuilder;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
-import vn.edu.uet.cinema.business.payment.CheckoutSession;
-import vn.edu.uet.cinema.business.payment.CreateCheckoutCommand;
-import vn.edu.uet.cinema.business.payment.PaymentGateway;
-import vn.edu.uet.cinema.business.payment.PaymentGatewayErrorType;
-import vn.edu.uet.cinema.business.payment.PaymentGatewayException;
-import vn.edu.uet.cinema.business.payment.PaymentStatus;
-import vn.edu.uet.cinema.business.payment.ProviderPaymentStatus;
-import vn.edu.uet.cinema.business.payment.RawWebhookRequest;
-import vn.edu.uet.cinema.business.payment.RefundCommand;
-import vn.edu.uet.cinema.business.payment.RefundGatewayResult;
-import vn.edu.uet.cinema.business.payment.RefundStatus;
-import vn.edu.uet.cinema.business.payment.VerifiedPaymentNotification;
+import vn.edu.uet.cinema.business.payment.*;
 import vn.edu.uet.cinema.persistence.payment.gateway.AbstractPaymentGatewayAdapter;
 
-/**
- * SePay Payment Gateway Sandbox {@link PaymentGateway} implementation using Spring {@link RestClient} and
- * HMAC-SHA256 signatures.
+/** SePay Payment Gateway contract checked against developer.sepay.vn on 2026-12-11.
+ * Checkout is form POST -> 302; REST uses a separate host/Basic Auth; IPN has a separate secret.
+ * This product has no documented general full-refund endpoint. Never mix its IDs with SePay VA API IDs.
  */
 public class SePayPaymentAdapter extends AbstractPaymentGatewayAdapter {
+    public static final String PROVIDER_CODE = "sepay";
+    public static final String SIGNATURE_HEADER = "X-Secret-Key";
+    private final Clock clock;
+    private final String merchant, secret, ipnSecret;
+    private final RestClient checkout, api;
+    private final URI checkoutOrigin;
 
-	public static final String PROVIDER_CODE = "sepay";
-	public static final String SIGNATURE_HEADER = "X-Sepay-Signature";
-	public static final String MERCHANT_HEADER = "X-Merchant-Id";
+    public SePayPaymentAdapter(Clock clock, String merchant, String secret, String ipnSecret,
+        RestClient checkout, RestClient api, ObjectMapper mapper, String checkoutBaseUrl) {
+        super(mapper);
+        this.clock=clock; this.merchant=merchant; this.secret=secret; this.ipnSecret=ipnSecret;
+        this.checkout=checkout; this.api=api; this.checkoutOrigin=URI.create(checkoutBaseUrl);
+        if (merchant==null || merchant.isBlank() || secret==null || secret.isBlank()
+            || ipnSecret==null || ipnSecret.isBlank()) throw new IllegalArgumentException("SePay merchant, API and IPN keys are required");
+    }
+    @Override public String providerCode() { return PROVIDER_CODE; }
 
-	private final Clock clock;
-	private final String merchantId;
-	private final String secretKey;
-	private final RestClient restClient;
+    @Override public CheckoutSession createCheckout(CreateCheckoutCommand command) {
+        var fields=new LinkedHashMap<String,String>();
+        fields.put("order_amount",Long.toString(command.amount()));
+        fields.put("merchant",merchant); fields.put("currency",command.currency()); fields.put("operation","PURCHASE");
+        fields.put("order_description",command.description()); fields.put("order_invoice_number",command.merchantReference());
+        fields.put("success_url",command.returnUrl()); fields.put("error_url",command.returnUrl()); fields.put("cancel_url",command.returnUrl());
+        fields.put("signature",signForm(fields,secret));
+        var form=new LinkedMultiValueMap<String,String>(); fields.forEach(form::add);
+        try {
+            return checkout.post().uri("/v1/checkout/init").contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                .body(form).exchange((request,response)->{
+                    int code=response.getStatusCode().value();
+                    if(code!=302 && code!=303) throw httpError(code);
+                    URI location=response.getHeaders().getLocation();
+                    if(location==null) throw invalid("SePay checkout did not return a Location");
+                    URI resolved=checkoutOrigin.resolve(location);
+                    if(!java.util.Objects.equals(resolved.getScheme(),checkoutOrigin.getScheme())
+                        || !java.util.Objects.equals(resolved.getRawAuthority(),checkoutOrigin.getRawAuthority())
+                        || !"/v1/checkout".equals(resolved.getPath())) throw invalid("Unexpected SePay checkout redirect");
+                    String providerRef=UriComponentsBuilder.fromUri(resolved).build().getQueryParams().getFirst("order_id");
+                    return new CheckoutSession(PROVIDER_CODE,command.merchantReference(),providerRef,resolved.toString(),command.expiresAt());
+                });
+        } catch(ResourceAccessException e) { throw timeout("SEPAY_CHECKOUT_TIMEOUT"); }
+    }
 
-	public SePayPaymentAdapter(
-		Clock clock,
-		String merchantId,
-		String secretKey,
-		RestClient restClient,
-		ObjectMapper objectMapper
-	) {
-		super(objectMapper);
-		this.clock = Objects.requireNonNull(clock, "clock is required");
-		if (merchantId == null || merchantId.isBlank()) {
-			throw new IllegalArgumentException("merchantId must not be blank");
-		}
-		if (secretKey == null || secretKey.isBlank()) {
-			throw new IllegalArgumentException("secretKey must not be blank");
-		}
-		this.merchantId = merchantId;
-		this.secretKey = secretKey;
-		this.restClient = Objects.requireNonNull(restClient, "restClient is required");
-	}
+    public static String signForm(Map<String,String> fields,String key) {
+        String[] order={"order_amount","merchant","currency","operation","order_description","order_invoice_number",
+            "customer_id","payment_method","success_url","error_url","cancel_url"};
+        var signed=new java.util.ArrayList<String>();
+        for(String name:order) { String value=fields.get(name); if(value!=null && !value.isEmpty() && !value.equals("0")) signed.add(name+"="+value); }
+        try {
+            Mac mac=Mac.getInstance("HmacSHA256"); mac.init(new SecretKeySpec(key.getBytes(StandardCharsets.UTF_8),"HmacSHA256"));
+            return Base64.getEncoder().encodeToString(mac.doFinal(String.join(",",signed).getBytes(StandardCharsets.UTF_8)));
+        } catch(java.security.GeneralSecurityException e) { throw new IllegalStateException(e); }
+    }
 
-	@Override
-	public String providerCode() {
-		return PROVIDER_CODE;
-	}
+    @Override public ProviderPaymentStatus queryPayment(String reference,String providerReference) {
+        try {
+            String raw=api.get().uri("/v1/order/detail/{invoice}",reference).retrieve().body(String.class);
+            JsonNode order=readJson(raw.getBytes(StandardCharsets.UTF_8),"SEPAY_INVALID_RESPONSE").get("data");
+            if(order==null || !reference.equals(requiredText(order,"order_invoice_number","SEPAY_INVOICE_MISMATCH"))) throw invalid("SePay invoice mismatch");
+            PaymentStatus status=mapStatus(requiredText(order,"order_status","SEPAY_MISSING_STATUS"));
+            String txId=null;
+            JsonNode transactions=order.get("transactions");
+            if(transactions!=null && transactions.isArray()) for(JsonNode tx:transactions) {
+                if("PAYMENT".equals(nullableText(tx,"transaction_type")) && "APPROVED".equals(nullableText(tx,"transaction_status"))) {
+                    if(txId!=null) throw invalid("Multiple approved payments require manual reconciliation");
+                    txId=requiredText(tx,"id","SEPAY_MISSING_TRANSACTION_ID");
+                    if(amount(tx,"transaction_amount")!=amount(order,"order_amount")
+                        || !requiredText(tx,"transaction_currency","SEPAY_MISSING_CURRENCY").equals(requiredText(order,"order_currency","SEPAY_MISSING_CURRENCY")))
+                        throw invalid("SePay transaction amount or currency mismatch");
+                }
+            }
+            if(status==PaymentStatus.SUCCEEDED && txId==null) status=PaymentStatus.UNKNOWN;
+            return new ProviderPaymentStatus(PROVIDER_CODE,reference,nullableText(order,"order_id"),txId,status,
+                amount(order,"order_amount"),requiredText(order,"order_currency","SEPAY_MISSING_CURRENCY"),null,"SEPAY_QUERY","SePay order queried");
+        } catch(ResourceAccessException e) { throw timeout("SEPAY_QUERY_TIMEOUT"); }
+        catch(RestClientResponseException e) {
+            if(e.getStatusCode().value()==404) return new ProviderPaymentStatus(PROVIDER_CODE,reference,providerReference,null,
+                PaymentStatus.UNKNOWN,0,"VND",null,"SEPAY_NOT_FOUND","Order not visible yet; do not create another charge");
+            throw httpError(e.getStatusCode().value());
+        }
+    }
 
-	@Override
-	public CheckoutSession createCheckout(CreateCheckoutCommand command) {
-		Objects.requireNonNull(command, "command is required");
-		Map<String, Object> body = new LinkedHashMap<>();
-		body.put("merchantId", merchantId);
-		body.put("orderInvoiceNumber", command.merchantReference());
-		body.put("orderAmount", command.amount());
-		body.put("currency", command.currency());
-		body.put("orderDescription", command.description());
-		body.put("successUrl", command.returnUrl());
-		body.put("errorUrl", command.returnUrl());
-		body.put("cancelUrl", command.returnUrl());
-		body.put("ipnUrl", command.webhookUrl());
+    @Override public VerifiedPaymentNotification verifyAndParseWebhook(RawWebhookRequest request) {
+        String supplied=request.header(SIGNATURE_HEADER);
+        if(supplied==null || !MessageDigest.isEqual(ipnSecret.getBytes(StandardCharsets.UTF_8),supplied.getBytes(StandardCharsets.UTF_8)))
+            throw new InvalidWebhookSignatureException("Invalid SePay IPN key");
+        JsonNode root=readJson(request.rawBody(),"SEPAY_INVALID_JSON");
+        String type=requiredText(root,"notification_type","SEPAY_MISSING_TYPE");
+        JsonNode order=root.get("order"), tx=root.get("transaction");
+        if(order==null || tx==null) throw invalid("Missing SePay order or transaction");
+        String ref=requiredText(order,"order_invoice_number","SEPAY_MISSING_INVOICE");
+        String orderId=requiredText(order,"order_id","SEPAY_MISSING_ORDER_ID");
+        String txId=requiredText(tx,"id","SEPAY_MISSING_TRANSACTION_ID");
+        String event=type+":"+requiredText(order,"id","SEPAY_MISSING_ORDER_UUID")+":"+txId;
+        if(event.length()>128) throw invalid("SePay event identifier is too long");
+        PaymentStatus status=PaymentStatus.UNKNOWN;
+        if("ORDER_PAID".equals(type)) {
+            if(!"CAPTURED".equals(nullableText(order,"order_status")) || !"PAYMENT".equals(nullableText(tx,"transaction_type"))
+                || !"APPROVED".equals(nullableText(tx,"transaction_status"))) throw invalid("Inconsistent SePay paid notification");
+            status=PaymentStatus.SUCCEEDED;
+        } else if(!"TRANSACTION_VOID".equals(type)) throw invalid("Unsupported SePay notification type");
+        long paid=amount(tx,"transaction_amount"); String currency=requiredText(tx,"transaction_currency","SEPAY_MISSING_CURRENCY");
+        if(paid!=amount(order,"order_amount") || !currency.equals(requiredText(order,"order_currency","SEPAY_MISSING_CURRENCY")))
+            throw invalid("SePay order and transaction disagree");
+        Instant at=clock.instant();
+        return new VerifiedPaymentNotification(PROVIDER_CODE,event,ref,orderId,txId,status,paid,currency,at,
+            sanitizePayload(event,ref,txId,status,paid,currency,at));
+    }
 
-		byte[] jsonBytes = objectMapper.writeValueAsString(body).getBytes(StandardCharsets.UTF_8);
-		String signature = computeHmacSha256Hex(jsonBytes, secretKey);
-
-		try {
-			String responseBody = restClient.post()
-				.uri("/v1/checkout/init")
-				.contentType(MediaType.APPLICATION_JSON)
-				.header(MERCHANT_HEADER, merchantId)
-				.header(SIGNATURE_HEADER, signature)
-				.body(jsonBytes)
-				.retrieve()
-				.body(String.class);
-
-			JsonNode root = readJson(responseBody == null ? new byte[0] : responseBody.getBytes(StandardCharsets.UTF_8),
-				"SEPAY_INVALID_RESPONSE");
-			String checkoutUrl = requiredText(root, "checkoutUrl", "SEPAY_MISSING_CHECKOUT_URL");
-			String providerRef = nullableText(root, "orderId");
-			String expiresRaw = nullableText(root, "expiresAt");
-			Instant expiresAt = expiresRaw != null ? Instant.parse(expiresRaw) : command.expiresAt();
-			return new CheckoutSession(PROVIDER_CODE, command.merchantReference(), providerRef, checkoutUrl, expiresAt);
-		} catch (ResourceAccessException e) {
-			throw new PaymentGatewayException(PaymentGatewayErrorType.TIMEOUT_UNKNOWN, "SEPAY_TIMEOUT",
-				"Timeout calling SePay checkout API", e);
-		} catch (RestClientResponseException e) {
-			if (e.getStatusCode().is4xxClientError()) {
-				throw new PaymentGatewayException(PaymentGatewayErrorType.TERMINAL_FAILURE,
-					"SEPAY_HTTP_" + e.getStatusCode().value(), e.getMessage(), e);
-			}
-			throw new PaymentGatewayException(PaymentGatewayErrorType.RETRYABLE_FAILURE,
-				"SEPAY_HTTP_" + e.getStatusCode().value(), e.getMessage(), e);
-		}
-	}
-
-	@Override
-	public ProviderPaymentStatus queryPayment(String merchantReference, String providerReference) {
-		try {
-			String responseBody = restClient.get()
-				.uri("/v1/orders/{merchantReference}", merchantReference)
-				.header(MERCHANT_HEADER, merchantId)
-				.retrieve()
-				.body(String.class);
-
-			JsonNode root = readJson(responseBody == null ? new byte[0] : responseBody.getBytes(StandardCharsets.UTF_8),
-				"SEPAY_INVALID_RESPONSE");
-			PaymentStatus status = mapPaymentStatus(requiredText(root, "status", "SEPAY_MISSING_STATUS"));
-			String resolvedRef = nullableText(root, "orderId");
-			String txId = nullableText(root, "transactionId");
-			long amount = root.hasNonNull("orderAmount") ? root.get("orderAmount").asLong() : 0L;
-			String currency = nullableText(root, "currency") != null ? nullableText(root, "currency") : "VND";
-			String paidAtRaw = nullableText(root, "paidAt");
-			Instant paidAt = paidAtRaw != null ? Instant.parse(paidAtRaw) : null;
-			return new ProviderPaymentStatus(PROVIDER_CODE, merchantReference,
-				resolvedRef != null ? resolvedRef : providerReference, txId, status, amount, currency,
-				paidAt, "00", "OK");
-		} catch (ResourceAccessException e) {
-			throw new PaymentGatewayException(PaymentGatewayErrorType.TIMEOUT_UNKNOWN, "SEPAY_QUERY_TIMEOUT",
-				"Timeout querying SePay order", e);
-		} catch (RestClientResponseException e) {
-			if (e.getStatusCode().value() == HttpStatus.NOT_FOUND.value()) {
-				return new ProviderPaymentStatus(PROVIDER_CODE, merchantReference, providerReference, null,
-					PaymentStatus.FAILED, 0L, "VND", null, "SEPAY_NOT_FOUND", "Order not found at SePay");
-			}
-			throw new PaymentGatewayException(PaymentGatewayErrorType.RETRYABLE_FAILURE,
-				"SEPAY_HTTP_" + e.getStatusCode().value(), e.getMessage(), e);
-		}
-	}
-
-	@Override
-	public VerifiedPaymentNotification verifyAndParseWebhook(RawWebhookRequest request) {
-		Objects.requireNonNull(request, "request is required");
-		verifyHmacSha256(request.rawBody(), request.header(SIGNATURE_HEADER), secretKey, SIGNATURE_HEADER);
-
-		JsonNode root = readJson(request.rawBody(), "SEPAY_INVALID_JSON");
-		String eventId = requiredText(root, "eventId", "SEPAY_MISSING_FIELD");
-		String merchantReference = requiredText(root, "orderInvoiceNumber", "SEPAY_MISSING_FIELD");
-		String providerReference = nullableText(root, "orderId");
-		String providerTransactionId = nullableText(root, "transactionId");
-		PaymentStatus status = mapPaymentStatus(requiredText(root, "status", "SEPAY_MISSING_FIELD"));
-		long amount = requiredLong(root, "orderAmount", "SEPAY_INVALID_AMOUNT");
-		String currency = nullableText(root, "currency") != null ? nullableText(root, "currency") : "VND";
-		String occurredAtRaw = nullableText(root, "occurredAt");
-		Instant occurredAt = occurredAtRaw != null ? Instant.parse(occurredAtRaw) : clock.instant();
-
-		String sanitized = sanitizePayload(eventId, merchantReference, providerTransactionId, status, amount, currency,
-			occurredAt);
-		return new VerifiedPaymentNotification(PROVIDER_CODE, eventId, merchantReference, providerReference,
-			providerTransactionId, status, amount, currency, occurredAt, sanitized);
-	}
-
-	@Override
-	public RefundGatewayResult requestRefund(RefundCommand command) {
-		Objects.requireNonNull(command, "command is required");
-		Map<String, Object> body = new LinkedHashMap<>();
-		body.put("merchantId", merchantId);
-		body.put("orderInvoiceNumber", command.merchantReference());
-		body.put("transactionId", command.providerTransactionId());
-		body.put("amount", command.amount());
-		body.put("currency", command.currency());
-		body.put("reason", command.reason().name());
-
-		byte[] jsonBytes = objectMapper.writeValueAsString(body).getBytes(StandardCharsets.UTF_8);
-		String signature = computeHmacSha256Hex(jsonBytes, secretKey);
-
-		try {
-			String responseBody = restClient.post()
-				.uri("/v1/refunds")
-				.contentType(MediaType.APPLICATION_JSON)
-				.header(MERCHANT_HEADER, merchantId)
-				.header(SIGNATURE_HEADER, signature)
-				.header("Idempotency-Key", command.idempotencyKey())
-				.body(jsonBytes)
-				.retrieve()
-				.body(String.class);
-
-			return parseRefundResponse(responseBody);
-		} catch (ResourceAccessException e) {
-			throw new PaymentGatewayException(PaymentGatewayErrorType.TIMEOUT_UNKNOWN, "SEPAY_REFUND_TIMEOUT",
-				"Timeout calling SePay refund API", e);
-		} catch (RestClientResponseException e) {
-			int code = e.getStatusCode().value();
-			if (code == HttpStatus.NOT_FOUND.value() || code == HttpStatus.NOT_IMPLEMENTED.value()) {
-				return new RefundGatewayResult(RefundStatus.FAILED, null, false, "SEPAY_REFUND_UNSUPPORTED",
-					"SePay Sandbox endpoint does not support automated refund API (" + code + ")");
-			}
-			if (e.getStatusCode().is4xxClientError()) {
-				return new RefundGatewayResult(RefundStatus.FAILED, null, false, "SEPAY_HTTP_" + code, e.getMessage());
-			}
-			throw new PaymentGatewayException(PaymentGatewayErrorType.RETRYABLE_FAILURE, "SEPAY_HTTP_" + code,
-				e.getMessage(), e);
-		}
-	}
-
-	@Override
-	public RefundGatewayResult queryRefund(String refundIdempotencyKey, String providerRefundId,
-		String providerTransactionId) {
-		try {
-			String responseBody = restClient.get()
-				.uri("/v1/refunds/{idempotencyKey}", refundIdempotencyKey)
-				.header(MERCHANT_HEADER, merchantId)
-				.retrieve()
-				.body(String.class);
-			return parseRefundResponse(responseBody);
-		} catch (ResourceAccessException e) {
-			throw new PaymentGatewayException(PaymentGatewayErrorType.TIMEOUT_UNKNOWN, "SEPAY_REFUND_QUERY_TIMEOUT",
-				"Timeout querying SePay refund", e);
-		} catch (RestClientResponseException e) {
-			int code = e.getStatusCode().value();
-			if (code == HttpStatus.NOT_FOUND.value()) {
-				return new RefundGatewayResult(RefundStatus.FAILED, providerRefundId, true, "SEPAY_REFUND_NOT_FOUND",
-					"Refund not found at SePay");
-			}
-			if (code == HttpStatus.NOT_IMPLEMENTED.value()) {
-				return new RefundGatewayResult(RefundStatus.FAILED, providerRefundId, false, "SEPAY_REFUND_UNSUPPORTED",
-					"SePay Sandbox does not support refund query API");
-			}
-			throw new PaymentGatewayException(PaymentGatewayErrorType.RETRYABLE_FAILURE, "SEPAY_HTTP_" + code,
-				e.getMessage(), e);
-		}
-	}
-
-	private RefundGatewayResult parseRefundResponse(String responseBody) {
-		JsonNode root = readJson(responseBody == null ? new byte[0] : responseBody.getBytes(StandardCharsets.UTF_8),
-			"SEPAY_INVALID_RESPONSE");
-		RefundStatus status = mapRefundStatus(requiredText(root, "status", "SEPAY_MISSING_STATUS"));
-		String refundId = nullableText(root, "refundId");
-		return new RefundGatewayResult(status, refundId, status == RefundStatus.PROCESSING, "00", "OK");
-	}
-
-	private static PaymentStatus mapPaymentStatus(String raw) {
-		return switch (raw.trim().toUpperCase()) {
-			case "SUCCEEDED", "PAID", "COMPLETED", "SUCCESS" -> PaymentStatus.SUCCEEDED;
-			case "PENDING", "PROCESSING", "INIT" -> PaymentStatus.PENDING;
-			case "EXPIRED" -> PaymentStatus.EXPIRED;
-			case "FAILED", "CANCELLED", "CANCELED" -> PaymentStatus.FAILED;
-			default -> throw new PaymentGatewayException(PaymentGatewayErrorType.INVALID_PAYLOAD,
-				"SEPAY_INVALID_STATUS", "Unsupported SePay status: " + raw);
-		};
-	}
-
-	private static RefundStatus mapRefundStatus(String raw) {
-		return switch (raw.trim().toUpperCase()) {
-			case "SUCCEEDED", "COMPLETED", "SUCCESS" -> RefundStatus.SUCCEEDED;
-			case "PROCESSING", "PENDING" -> RefundStatus.PROCESSING;
-			case "FAILED", "REJECTED" -> RefundStatus.FAILED;
-			default -> RefundStatus.PROCESSING;
-		};
-	}
+    @Override public RefundGatewayResult requestRefund(RefundCommand command) { return unsupportedRefund(); }
+    @Override public RefundGatewayResult queryRefund(String key,String providerRefundId,String transactionId) { return unsupportedRefund(); }
+    private RefundGatewayResult unsupportedRefund() {
+        return new RefundGatewayResult(RefundStatus.FAILED,null,false,"SEPAY_PG_REFUND_REQUIRES_MANUAL_REVIEW",
+            "No verified general refund contract for this Payment Gateway merchant; manual reconciliation required");
+    }
+    private static long amount(JsonNode root,String field) {
+        try { long result=new BigDecimal(root.get(field).isNumber() ? root.get(field).toString() : root.get(field).asString()).longValueExact(); if(result<=0) throw invalid("Non-positive SePay amount"); return result; }
+        catch(RuntimeException e) { throw invalid("Invalid integer VND amount in SePay response"); }
+    }
+    private static PaymentStatus mapStatus(String state) {
+        return switch(state) { case "CAPTURED" -> PaymentStatus.SUCCEEDED; case "CANCELLED" -> PaymentStatus.FAILED;
+            case "AUTHENTICATION_NOT_NEEDED","PENDING" -> PaymentStatus.PENDING; default -> PaymentStatus.UNKNOWN; };
+    }
+    private static PaymentGatewayException invalid(String message) { return new PaymentGatewayException(PaymentGatewayErrorType.INVALID_PAYLOAD,"SEPAY_INVALID_RESPONSE",message); }
+    private static PaymentGatewayException timeout(String code) { return new PaymentGatewayException(PaymentGatewayErrorType.TIMEOUT_UNKNOWN,code,"SePay response unknown; reconcile the existing reference"); }
+    private static PaymentGatewayException httpError(int code) {
+        return new PaymentGatewayException(code==429 || code>=500 ? PaymentGatewayErrorType.RETRYABLE_FAILURE : PaymentGatewayErrorType.TERMINAL_FAILURE,
+            "SEPAY_HTTP_"+code,"SePay returned HTTP "+code);
+    }
 }

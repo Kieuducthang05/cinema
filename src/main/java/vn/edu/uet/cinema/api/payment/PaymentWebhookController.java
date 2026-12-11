@@ -18,7 +18,7 @@ import vn.edu.uet.cinema.business.payment.RawWebhookRequest;
 import vn.edu.uet.cinema.business.payment.WebhookProcessingResult;
 
 @RestController
-@Tag(name = "Payments", description = "Provider-signed payment webhook/IPN ingestion.")
+@Tag(name = "Payments", description = "Provider-authenticated payment webhook/IPN ingestion.")
 class PaymentWebhookController {
 
 	private final PaymentService payments;
@@ -31,8 +31,8 @@ class PaymentWebhookController {
 
 	@PostMapping("/api/payments/webhook/{provider}")
 	@Operation(summary = "Receive payment provider webhook/IPN",
-		description = "Public endpoint authenticated by provider signature (never JWT). Verifies signature against raw "
-			+ "request body, deduplicates by (provider, eventId), and applies idempotent state transitions or creates "
+		description = "Public endpoint authenticated by the active provider contract (never JWT): fake HMAC on raw "
+			+ "request body or SePay IPN key. Deduplicates by (provider, eventId), and applies idempotent state transitions or creates "
 			+ "a full refund request on late payments. Invalid signature returns 401; malformed payload returns 400; "
 			+ "unknown provider returns 404.")
 	WebhookAckResponse receive(

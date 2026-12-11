@@ -161,3 +161,7 @@ kaggle kernels output "$KERNEL_REF" -p "$OUT_DIR"
 Thêm `k6/<name>.js`, rồi thêm tên scenario vào `SCENARIOS` của notebook và vào `SCENARIOS` trong `report.py`.
 
 Dùng lại `summaryOptions`, `arrivalRate()`, các request tag `LOAD` và `handleSummary` trong `lib/summary.js`. Đọc `BASE_URL` từ `__ENV`; dùng `savedTokens()` trong `lib/customers.js` cho các khách hàng đã seed, và cấp cho scenario một khối riêng trong `FIRST_CUSTOMER` của notebook nếu scenario để lại đơn Pending.
+
+## Phase B payment checks
+
+[Disposable payment/Redis k6 harness and sandbox readiness](b/README.vi.md). The book scenario now uses asynchronous fake payment and requires FAKE_PAYMENT_WEBHOOK_SECRET; Kaggle generates and passes a local key.

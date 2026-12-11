@@ -161,3 +161,7 @@ Verify `env.txt` against your source commit and matching hash type. CLI logs/sta
 Add `k6/<name>.js`, then add its name to the notebook's `SCENARIOS` and to `SCENARIOS` in `report.py`.
 
 Reuse `summaryOptions`, `arrivalRate()`, the `LOAD` request tags and `handleSummary` from `lib/summary.js`. Read `BASE_URL` from `__ENV`; use `savedTokens()` from `lib/customers.js` for seeded Customers, and give the scenario its own block in the notebook's `FIRST_CUSTOMER` if it leaves Pending Bookings.
+
+## Phase B payment checks
+
+[Disposable payment/Redis k6 harness and sandbox readiness](b/README.vi.md). The book scenario now uses asynchronous fake payment and requires FAKE_PAYMENT_WEBHOOK_SECRET; Kaggle generates and passes a local key.

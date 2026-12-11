@@ -8,6 +8,7 @@ import { classifyConflict, validBooking } from './lib/conflicts.js';
 import { savedTokens } from './lib/customers.js';
 import { SEATS_PER_SHOWTIME, slotAt } from './lib/seat-allocation.js';
 import { RESERVED_SHOWTIMES, seededShowtimes } from './lib/showtimes.js';
+import { paymentCheckout, confirmFakePayment } from './lib/payments.js';
 
 export { handleSummary };
 
@@ -67,9 +68,6 @@ export default function ({ showtimes, seatsByAuditorium }) {
 	if (!held) fail(`hold failed for Showtime ${showtimeId}, Seat ${seatId}: HTTP ${hold.status} ${hold.body}`);
 
 	const bookingId = hold.json('id');
-	const payment = http.post(`${BASE_URL}/api/bookings/${bookingId}/payment`, '',
-		{ ...LOAD, headers: { Authorization: headers.Authorization } });
-	const paid = check(payment, { 'payment confirms the held Booking': (res) =>
-		validBooking(res, 200, 'CONFIRMED', showtimeId, seatId, bookingId) });
-	if (!paid) fail(`payment failed for Booking ${bookingId}: HTTP ${payment.status} ${payment.body}`);
+	const payment = paymentCheckout(BASE_URL, bookingId, { Authorization: headers.Authorization }, LOAD);
+    confirmFakePayment(BASE_URL, bookingId, payment, { Authorization: headers.Authorization }, LOAD);
 }

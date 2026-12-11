@@ -10,6 +10,37 @@ import org.springframework.data.jpa.repository.Query;
 
 interface PaymentAttemptEntityRepository extends JpaRepository<PaymentAttemptEntity, UUID> {
 
+
+    /** One small authoritative snapshot validates cache freshness and ownership, even after a delayed stale fill. */
+    @Query(nativeQuery = true, value = """
+        select b.customer_id as customerId, b.status as bookingStatus, b.expires_at as expiresAt,
+               p.id as attemptId, p.status as paymentStatus, p.updated_at as paymentUpdatedAt,
+               r.id as refundId, r.status as refundStatus, r.updated_at as refundUpdatedAt,
+               r.attempt_count as refundAttemptCount
+        from booking b
+        left join lateral (
+            select * from payment_attempt pa where pa.booking_id=b.id
+            order by (pa.status in ('CREATED','PENDING','UNKNOWN','SUCCEEDED')) desc, pa.created_at desc
+            limit 1
+        ) p on true
+        left join refund_request r on r.payment_attempt_id=p.id
+        where b.id=:bookingId
+        """)
+    Optional<PaymentCacheStamp> findCacheStamp(UUID bookingId);
+
+    interface PaymentCacheStamp {
+        UUID getCustomerId();
+        String getBookingStatus();
+        Instant getExpiresAt();
+        UUID getAttemptId();
+        String getPaymentStatus();
+        Instant getPaymentUpdatedAt();
+        UUID getRefundId();
+        String getRefundStatus();
+        Instant getRefundUpdatedAt();
+        Integer getRefundAttemptCount();
+    }
+
 	@Query("""
 		select p from PaymentAttemptEntity p
 		where p.bookingId = :bookingId

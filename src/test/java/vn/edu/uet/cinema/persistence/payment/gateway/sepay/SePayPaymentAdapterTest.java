@@ -1,177 +1,92 @@
 package vn.edu.uet.cinema.persistence.payment.gateway.sepay;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.springframework.test.web.client.match.MockRestRequestMatchers.header;
-import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
-import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
-import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
-import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
-
+import static org.assertj.core.api.Assertions.*;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.*;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.*;
 import java.nio.charset.StandardCharsets;
-import java.security.GeneralSecurityException;
-import java.time.Clock;
-import java.time.Instant;
-import java.time.ZoneOffset;
-import java.time.temporal.ChronoUnit;
-import java.util.HexFormat;
-import java.util.Map;
-import java.util.UUID;
-import javax.crypto.Mac;
-import javax.crypto.spec.SecretKeySpec;
-import org.junit.jupiter.api.BeforeEach;
+import java.time.*;
+import java.util.*;
 import org.junit.jupiter.api.Test;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
+import org.junit.jupiter.api.BeforeEach;
+import org.springframework.http.*;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
 import tools.jackson.databind.ObjectMapper;
-import vn.edu.uet.cinema.business.payment.CheckoutSession;
-import vn.edu.uet.cinema.business.payment.CreateCheckoutCommand;
-import vn.edu.uet.cinema.business.payment.InvalidWebhookSignatureException;
-import vn.edu.uet.cinema.business.payment.PaymentGatewayErrorType;
-import vn.edu.uet.cinema.business.payment.PaymentGatewayException;
-import vn.edu.uet.cinema.business.payment.PaymentStatus;
-import vn.edu.uet.cinema.business.payment.ProviderPaymentStatus;
-import vn.edu.uet.cinema.business.payment.RawWebhookRequest;
-import vn.edu.uet.cinema.business.payment.RefundCommand;
-import vn.edu.uet.cinema.business.payment.RefundGatewayResult;
-import vn.edu.uet.cinema.business.payment.RefundReason;
-import vn.edu.uet.cinema.business.payment.RefundStatus;
-import vn.edu.uet.cinema.business.payment.VerifiedPaymentNotification;
+import vn.edu.uet.cinema.business.payment.*;
 
 class SePayPaymentAdapterTest {
-
-	private static final Instant NOW = Instant.parse("2026-12-08T10:00:00Z");
-	private static final String BASE_URL = "https://pay-sandbox.sepay.vn";
-	private static final String MERCHANT_ID = "SP_MERCHANT_01";
-	private static final String SECRET = "sepay-sandbox-secret-key-32-bytes";
-
-	private MockRestServiceServer server;
-	private SePayPaymentAdapter adapter;
-
-	@BeforeEach
-	void setUp() {
-		RestClient.Builder builder = RestClient.builder().baseUrl(BASE_URL);
-		server = MockRestServiceServer.bindTo(builder).build();
-		adapter = new SePayPaymentAdapter(
-			Clock.fixed(NOW, ZoneOffset.UTC),
-			MERCHANT_ID,
-			SECRET,
-			builder.build(),
-			new ObjectMapper());
-	}
-
-	@Test
-	void createCheckoutAndQueryPaymentMapSePayResponses() {
-		server.expect(requestTo(BASE_URL + "/v1/checkout/init"))
-			.andExpect(method(HttpMethod.POST))
-			.andExpect(header(SePayPaymentAdapter.MERCHANT_HEADER, MERCHANT_ID))
-			.andRespond(withSuccess("""
-				{
-				  "orderId": "sp_ord_123",
-				  "checkoutUrl": "https://pay-sandbox.sepay.vn/checkout/sp_ord_123",
-				  "expiresAt": "2026-12-08T10:10:00Z"
-				}
-				""", MediaType.APPLICATION_JSON));
-
-		CheckoutSession session = adapter.createCheckout(new CreateCheckoutCommand(
-			UUID.randomUUID(), "CIN-SP-001", 220_000L, "VND", "Booking",
-			"http://localhost:8080/return", "http://localhost:8080/api/payments/webhook/sepay",
-			NOW.plus(10, ChronoUnit.MINUTES)));
-
-		assertThat(session.provider()).isEqualTo("sepay");
-		assertThat(session.providerReference()).isEqualTo("sp_ord_123");
-		assertThat(session.checkoutUrl()).isEqualTo("https://pay-sandbox.sepay.vn/checkout/sp_ord_123");
-		server.verify();
-		server.reset();
-
-		server.expect(requestTo(BASE_URL + "/v1/orders/CIN-SP-001"))
-			.andExpect(method(HttpMethod.GET))
-			.andRespond(withSuccess("""
-				{
-				  "orderId": "sp_ord_123",
-				  "transactionId": "sp_tx_999",
-				  "status": "PAID",
-				  "orderAmount": 220000,
-				  "currency": "VND",
-				  "paidAt": "2026-12-08T10:02:00Z"
-				}
-				""", MediaType.APPLICATION_JSON));
-
-		ProviderPaymentStatus status = adapter.queryPayment("CIN-SP-001", "sp_ord_123");
-		assertThat(status.normalizedStatus()).isEqualTo(PaymentStatus.SUCCEEDED);
-		assertThat(status.providerTransactionId()).isEqualTo("sp_tx_999");
-		assertThat(status.amount()).isEqualTo(220_000L);
-		server.verify();
-	}
-
-	@Test
-	void verifyAndParseWebhookValidatesSignatureAndRejectsTamperedPayload() throws Exception {
-		byte[] body = """
-			{
-			  "eventId": "sp_evt_1",
-			  "orderInvoiceNumber": "CIN-SP-001",
-			  "orderId": "sp_ord_123",
-			  "transactionId": "sp_tx_999",
-			  "status": "COMPLETED",
-			  "orderAmount": 220000,
-			  "currency": "VND"
-			}
-			""".getBytes(StandardCharsets.UTF_8);
-		String signature = hmacHex(body, SECRET);
-
-		VerifiedPaymentNotification verified = adapter.verifyAndParseWebhook(
-			new RawWebhookRequest("sepay", body, Map.of(SePayPaymentAdapter.SIGNATURE_HEADER, signature)));
-		assertThat(verified.provider()).isEqualTo("sepay");
-		assertThat(verified.merchantReference()).isEqualTo("CIN-SP-001");
-		assertThat(verified.normalizedStatus()).isEqualTo(PaymentStatus.SUCCEEDED);
-
-		assertThatThrownBy(() -> adapter.verifyAndParseWebhook(
-			new RawWebhookRequest("sepay", body, Map.of(SePayPaymentAdapter.SIGNATURE_HEADER, "bad-sig"))))
-			.isInstanceOf(InvalidWebhookSignatureException.class);
-	}
-
-	@Test
-	void requestRefundHandlesSuccessUnsupportedSandboxAnd5xxRetryable() {
-		RefundCommand cmd = new RefundCommand(
-			UUID.randomUUID(), "refund-sp-1", "CIN-SP-001", "sp_tx_999",
-			220_000L, "VND", RefundReason.SHOWTIME_CANCELLED);
-
-		server.expect(requestTo(BASE_URL + "/v1/refunds"))
-			.andExpect(method(HttpMethod.POST))
-			.andExpect(header("Idempotency-Key", "refund-sp-1"))
-			.andRespond(withSuccess("{\"refundId\":\"sp_ref_1\",\"status\":\"SUCCEEDED\"}", MediaType.APPLICATION_JSON));
-
-		RefundGatewayResult ok = adapter.requestRefund(cmd);
-		assertThat(ok.normalizedStatus()).isEqualTo(RefundStatus.SUCCEEDED);
-		assertThat(ok.providerRefundId()).isEqualTo("sp_ref_1");
-		server.verify();
-		server.reset();
-
-		server.expect(requestTo(BASE_URL + "/v1/refunds"))
-			.andRespond(withStatus(HttpStatus.NOT_IMPLEMENTED));
-		RefundGatewayResult unsupported = adapter.requestRefund(cmd);
-		assertThat(unsupported.normalizedStatus()).isEqualTo(RefundStatus.FAILED);
-		assertThat(unsupported.retryable()).isFalse();
-		assertThat(unsupported.rawCode()).isEqualTo("SEPAY_REFUND_UNSUPPORTED");
-		server.verify();
-		server.reset();
-
-		server.expect(requestTo(BASE_URL + "/v1/refunds"))
-			.andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE));
-		assertThatThrownBy(() -> adapter.requestRefund(cmd))
-			.isInstanceOf(PaymentGatewayException.class)
-			.satisfies(ex -> assertThat(((PaymentGatewayException) ex).errorType())
-				.isEqualTo(PaymentGatewayErrorType.RETRYABLE_FAILURE));
-
-		server.verify();
-	}
-
-	private static String hmacHex(byte[] body, String secret) throws GeneralSecurityException {
-		Mac mac = Mac.getInstance("HmacSHA256");
-		mac.init(new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
-		return HexFormat.of().formatHex(mac.doFinal(body));
-	}
+    private static final String CHECKOUT="https://pay-sandbox.sepay.vn", API="https://pgapi-sandbox.sepay.vn";
+    private static final Instant NOW=Instant.parse("2026-12-11T10:00:00Z");
+    private MockRestServiceServer forms, queries;
+    private SePayPaymentAdapter adapter;
+    @BeforeEach void setUp() {
+        var form=RestClient.builder().baseUrl(CHECKOUT);
+        var api=RestClient.builder().baseUrl(API).defaultHeaders(h->h.setBasicAuth("merchant","api-key"));
+        forms=MockRestServiceServer.bindTo(form).build(); queries=MockRestServiceServer.bindTo(api).build();
+        adapter=new SePayPaymentAdapter(Clock.fixed(NOW,ZoneOffset.UTC),"merchant","api-key","independent-ipn-key",
+            form.build(),api.build(),new ObjectMapper(),CHECKOUT);
+    }
+    @Test void checkoutPostsSignedFormAndExtractsTheHostedRedirect() {
+        forms.expect(requestTo(CHECKOUT+"/v1/checkout/init")).andExpect(method(HttpMethod.POST))
+            .andExpect(headerDoesNotExist("Authorization"))
+            .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_FORM_URLENCODED))
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("order_amount=100000&merchant=merchant&currency=VND&operation=PURCHASE")))
+            .andRespond(withStatus(HttpStatus.FOUND).header("Location",CHECKOUT+"/v1/checkout?order_id=PAY1&signature=signed"));
+        var result=adapter.createCheckout(command());
+        assertThat(result.providerReference()).isEqualTo("PAY1");
+        assertThat(result.checkoutUrl()).startsWith(CHECKOUT+"/v1/checkout?"); forms.verify();
+    }
+    @Test void canonicalSignatureIsBase64AndIndependentOfInputMapOrder() {
+        // Independent known vector, HMAC-SHA256(key, "order_amount=100000,merchant=M,currency=VND,operation=PURCHASE").
+        var fields=Map.of("operation","PURCHASE","currency","VND","merchant","M","order_amount","100000","lang","vi","customer_id","0");
+        assertThat(SePayPaymentAdapter.signForm(fields,"key")).isEqualTo("p+yWYziK6LEi48i5hZaT8+xYghfAqIG0U7xAq06t0wM=");
+    }
+    @Test void checkoutDoesNotTrustCrossHostRedirectsOr429AsTerminalRejection() {
+        forms.expect(anything()).andRespond(withStatus(HttpStatus.FOUND).header("Location","https://attacker.example/v1/checkout"));
+        assertThatThrownBy(()->adapter.createCheckout(command())).isInstanceOf(PaymentGatewayException.class);
+        forms.verify(); forms.reset(); forms.expect(anything()).andRespond(withStatus(HttpStatus.TOO_MANY_REQUESTS));
+        assertThatThrownBy(()->adapter.createCheckout(command())).isInstanceOfSatisfying(PaymentGatewayException.class,
+            ex->assertThat(ex.errorType()).isEqualTo(PaymentGatewayErrorType.RETRYABLE_FAILURE)); forms.verify();
+    }
+    @Test void queryUsesBasicAuthAndInvoiceNumberAndNestedDecimalAmounts() {
+        queries.expect(requestTo(API+"/v1/order/detail/CIN-1")).andExpect(header("Authorization","Basic bWVyY2hhbnQ6YXBpLWtleQ=="))
+            .andRespond(withSuccess("""
+                {"data":{"order_id":"PAY1","order_invoice_number":"CIN-1","order_status":"CAPTURED",
+                 "order_amount":"100000.00","order_currency":"VND","transactions":[{"id":"tx1",
+                 "transaction_type":"PAYMENT","transaction_status":"APPROVED","transaction_amount":"100000","transaction_currency":"VND"}]}}
+                """,MediaType.APPLICATION_JSON));
+        var status=adapter.queryPayment("CIN-1",null);
+        assertThat(status.normalizedStatus()).isEqualTo(PaymentStatus.SUCCEEDED);
+        assertThat(status.providerTransactionId()).isEqualTo("tx1"); assertThat(status.amount()).isEqualTo(100000); queries.verify();
+    }
+    @Test void query404KeepsUnknownToPreventASecondCharge() {
+        queries.expect(anything()).andRespond(withStatus(HttpStatus.NOT_FOUND));
+        assertThat(adapter.queryPayment("CIN-1",null).normalizedStatus()).isEqualTo(PaymentStatus.UNKNOWN); queries.verify();
+    }
+    @Test void actualIpnUsesIndependentKeyAndStableDedupIdWithoutCardData() {
+        var first=adapter.verifyAndParseWebhook(ipn(payload("100000.00"),"independent-ipn-key"));
+        var retry=adapter.verifyAndParseWebhook(ipn(payload("100000.00").replace("1234","9999"),"independent-ipn-key"));
+        assertThat(first.eventId()).isEqualTo(retry.eventId());
+        assertThat(first.amount()).isEqualTo(100000); assertThat(first.normalizedStatus()).isEqualTo(PaymentStatus.SUCCEEDED);
+        assertThat(first.sanitizedPayload()).doesNotContain("4111","independent-ipn-key","card");
+        assertThatThrownBy(()->adapter.verifyAndParseWebhook(ipn(payload("100000"),"api-key"))).isInstanceOf(InvalidWebhookSignatureException.class);
+        assertThatThrownBy(()->adapter.verifyAndParseWebhook(ipn(payload("100000.01"),"independent-ipn-key"))).isInstanceOf(PaymentGatewayException.class);
+    }
+    @Test void voidNotificationNeverConfirmsPayment() {
+        String body=payload("100000").replace("ORDER_PAID","TRANSACTION_VOID");
+        assertThat(adapter.verifyAndParseWebhook(ipn(body,"independent-ipn-key")).normalizedStatus()).isEqualTo(PaymentStatus.UNKNOWN);
+    }
+    @Test void undocumentedRefundEndpointIsNeverCalledOrReportedSucceeded() {
+        var result=adapter.requestRefund(new RefundCommand(UUID.randomUUID(),"refund-1","CIN-1","tx1",100000,"VND",RefundReason.LATE_PAYMENT));
+        assertThat(result.normalizedStatus()).isEqualTo(RefundStatus.FAILED);
+        assertThat(result.retryable()).isFalse(); assertThat(result.rawCode()).contains("MANUAL_REVIEW"); forms.verify(); queries.verify();
+    }
+    private CreateCheckoutCommand command() { return new CreateCheckoutCommand(UUID.randomUUID(),"CIN-1",100000,"VND","Booking",
+        "https://cinema.example/result","https://cinema.example/api/payments/webhook/sepay",NOW.plusSeconds(600)); }
+    private RawWebhookRequest ipn(String body,String key) { return new RawWebhookRequest("sepay",body.getBytes(StandardCharsets.UTF_8),Map.of("X-Secret-Key",key)); }
+    private String payload(String amount) { return """
+        {"timestamp":1234,"notification_type":"ORDER_PAID",
+         "order":{"id":"order-uuid","order_id":"PAY1","order_invoice_number":"CIN-1","order_status":"CAPTURED","order_amount":"%s","order_currency":"VND"},
+         "transaction":{"id":"tx1","transaction_type":"PAYMENT","transaction_status":"APPROVED","transaction_amount":"%s","transaction_currency":"VND","card_number":"4111XXXXXXXX1111"}}
+        """.formatted(amount,amount); }
 }

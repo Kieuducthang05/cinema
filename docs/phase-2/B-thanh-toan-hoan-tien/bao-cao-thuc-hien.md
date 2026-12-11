@@ -1,5 +1,7 @@
 # Báo cáo thực hiện B · Thanh toán và hoàn tiền thực
 
+> Cập nhật 11/12: [224 test, Redis thật và 8 lượt tải PASS; sandbox/refund thật chưa nghiệm thu](minh-chung/2026-12-11-B-hoan-thien.md). Các bảng ngày 08/12 dưới đây là lịch sử triển khai.
+
 Báo cáo ghi những thay đổi thực tế và kết quả đã xác minh. Điền ngày, người thực hiện, commit và liên kết bằng chứng khi cập nhật. Trạng thái tổng hợp nằm trong [bảng theo dõi chung](../04-theo-doi-nghiem-thu.md).
 
 ## Thông tin cập nhật
