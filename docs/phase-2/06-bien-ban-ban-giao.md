@@ -76,3 +76,5 @@ Cập nhật bảng theo dõi sau buổi review. Nếu còn ca bắt buộc chư
 - [Bàn giao Git A/C vào main](2026-12-11-ban-giao-git-AC.md): commit và giới hạn nghiệm thu của hai nhánh.
 
 - [Kiểm thử lại B và tích hợp A/B/C ngày 11/12](2026-12-11-ABC-tich-hop.md): B 156 PASS, bản ghép 218 PASS, OpenAPI 32 operations, migration V13.
+
+- [Hoàn thiện B ngày 11/12](B-thanh-toan-hoan-tien/minh-chung/2026-12-11-B-hoan-thien.md): 224 test, Redis thật và 8 lượt k6 PASS; chưa có nghiệm thu sandbox/refund thật.

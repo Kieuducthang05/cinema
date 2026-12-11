@@ -41,3 +41,7 @@ loadtest/results/
 
 ### Archify diagrams ###
 .archify/
+
+# Python caches and optional local B fixtures
+__pycache__/
+loadtest/b/fixture.json

@@ -2,7 +2,7 @@
 
 > **Dự án:** Cinema Booking API (`vn.edu.uet.cinema`)
 > **Mốc:** Phase 2 – Nhánh B1 (`B-thanh-toan-hoan-tien`)
-> **Trạng thái:** Hoàn thành đặc tả hợp đồng & `FakePaymentAdapter`; `SePayPaymentAdapter` (Sandbox tùy chọn) dự kiến hoàn thiện ở B5.
+> **Cập nhật 11/12/2026:** Xem [hợp đồng SePay hiện tại và giới hạn nghiệm thu](../sandbox-va-nghiem-thu.md). Mock cũ không phải bằng chứng sandbox thật.
 
 ---
 
@@ -14,7 +14,7 @@
 2. **`SePayPaymentAdapter` (Tùy chọn mở rộng ở B5, `app.payment.provider=sepay`):**
    - Sử dụng **SePay Payment Gateway Sandbox** (`https://pay-sandbox.sepay.vn`) làm giải pháp demo khởi đầu nếu cần kiểm chứng hosted checkout và IPN thật mà không cần hồ sơ merchant doanh nghiệp.
    - Yêu cầu `SEPAY_MERCHANT_ID` và `SEPAY_SECRET_KEY` qua biến môi trường; `PaymentConfig` fail-fast nếu cấu hình `provider=sepay` mà thiếu credentials.
-   - *Lưu ý phạm vi:* Nếu gói SePay Sandbox tại thời điểm chạy B5 chưa cung cấp API refund tự động tương ứng, phần hoàn tiền trên Sandbox được đối chiếu theo hợp đồng refund hoặc fallback mô phỏng trên cùng interface `PaymentGateway` và ghi rõ trong biên bản `BT-09`.
+   - *Lưu ý phạm vi:* Chưa có hợp đồng refund Payment Gateway được xác minh. Không dùng fallback giả để nghiệm thu thật; refund SePay FAILED/manual review đến khi chốt hợp đồng/provider phù hợp.
 
 ---
 

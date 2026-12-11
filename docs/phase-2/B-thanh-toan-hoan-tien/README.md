@@ -12,3 +12,5 @@
 | [Biên bản bàn giao](../06-bien-ban-ban-giao.md) | Ghi xác nhận của người nghiệm thu theo commit |
 
 Mỗi khi hoàn thành một phần việc, bổ sung kết quả vào báo cáo thực hiện, gắn bằng chứng và cập nhật trạng thái tương ứng trong bảng chung. Giữ mã việc B1, B2, B3, B4, B5 nhất quán với issue và PR. Nếu có nhiều lượt đo hoặc kiểm thử, tạo tệp theo mẫu `YYYY-MM-DD-ma-viec-lan-01.md` trong `minh-chung/` rồi gắn link từ báo cáo.
+
+- [Hoàn thiện B 11/12: 224 test và 8 lượt tải PASS; sandbox còn mở](minh-chung/2026-12-11-B-hoan-thien.md).

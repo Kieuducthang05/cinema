@@ -31,7 +31,9 @@ public class PaymentConfig {
 		@Value("${app.payment.fake.checkout-base-url:http://localhost:8080/fake-checkout}") String fakeCheckoutBaseUrl,
 		@Value("${app.payment.sepay.base-url:https://pay-sandbox.sepay.vn}") String sepayBaseUrl,
 		@Value("${app.payment.sepay.merchant-id:}") String sepayMerchantId,
-		@Value("${app.payment.sepay.secret-key:}") String sepaySecretKey
+		@Value("${app.payment.sepay.secret-key:}") String sepaySecretKey,
+        @Value("${app.payment.sepay.api-base-url:https://pgapi-sandbox.sepay.vn}") String sepayApiBaseUrl,
+        @Value("${app.payment.sepay.ipn-secret:}") String sepayIpnSecret
 	) {
 		String normalized = provider == null ? "" : provider.trim().toLowerCase();
 		return switch (normalized) {
@@ -41,12 +43,19 @@ public class PaymentConfig {
 			}
 			case "sepay" -> {
 				if (sepayMerchantId == null || sepayMerchantId.isBlank()
-					|| sepaySecretKey == null || sepaySecretKey.isBlank()) {
+					|| sepaySecretKey == null || sepaySecretKey.isBlank()
+                    || sepayIpnSecret == null || sepayIpnSecret.isBlank()) {
 					throw new IllegalStateException(
-						"SEPAY_MERCHANT_ID and SEPAY_SECRET_KEY must be set when app.payment.provider=sepay");
+						"SEPAY_MERCHANT_ID, SEPAY_SECRET_KEY and SEPAY_IPN_SECRET must be set when app.payment.provider=sepay");
 				}
-				RestClient restClient = RestClient.builder().baseUrl(sepayBaseUrl).build();
-				yield new SePayPaymentAdapter(clock, sepayMerchantId, sepaySecretKey, restClient, objectMapper);
+				var client = java.net.http.HttpClient.newBuilder().followRedirects(java.net.http.HttpClient.Redirect.NEVER)
+                    .connectTimeout(Duration.ofSeconds(5)).build();
+                var factory = new org.springframework.http.client.JdkClientHttpRequestFactory(client);
+                factory.setReadTimeout(Duration.ofSeconds(10));
+                RestClient checkout = RestClient.builder().baseUrl(sepayBaseUrl).requestFactory(factory).build();
+                RestClient api = RestClient.builder().baseUrl(sepayApiBaseUrl).requestFactory(factory)
+                    .defaultHeaders(headers -> headers.setBasicAuth(sepayMerchantId,sepaySecretKey)).build();
+                yield new SePayPaymentAdapter(clock,sepayMerchantId,sepaySecretKey,sepayIpnSecret,checkout,api,objectMapper,sepayBaseUrl);
 			}
 			default -> throw new IllegalStateException("Unsupported app.payment.provider: " + provider);
 		};

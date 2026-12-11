@@ -269,7 +269,8 @@ def test_notebook_scenarios():
     source = "".join(next(cell for cell in notebook["cells"] if cell.get("id") == "c02")["source"])
     expected = ["account", "browse", "book", "contention", "race"]
     # login.js only saves tokens for the scenarios.
-    assert set(expected) | {"login"} == {path.stem for path in (ROOT / "loadtest/k6").glob("*.js")}
+    payment_scenarios = {"payment_poll", "payment_idempotency", "webhook_ingest", "refund_drain"}
+    assert set(expected) | {"login"} | payment_scenarios == {path.stem for path in (ROOT / "loadtest/k6").glob("*.js")}
     for selected in ("all", *expected, "unknown"):
         parameters = re.sub(r'^SCENARIO = .*$', f'SCENARIO = {selected!r}', source, flags=re.MULTILINE)
         result = subprocess.run([sys.executable, "-c", parameters + "\nprint(RUN_SCENARIOS)"],
