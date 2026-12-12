@@ -1,8 +1,12 @@
 package vn.edu.uet.cinema.persistence.booking;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -16,10 +20,12 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.IntStream;
+import javax.sql.DataSource;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.transaction.support.TransactionTemplate;
 import vn.edu.uet.cinema.TestcontainersConfiguration;
 import vn.edu.uet.cinema.business.ConflictException;
 import vn.edu.uet.cinema.business.NotFoundException;
@@ -53,8 +59,46 @@ class BookingPersistenceTest {
 	@Autowired AuditoriumService auditoriums;
 	@Autowired ShowtimeService showtimes;
 	@Autowired BookingEntityRepository entities;
+	@Autowired TransactionTemplate transaction;
+	@Autowired DataSource dataSource;
 
 	private final Instant now = Instant.now();
+
+	@Test
+	void holdSharesTheShowtimeAndSerializesTheCustomerOnlyUntilCommit() throws SQLException {
+		Auditorium hall = auditorium();
+		UUID showtimeId = showtime(hall);
+		UUID customerId = customer();
+		UUID seatId = hall.seats().getFirst().id();
+		String updateShowtime = "select id from showtime where id = ? for no key update nowait";
+		String shareCustomer = "select id from account where id = ? for share nowait";
+
+		// This independent, auto-commit session sees only locks held by the booking transaction.
+		try (Connection probe = dataSource.getConnection()) {
+			transaction.executeWithoutResult(tx -> {
+				bookings.book(customerId, showtimeId, List.of(seatId), now);
+				assertThatThrownBy(() -> probeLock(probe, updateShowtime, showtimeId))
+					.isInstanceOfSatisfying(SQLException.class, e -> assertThat(e.getSQLState()).isEqualTo("55P03"));
+				assertThatThrownBy(() -> probeLock(probe, shareCustomer, customerId))
+					.isInstanceOfSatisfying(SQLException.class, e -> assertThat(e.getSQLState()).isEqualTo("55P03"));
+				assertThatCode(() ->
+					probeLock(probe, "select id from showtime where id = ? for share nowait", showtimeId))
+					.doesNotThrowAnyException();
+			});
+			probeLock(probe, updateShowtime, showtimeId);
+			probeLock(probe, shareCustomer, customerId);
+		}
+		assertThat(occupancy.statuses(showtimeId, now)).containsEntry(seatId, SeatStatus.HELD);
+	}
+
+	private void probeLock(Connection probe, String sql, UUID id) throws SQLException {
+		try (PreparedStatement statement = probe.prepareStatement(sql)) {
+			statement.setObject(1, id);
+			try (var rows = statement.executeQuery()) {
+				assertThat(rows.next()).isTrue();
+			}
+		}
+	}
 
 	@Test
 	void concurrentBookingsOfTheSameSeatsInAnyOrderHaveExactlyOneWinnerAndNoOtherError() throws Exception {
