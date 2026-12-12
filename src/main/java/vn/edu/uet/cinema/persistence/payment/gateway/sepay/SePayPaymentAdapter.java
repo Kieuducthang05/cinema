@@ -141,7 +141,7 @@ public class SePayPaymentAdapter extends AbstractPaymentGatewayAdapter {
 		} catch (RestClientResponseException e) {
 			if (e.getStatusCode().value() == HttpStatus.NOT_FOUND.value()) {
 				return new ProviderPaymentStatus(PROVIDER_CODE, merchantReference, providerReference, null,
-					PaymentStatus.FAILED, 0L, "VND", null, "SEPAY_NOT_FOUND", "Order not found at SePay");
+					PaymentStatus.UNKNOWN, 0L, "VND", null, "SEPAY_NOT_FOUND", "Order not found at SePay");
 			}
 			throw new PaymentGatewayException(PaymentGatewayErrorType.RETRYABLE_FAILURE,
 				"SEPAY_HTTP_" + e.getStatusCode().value(), e.getMessage(), e);

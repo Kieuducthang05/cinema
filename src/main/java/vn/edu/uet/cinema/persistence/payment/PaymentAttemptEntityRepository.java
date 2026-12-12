@@ -47,7 +47,7 @@ interface PaymentAttemptEntityRepository extends JpaRepository<PaymentAttemptEnt
 		    last_error_code = :errorCode,
 		    last_error_message = :errorMessage,
 		    updated_at = :now
-		where id = :id and status in ('CREATED', 'PENDING')
+		where id = :id and status in ('CREATED', 'UNKNOWN')
 		""")
 	int markUnknown(UUID id, String errorCode, String errorMessage, Instant now);
 

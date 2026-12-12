@@ -3,6 +3,7 @@ package vn.edu.uet.cinema.business.payment;
 import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
 import vn.edu.uet.cinema.business.NotFoundException;
@@ -28,50 +29,56 @@ public class PaymentService {
 	}
 
 	public PaymentSummary initiatePayment(UUID customerId, UUID bookingId, Instant now) {
-		PrepareAttemptResult prepared = transactions.prepareAttempt(customerId, bookingId, gateway.providerCode(), now);
+		return initiatePayment(customerId, bookingId, () -> now);
+	}
+
+	public PaymentSummary initiatePayment(UUID customerId, UUID bookingId, Supplier<Instant> nowSupplier) {
+		PrepareAttemptResult prepared = transactions.prepareAttempt(customerId, bookingId, gateway.providerCode(), nowSupplier.get());
 		PaymentAttempt attempt = prepared.attempt();
 		Booking booking = prepared.booking();
 
-		if (!prepared.created()) {
-			if (attempt.status() == PaymentStatus.UNKNOWN) {
-				attempt = queryAndReconcile(attempt, now);
+		if (attempt.status() == PaymentStatus.CREATED || attempt.status() == PaymentStatus.UNKNOWN
+			|| (attempt.status() == PaymentStatus.PENDING && attempt.checkoutUrl() == null)) {
+			attempt = reconcileAttempt(attempt, nowSupplier);
+			if (attempt.status() == PaymentStatus.SUCCEEDED) {
+				// Reconciliation may also have confirmed the booking or queued a late-payment refund.
+				PaymentSummary current = transactions.loadPaymentSummary(customerId, bookingId, nowSupplier.get());
+				return new PaymentSummary(bookingId, current.bookingStatus(), attempt, current.refund(), prepared.created());
 			}
-			return new PaymentSummary(booking.id(), booking.statusAt(now), attempt, null, false);
 		}
+		return new PaymentSummary(booking.id(), booking.statusAt(nowSupplier.get()), attempt, null, prepared.created());
+	}
 
+	private Optional<PaymentAttempt> dispatchCheckout(PaymentAttempt attempt, boolean replay, Instant now) {
+		Optional<Instant> deadline = transactions.prepareCheckoutDispatch(attempt, replay, now);
+		if (deadline.isEmpty()) {
+			return Optional.empty();
+		}
 		String webhookUrl = webhookBaseUrl + "/api/payments/webhook/" + gateway.providerCode();
 		CreateCheckoutCommand command = new CreateCheckoutCommand(
 			attempt.id(),
 			attempt.merchantReference(),
 			attempt.amount(),
 			attempt.currency(),
-			"Cinema booking " + booking.id(),
+			"Cinema booking " + attempt.bookingId(),
 			returnUrl,
 			webhookUrl,
-			booking.expiresAt());
+			deadline.get());
 
+		CheckoutSession session;
 		try {
-			CheckoutSession session = gateway.createCheckout(command);
-			PaymentAttempt updated = transactions.recordCheckoutPending(
-				attempt.id(),
-				session.providerReference(),
-				session.checkoutUrl(),
-				session.checkoutExpiresAt(),
-				now);
-			return new PaymentSummary(booking.id(), booking.statusAt(now), updated, null, true);
+			session = gateway.createCheckout(command);
 		} catch (PaymentGatewayException e) {
-			PaymentAttempt updated = switch (e.errorType()) {
-				case TERMINAL_FAILURE, INVALID_PAYLOAD, INVALID_SIGNATURE -> transactions.recordCheckoutFailed(
-					attempt.id(), e.errorCode(), e.getMessage(), now);
-				case TIMEOUT_UNKNOWN, RETRYABLE_FAILURE -> transactions.recordCheckoutUnknown(
-					attempt.id(), e.errorCode(), e.getMessage(), now);
-			};
-			return new PaymentSummary(booking.id(), booking.statusAt(now), updated, null, true);
+			if (!replay && e.errorType() == PaymentGatewayErrorType.TERMINAL_FAILURE) {
+				return Optional.of(transactions.recordCheckoutFailed(attempt.id(), e.errorCode(), e.getMessage(), now));
+			}
+			// A lost or malformed response cannot establish whether the provider accepted the order.
+			return Optional.of(transactions.recordCheckoutUnknown(attempt.id(), e.errorCode(), e.getMessage(), now));
 		} catch (RuntimeException e) {
-			PaymentAttempt updated = transactions.recordCheckoutUnknown(
-				attempt.id(), "GATEWAY_UNEXPECTED_ERROR", e.getMessage(), now);
-			return new PaymentSummary(booking.id(), booking.statusAt(now), updated, null, true);
+			return Optional.of(transactions.recordCheckoutUnknown(attempt.id(), "GATEWAY_UNEXPECTED_ERROR", e.getMessage(), now));
 		}
+		return Optional.of(transactions.recordCheckoutPending(attempt.id(), session.providerReference(),
+			session.checkoutUrl(), session.checkoutExpiresAt(), now));
 	}
 
 	public PaymentSummary getPayment(UUID customerId, UUID bookingId, Instant now) {
@@ -85,16 +92,38 @@ public class PaymentService {
 	public PaymentAttempt reconcileAttempt(UUID attemptId, Supplier<Instant> nowSupplier) {
 		PaymentAttempt attempt = transactions.findAttemptById(attemptId)
 			.orElseThrow(() -> new PaymentNotFoundException("Payment attempt not found"));
-		if (attempt.status() != PaymentStatus.UNKNOWN && attempt.status() != PaymentStatus.PENDING) {
+		return reconcileAttempt(attempt, nowSupplier);
+	}
+
+	private PaymentAttempt reconcileAttempt(PaymentAttempt attempt, Supplier<Instant> nowSupplier) {
+		if (attempt.status().isTerminal() || !gateway.providerCode().equals(attempt.provider())) {
 			return attempt;
 		}
+		if (attempt.status() == PaymentStatus.CREATED) {
+			Optional<PaymentAttempt> dispatched = dispatchCheckout(attempt, false, nowSupplier.get());
+			if (dispatched.isPresent()) {
+				return dispatched.get();
+			}
+			attempt = transactions.findAttemptById(attempt.id()).orElseThrow();
+			if (attempt.status().isTerminal()) {
+				return attempt;
+			}
+		}
+
+		ProviderPaymentStatus queried;
 		try {
-			ProviderPaymentStatus queried = gateway.queryPayment(
-				attempt.merchantReference(), attempt.providerReference());
-			return transactions.applyProviderQueryStatus(attemptId, queried, nowSupplier);
-		} catch (RuntimeException e) {
+			queried = gateway.queryPayment(attempt.merchantReference(), attempt.providerReference());
+		} catch (RuntimeException unavailable) {
 			return attempt;
 		}
+		if (gateway.supportsCheckoutReplay() && attempt.checkoutUrl() == null
+			&& (queried.normalizedStatus() == PaymentStatus.UNKNOWN || queried.normalizedStatus() == PaymentStatus.PENDING)) {
+			Optional<PaymentAttempt> resumed = dispatchCheckout(attempt, true, nowSupplier.get());
+			if (resumed.isPresent()) {
+				return resumed.get();
+			}
+		}
+		return transactions.applyProviderQueryStatus(attempt.id(), queried, nowSupplier);
 	}
 
 	public WebhookProcessingResult handleWebhook(String provider, RawWebhookRequest rawRequest,
@@ -115,37 +144,6 @@ public class PaymentService {
 			processed++;
 		}
 		return processed;
-	}
-
-	private PaymentAttempt queryAndReconcile(PaymentAttempt attempt, Instant now) {
-		try {
-			ProviderPaymentStatus queried = gateway.queryPayment(
-				attempt.merchantReference(), attempt.providerReference());
-			return switch (queried.normalizedStatus()) {
-				case PENDING -> {
-					String checkoutUrl = attempt.checkoutUrl() != null
-						? attempt.checkoutUrl()
-						: fallbackCheckoutUrl(attempt.merchantReference());
-					yield transactions.recordCheckoutPending(
-						attempt.id(),
-						queried.providerReference(),
-						checkoutUrl,
-						attempt.checkoutExpiresAt(),
-						now);
-				}
-				case FAILED -> transactions.recordCheckoutFailed(
-					attempt.id(), queried.rawCode(), queried.rawMessage(), now);
-				case EXPIRED -> transactions.recordCheckoutExpired(
-					attempt.id(), queried.rawCode(), queried.rawMessage(), now);
-				case CREATED, UNKNOWN, SUCCEEDED -> attempt;
-			};
-		} catch (RuntimeException e) {
-			return attempt;
-		}
-	}
-
-	private static String fallbackCheckoutUrl(String merchantReference) {
-		return null;
 	}
 
 	private static String normalizeBaseUrl(String baseUrl) {

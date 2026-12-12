@@ -146,6 +146,36 @@ class JpaPaymentTransactionAdapter implements PaymentTransactionPort {
 	}
 
 	@Override
+	public Optional<Instant> prepareCheckoutDispatch(PaymentAttempt attempt, boolean replay, Instant now) {
+		Optional<Instant> deadline = transaction.execute(tx -> {
+			if (!replay) {
+				// Only the winner may send the first request. From commit onward delivery is uncertain.
+				int claimed = jdbc.update("""
+					update payment_attempt set status = 'UNKNOWN', updated_at = ?
+					where id = ? and provider = ? and status = 'CREATED'
+					""", Timestamp.from(now), attempt.id(), attempt.provider());
+				if (claimed == 0) {
+					return Optional.empty();
+				}
+			}
+			List<Instant> deadlines = jdbc.query("""
+				select least(b.expires_at, s.starts_at) as deadline
+				from payment_attempt p join booking b on b.id = p.booking_id join showtime s on s.id = b.showtime_id
+				where p.id = ? and p.provider = ? and p.status in ('UNKNOWN', 'PENDING') and p.checkout_url is null
+				  and b.status = 'PENDING' and s.status = 'SCHEDULED' and least(b.expires_at, s.starts_at) > ?
+				""", (rs, row) -> rs.getTimestamp("deadline").toInstant(), attempt.id(), attempt.provider(), Timestamp.from(now));
+			if (!replay && deadlines.isEmpty()) {
+				attempts.markTerminalFailure(attempt.id(), "EXPIRED", "CHECKOUT_CLOSED", "Hold is no longer payable", now);
+			}
+			return deadlines.stream().findFirst();
+		});
+		if (!replay) {
+			cache.evict(attempt.bookingId());
+		}
+		return deadline;
+	}
+
+	@Override
 	public PaymentAttempt recordCheckoutPending(UUID attemptId, String providerReference, String checkoutUrl,
 		Instant checkoutExpiresAt, Instant now) {
 		Instant truncatedNow = now.truncatedTo(ChronoUnit.MICROS);
@@ -171,19 +201,9 @@ class JpaPaymentTransactionAdapter implements PaymentTransactionPort {
 
 	@Override
 	public PaymentAttempt recordCheckoutFailed(UUID attemptId, String errorCode, String errorMessage, Instant now) {
-		return recordTerminalFailure(attemptId, PaymentStatus.FAILED, errorCode, errorMessage, now);
-	}
-
-	@Override
-	public PaymentAttempt recordCheckoutExpired(UUID attemptId, String errorCode, String errorMessage, Instant now) {
-		return recordTerminalFailure(attemptId, PaymentStatus.EXPIRED, errorCode, errorMessage, now);
-	}
-
-	private PaymentAttempt recordTerminalFailure(UUID attemptId, PaymentStatus targetStatus, String errorCode,
-		String errorMessage, Instant now) {
 		Instant truncatedNow = now.truncatedTo(ChronoUnit.MICROS);
 		PaymentAttempt updated = transaction.execute(status -> {
-			attempts.markTerminalFailure(attemptId, targetStatus.name(), errorCode, errorMessage, truncatedNow);
+			attempts.markTerminalFailure(attemptId, "FAILED", errorCode, errorMessage, truncatedNow);
 			return attempts.findById(attemptId).orElseThrow().toDomain();
 		});
 		cache.evict(updated.bookingId());
@@ -294,13 +314,9 @@ class JpaPaymentTransactionAdapter implements PaymentTransactionPort {
 	public PaymentAttempt applyProviderQueryStatus(UUID attemptId, ProviderPaymentStatus queried,
 		Supplier<Instant> nowSupplier) {
 		return transaction.execute(txStatus -> {
-			PaymentAttempt unlocked = attempts.findById(attemptId).orElseThrow().toDomain();
-			if (unlocked.status().isTerminal()) {
-				return unlocked;
-			}
-			UUID bookingId = unlocked.bookingId();
-			UUID showtimeId = jdbc.queryForObject(
-				"select showtime_id from booking where id = ?", UUID.class, bookingId);
+			// Load the entity for the first time after taking the locks. A pre-lock JPA entity can be stale.
+			UUID bookingId = jdbc.queryForObject("select booking_id from payment_attempt where id = ?", UUID.class, attemptId);
+			UUID showtimeId = jdbc.queryForObject("select showtime_id from booking where id = ?", UUID.class, bookingId);
 
 			Map<String, Object> showtimeRow = jdbc.queryForMap(
 				"select status, starts_at from showtime where id = ? for share", showtimeId);
@@ -311,6 +327,12 @@ class JpaPaymentTransactionAdapter implements PaymentTransactionPort {
 			Instant now = nowSupplier.get().truncatedTo(ChronoUnit.MICROS);
 			PaymentAttempt attempt = attempts.findById(attemptId).orElseThrow().toDomain();
 			if (attempt.status().isTerminal()) {
+				return attempt;
+			}
+
+			if (queried.normalizedStatus() == PaymentStatus.UNKNOWN) {
+				// A missing order can still be in flight. Rotate it behind other stale attempts.
+				jdbc.update("update payment_attempt set updated_at = ? where id = ?", Timestamp.from(now), attemptId);
 				return attempt;
 			}
 

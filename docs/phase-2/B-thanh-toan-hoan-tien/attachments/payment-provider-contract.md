@@ -18,6 +18,12 @@
 
 ---
 
+### Khôi phục checkout sau khi ứng dụng dừng
+
+Từ V14, `CREATED` là lần thanh toán đã lưu và chưa gửi. POST thử lại hoặc tác vụ đối soát nhận quyền gửi bằng một lần cập nhật nguyên tử sang `UNKNOWN`. Transaction này commit trước khi gọi cổng. Yêu cầu dùng lại attempt và merchant reference cũ. Hold hết hạn, đã hủy hoặc suất đã bắt đầu sẽ chặn mở checkout mới.
+
+Với lần gửi chưa rõ kết quả, hệ thống tra cứu cổng trước. Cổng fake hỗ trợ tạo lại cùng checkout theo merchant reference. Với SePay, phản hồi 404 khi tra cứu giữ trạng thái chưa rõ và hệ thống tiếp tục đối soát. Tự động gửi lại khi chưa rõ kết quả cần cam kết idempotency từ cổng. Khi nâng cấp, dừng các instance V13 trước migration. V14 chuyển các dòng `CREATED` cũ sang `UNKNOWN` vì V13 có thể đã gửi yêu cầu.
+
 ## 2. Hợp đồng Outbound Port (`PaymentGateway`)
 
 Đặt tại `vn.edu.uet.cinema.business.payment.PaymentGateway` (thuần Java, không phụ thuộc framework theo ADR 0001):
@@ -91,7 +97,7 @@ Khai báo trong `src/main/resources/application.yml` dưới `app.payment.*`:
 | `PAYMENT_PROVIDER`                      | `fake`                                 | `fake` hoặc `sepay`                                                                          |
 | `PAYMENT_RETURN_URL`                    | `http://localhost:8080/payment-result` | URL redirect sau checkout                                                                     |
 | `PAYMENT_WEBHOOK_BASE_URL`              | `http://localhost:8080`                | Base URL callback webhook                                                                     |
-| `PAYMENT_RECONCILE_STALE_AFTER`         | `PT2M`                                 | Ngưỡng coi `PENDING`/`UNKNOWN` là stale                                                    |
+| `PAYMENT_RECONCILE_STALE_AFTER`         | `PT2M`                                 | Ngưỡng chọn `CREATED`, `PENDING` và `UNKNOWN` để khôi phục/đối soát                                                    |
 | `PAYMENT_RECONCILE_INTERVAL`            | `PT1M`                                 | Chu kỳ job đối soát                                                                       |
 | `REFUND_LEASE_DURATION`                 | `PT2M`                                 | Thời hạn lease của `RefundWorker`                                                          |
 | `REFUND_MAX_ATTEMPTS`                   | `5`                                    | Số lần thử hoàn tiền tối đa                                                            |

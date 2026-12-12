@@ -1,6 +1,7 @@
 package vn.edu.uet.cinema.api.payment;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -14,6 +15,8 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.Callable;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -40,6 +43,7 @@ import vn.edu.uet.cinema.business.payment.PaymentAttempt;
 import vn.edu.uet.cinema.business.payment.PaymentAttemptRepository;
 import vn.edu.uet.cinema.business.payment.PaymentService;
 import vn.edu.uet.cinema.business.payment.PaymentStatus;
+import vn.edu.uet.cinema.business.payment.PaymentTransactionPort;
 import vn.edu.uet.cinema.business.showtime.ShowtimeService;
 import vn.edu.uet.cinema.persistence.payment.gateway.fake.FakePaymentAdapter;
 import vn.edu.uet.cinema.persistence.payment.gateway.fake.FakePaymentAdapter.CheckoutBehavior;
@@ -57,6 +61,7 @@ class PaymentApiAndConcurrencyTest {
 	@Autowired ShowtimeService showtimes;
 	@Autowired BookingService bookings;
 	@Autowired PaymentService paymentService;
+	@Autowired PaymentTransactionPort transactions;
 	@Autowired PaymentAttemptRepository paymentAttempts;
 	@Autowired FakePaymentAdapter fakePaymentAdapter;
 
@@ -207,7 +212,9 @@ class PaymentApiAndConcurrencyTest {
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.attemptId").value(attemptId))
 			.andExpect(jsonPath("$.merchantReference").value(merchantReference))
+			.andExpect(jsonPath("$.checkoutUrl").isNotEmpty())
 			.andExpect(jsonPath("$.paymentStatus").value("PENDING"));
+		assertThat(fakePaymentAdapter.createdPaymentCount()).isOne();
 
 		Integer attemptCount = jdbc.queryForObject(
 			"SELECT count(*) FROM payment_attempt WHERE booking_id = ?", Integer.class, UUID.fromString(bookingId));
@@ -217,6 +224,97 @@ class PaymentApiAndConcurrencyTest {
 		fakePaymentAdapter.simulateProviderPaymentStatus(merchantReference, PaymentStatus.EXPIRED, null);
 		PaymentAttempt reconciled = paymentService.reconcileAttempt(UUID.fromString(attemptId), Instant.now());
 		assertThat(reconciled.status()).isEqualTo(PaymentStatus.EXPIRED);
+	}
+
+	@Test
+	void concurrentRetriesResumeCommittedCheckoutWithOneProviderSession() throws Exception {
+		String token = customer();
+		PaymentAttempt prepared = prepareWithoutDispatch(token);
+		var start = new CyclicBarrier(2);
+		Callable<String> retry = () -> {
+			start.await(5, TimeUnit.SECONDS);
+			String body = mvc.perform(post("/api/bookings/" + prepared.bookingId() + "/payment")
+					.header("Authorization", "Bearer " + token))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.attemptId").value(prepared.id().toString()))
+				.andExpect(jsonPath("$.merchantReference").value(prepared.merchantReference()))
+				.andReturn().getResponse().getContentAsString();
+			return JsonPath.read(body, "$.paymentStatus");
+		};
+		try (var pool = Executors.newFixedThreadPool(2)) {
+			var first = pool.submit(retry);
+			var second = pool.submit(retry);
+			assertThat(List.of(first.get(10, TimeUnit.SECONDS), second.get(10, TimeUnit.SECONDS)))
+				.contains("PENDING").doesNotContain("FAILED");
+		}
+		mvc.perform(get("/api/bookings/" + prepared.bookingId() + "/payment")
+				.header("Authorization", "Bearer " + token))
+			.andExpect(jsonPath("$.checkoutUrl").isNotEmpty())
+			.andExpect(jsonPath("$.paymentStatus").value("PENDING"));
+		assertThat(fakePaymentAdapter.createdPaymentCount()).isOne();
+		assertThat(jdbc.queryForObject("select count(*) from payment_attempt where booking_id = ?",
+			Integer.class, prepared.bookingId())).isOne();
+	}
+
+	@Test
+	void workerResumesAnUnsentCheckoutAndSkipsAnExpiredHold() throws Exception {
+		PaymentAttempt live = prepareWithoutDispatch(customer());
+		PaymentAttempt expired = prepareWithoutDispatch(customer());
+		Instant now = Instant.now();
+		PaymentAttempt skipped = paymentService.reconcileAttempt(expired.id(), now.plus(11, ChronoUnit.MINUTES));
+		assertThat(skipped.status()).isEqualTo(PaymentStatus.EXPIRED);
+		assertThat(fakePaymentAdapter.createdPaymentCount()).isZero();
+
+		paymentService.reconcileStaleAttempts(now, 50, () -> now);
+		PaymentAttempt recovered = transactions.findAttemptById(live.id()).orElseThrow();
+		assertThat(recovered.status()).isEqualTo(PaymentStatus.PENDING);
+		assertThat(recovered.checkoutUrl()).isNotBlank();
+		assertThat(recovered.merchantReference()).isEqualTo(live.merchantReference());
+		assertThat(fakePaymentAdapter.queryPayment(live.merchantReference(), null).providerReference())
+			.isEqualTo(recovered.providerReference());
+	}
+
+	@Test
+	void retryAfterDispatchClaimAndBeforeHttpReusesTheCommittedReference() throws Exception {
+		String token = customer();
+		PaymentAttempt prepared = prepareWithoutDispatch(token);
+		assertThat(transactions.prepareCheckoutDispatch(prepared, false, Instant.now())).isPresent();
+		assertThat(fakePaymentAdapter.createdPaymentCount()).isZero();
+
+		mvc.perform(post("/api/bookings/" + prepared.bookingId() + "/payment").header("Authorization", "Bearer " + token))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.attemptId").value(prepared.id().toString()))
+			.andExpect(jsonPath("$.merchantReference").value(prepared.merchantReference()))
+			.andExpect(jsonPath("$.paymentStatus").value("PENDING"))
+			.andExpect(jsonPath("$.checkoutUrl").isNotEmpty());
+		assertThat(fakePaymentAdapter.createdPaymentCount()).isOne();
+	}
+
+	@Test
+	void aRetryDoesNotReopenAnAbandonedBookingAfterUncertainDispatch() throws Exception {
+		String token = customer();
+		PaymentAttempt prepared = prepareWithoutDispatch(token);
+		assertThat(transactions.prepareCheckoutDispatch(prepared, false, Instant.now())).isPresent();
+		mvc.perform(delete("/api/bookings/" + prepared.bookingId())
+				.header("Authorization", "Bearer " + token))
+			.andExpect(status().isNoContent());
+
+		mvc.perform(post("/api/bookings/" + prepared.bookingId() + "/payment").header("Authorization", "Bearer " + token))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.attemptId").value(prepared.id().toString()))
+			.andExpect(jsonPath("$.bookingStatus").value("CANCELLED"))
+			.andExpect(jsonPath("$.paymentStatus").value("UNKNOWN"));
+		assertThat(fakePaymentAdapter.createdPaymentCount()).isZero();
+	}
+
+	private PaymentAttempt prepareWithoutDispatch(String token) throws Exception {
+		UUID customerId = UUID.fromString(JsonPath.read(mvc.perform(get("/api/me")
+			.header("Authorization", "Bearer " + token)).andReturn().getResponse().getContentAsString(), "$.id"));
+		Auditorium hall = auditorium();
+		Instant now = Instant.now();
+		Booking booking = bookings.book(customerId, showtime(hall), List.of(hall.seats().getFirst().id()), now);
+		// Stop at the durable boundary before any provider request.
+		return transactions.prepareAttempt(customerId, booking.id(), fakePaymentAdapter.providerCode(), now).attempt();
 	}
 
 	private Auditorium auditorium() {

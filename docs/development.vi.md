@@ -67,7 +67,7 @@ Trong Swagger UI, gọi `POST /api/auth/login`, bấm **Authorize** và dán `ac
 │   │   │   ├── persistence/    # JPA entity, Spring Data repository, adapter
 │   │   │   └── config/         # bảo mật, wiring bean, OpenAPI
 │   │   └── resources/
-│   │       └── db/migration/   # Flyway migration V1 đến V13
+│   │       └── db/migration/   # Flyway migration V1 đến V14
 │   └── test/                   # unit, integration, architecture và contract test
 ├── loadtest/                   # k6 scenario, dữ liệu seed, Kaggle notebook
 ├── docs/                       # đặc tả OpenAPI, ADR, walkthrough, load-test baseline

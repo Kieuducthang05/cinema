@@ -9,6 +9,11 @@ public interface PaymentGateway {
 
 	CheckoutSession createCheckout(CreateCheckoutCommand command);
 
+	/** True only if concurrent creates with one merchant reference resolve to the same checkout. */
+	default boolean supportsCheckoutReplay() {
+		return false;
+	}
+
 	ProviderPaymentStatus queryPayment(String merchantReference, String providerReference);
 
 	VerifiedPaymentNotification verifyAndParseWebhook(RawWebhookRequest request);

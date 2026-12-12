@@ -67,7 +67,7 @@ In Swagger UI, call `POST /api/auth/login`, click **Authorize** and paste the `a
 │   │   │   ├── persistence/    # JPA entities, Spring Data repositories, adapters
 │   │   │   └── config/         # security, bean wiring, OpenAPI
 │   │   └── resources/
-│   │       └── db/migration/   # Flyway migrations V1 to V13
+│   │       └── db/migration/   # Flyway migrations V1 to V14
 │   └── test/                   # unit, integration, architecture and contract tests
 ├── loadtest/                   # k6 scenarios, seed data, Kaggle notebook
 ├── docs/                       # OpenAPI spec, ADRs, walkthrough, load-test baseline

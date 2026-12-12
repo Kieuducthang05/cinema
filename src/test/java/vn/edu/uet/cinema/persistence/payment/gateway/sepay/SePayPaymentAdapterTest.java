@@ -64,6 +64,17 @@ class SePayPaymentAdapterTest {
 	}
 
 	@Test
+	void missingOrderKeepsDeliveryUncertainAndDoesNotAuthorizeResubmission() {
+		server.expect(requestTo(BASE_URL + "/v1/orders/CIN-missing"))
+			.andExpect(method(HttpMethod.GET))
+			.andRespond(withStatus(HttpStatus.NOT_FOUND));
+
+		assertThat(adapter.queryPayment("CIN-missing", null).normalizedStatus()).isEqualTo(PaymentStatus.UNKNOWN);
+		assertThat(adapter.supportsCheckoutReplay()).isFalse();
+		server.verify();
+	}
+
+	@Test
 	void createCheckoutAndQueryPaymentMapSePayResponses() {
 		server.expect(requestTo(BASE_URL + "/v1/checkout/init"))
 			.andExpect(method(HttpMethod.POST))

@@ -65,7 +65,7 @@ class PaymentMigrationAndPersistenceTest {
 	private final Instant now = Instant.now().truncatedTo(ChronoUnit.MICROS);
 
 	@Test
-	void flywayUpgradesPhase1SchemaAndDataToV13() {
+	void flywayPreservesBookingHistoryAndTreatsLegacyCreatedAttemptsAsUncertain() {
 		String schema = "b2_upgrade_test";
 		jdbc.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");
 		jdbc.execute("CREATE SCHEMA " + schema);
@@ -122,13 +122,13 @@ class PaymentMigrationAndPersistenceTest {
 			jdbc.update("INSERT INTO " + schema + ".booked_seat (booking_id, showtime_id, seat_id, price) VALUES (?, ?, ?, 100000)",
 				refundedId, showtimeId, seat3);
 
-			Flyway v10 = Flyway.configure()
+			Flyway v13 = Flyway.configure()
 				.dataSource(dataSource)
 				.schemas(schema)
 				.locations("classpath:db/migration")
 				.target("13")
 				.load();
-			v10.migrate();
+			v13.migrate();
 
 			Integer itemCount = jdbc.queryForObject("SELECT count(*) FROM " + schema + ".booking_item", Integer.class);
 			assertThat(itemCount).isEqualTo(3);
@@ -149,6 +149,15 @@ class PaymentMigrationAndPersistenceTest {
 			Integer refundedSeatLeft = jdbc.queryForObject(
 				"SELECT count(*) FROM " + schema + ".booked_seat WHERE booking_id = ?", Integer.class, refundedId);
 			assertThat(refundedSeatLeft).isZero();
+			UUID legacyAttempt = UUID.randomUUID();
+			jdbc.update("INSERT INTO " + schema + ".payment_attempt "
+				+ "(id, booking_id, provider, merchant_reference, status, amount, currency, created_at, updated_at) "
+				+ "VALUES (?, ?, 'fake', 'legacy-ref', 'CREATED', 100000, 'VND', now(), now())",
+				legacyAttempt, pendingId);
+			Flyway.configure().dataSource(dataSource).schemas(schema).target("14").load().migrate();
+			assertThat(jdbc.queryForMap("SELECT status, merchant_reference FROM " + schema + ".payment_attempt WHERE id = ?",
+				legacyAttempt)).containsEntry("status", "UNKNOWN").containsEntry("merchant_reference", "legacy-ref");
+
 		} finally {
 			jdbc.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");
 		}

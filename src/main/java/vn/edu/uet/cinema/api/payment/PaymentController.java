@@ -55,7 +55,7 @@ class PaymentController {
 	ResponseEntity<PaymentResponse> initiate(@AuthenticationPrincipal Jwt jwt,
 		@Parameter(description = "Booking UUID owned by the authenticated customer.",
 			example = "550e8400-e29b-41d4-a716-446655440030") @PathVariable UUID id) {
-		PaymentSummary summary = payments.initiatePayment(customerId(jwt), id, clock.instant());
+		PaymentSummary summary = payments.initiatePayment(customerId(jwt), id, clock::instant);
 		HttpStatus status = summary.created() ? HttpStatus.CREATED : HttpStatus.OK;
 		return ResponseEntity.status(status).body(PaymentResponse.from(summary));
 	}

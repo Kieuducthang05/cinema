@@ -73,6 +73,11 @@ public class FakePaymentAdapter extends AbstractPaymentGatewayAdapter {
 	}
 
 	@Override
+	public boolean supportsCheckoutReplay() {
+		return true;
+	}
+
+	@Override
 	public CheckoutSession createCheckout(CreateCheckoutCommand command) {
 		Objects.requireNonNull(command, "command is required");
 		CheckoutBehavior behavior = checkoutBehaviors.get(command.merchantReference());
@@ -82,23 +87,24 @@ public class FakePaymentAdapter extends AbstractPaymentGatewayAdapter {
 		if (behavior == null) {
 			behavior = CheckoutBehavior.NORMAL;
 		}
-		if (behavior == CheckoutBehavior.TERMINAL_REJECT) {
-			throw new PaymentGatewayException(PaymentGatewayErrorType.TERMINAL_FAILURE, "FAKE_REJECTED",
-				"Simulated terminal checkout rejection for " + command.merchantReference());
-		}
+		PaymentStatus initialStatus = behavior == CheckoutBehavior.TERMINAL_REJECT ? PaymentStatus.FAILED : PaymentStatus.PENDING;
 
 		FakePaymentRecord record = paymentsByMerchantRef.computeIfAbsent(command.merchantReference(), ref ->
 			new FakePaymentRecord(
 				ref,
 				"fake_ref_" + UUID.nameUUIDFromBytes(ref.getBytes(StandardCharsets.UTF_8)),
 				null,
-				PaymentStatus.PENDING,
+				initialStatus,
 				command.amount(),
 				command.currency(),
 				checkoutBaseUrl + "/" + ref,
 				command.expiresAt(),
 				null));
 
+		if (record.status() == PaymentStatus.FAILED) {
+			throw new PaymentGatewayException(PaymentGatewayErrorType.TERMINAL_FAILURE, "FAKE_REJECTED",
+				"Simulated terminal checkout rejection for " + command.merchantReference());
+		}
 		if (behavior == CheckoutBehavior.TIMEOUT_AFTER_PROVIDER_ACCEPTED) {
 			throw new PaymentGatewayException(PaymentGatewayErrorType.TIMEOUT_UNKNOWN, "FAKE_TIMEOUT",
 				"Simulated response timeout after provider accepted checkout " + command.merchantReference());
@@ -113,7 +119,7 @@ public class FakePaymentAdapter extends AbstractPaymentGatewayAdapter {
 		FakePaymentRecord record = paymentsByMerchantRef.get(merchantReference);
 		if (record == null) {
 			return new ProviderPaymentStatus(PROVIDER_CODE, merchantReference, providerReference, null,
-				PaymentStatus.FAILED, 0L, "VND", null, "FAKE_NOT_FOUND", "Payment not found at fake provider");
+				PaymentStatus.UNKNOWN, 0L, "VND", null, "FAKE_NOT_FOUND", "Payment not found at fake provider");
 		}
 		return new ProviderPaymentStatus(PROVIDER_CODE, record.merchantReference(), record.providerReference(),
 			record.providerTransactionId(), record.status(), record.amount(), record.currency(),
@@ -216,6 +222,10 @@ public class FakePaymentAdapter extends AbstractPaymentGatewayAdapter {
 			existing.checkoutUrl(),
 			existing.checkoutExpiresAt(),
 			status == PaymentStatus.SUCCEEDED ? clock.instant() : existing.providerPaidAt()));
+	}
+
+	public int createdPaymentCount() {
+		return paymentsByMerchantRef.size();
 	}
 
 	public int createdRefundCount() {
