@@ -33,7 +33,7 @@ One scheduled screening of a Movie in an Auditorium at a specific start time.
 _Avoid_: Screening, session, show
 
 **Cancelled**:
-A Showtime an Admin called off, before it starts or while it is running, because of a problem on the cinema's side (broken projector, fire, power cut). The Admin must give a Cancellation Reason. Final: it is never restored. It can no longer be booked, its Pending Bookings disappear, and it drops out of what is showing, but it stays reachable from its Refunded Bookings so Customers can see what they were refunded for. It no longer occupies its Auditorium: a replacement Showtime may take its time slot.
+A Showtime cancelled by an Admin before it ends. The reason stays visible and its time slot is available for a replacement. Pending bookings become CANCELLED and release their seats. For a paid booking, see Confirmed below.
 
 **Cancellation Reason**:
 Why a Showtime was Cancelled: one of Equipment Failure, Power Outage, Emergency or Other, plus a note, which Other requires and the rest may omit. Customers see it on the Cancelled Showtime.
@@ -53,17 +53,16 @@ The time-limited claim a Pending Booking has on its Seats; when it lapses the Se
 _Avoid_: Lock, reservation
 
 **Pending**:
-A Booking whose Hold is running and which has not been paid yet. A Customer can abandon it; it then disappears and its Seats are free.
+A Booking awaiting payment. During its Hold the Seats are reserved. Abandoning a stored PENDING booking releases its Seats and retains the cancelled booking and its prices.
 
 **Expired**:
 A Pending Booking whose Hold has lapsed. It can no longer be paid and no longer claims its Seats.
 
 **Confirmed**:
-A paid Booking. The Customer can never cancel it or get a refund; a Customer who can't attend passes it on themselves. Only the cinema cancelling its Showtime ends it, as Refunded.
+A paid Booking. If the cinema cancels its Showtime, a gateway-backed Booking becomes CANCELLED and a successful charge gets a Refund Request. The Customer can track its status through the payment endpoint.
 
 **Refunded**:
-A Confirmed Booking whose Showtime was Cancelled; its full price is returned. Final. Never triggered by, or on behalf of, a Customer.
-_Avoid_: Cancelled (a Customer never cancels a Booking)
+Legacy booking status for Phase 1 simulated payments after showtime cancellation. For gateway payments the refund has its own status, including SUCCEEDED once the refund is confirmed.
 
 ### People
 
