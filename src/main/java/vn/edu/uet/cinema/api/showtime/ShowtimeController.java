@@ -92,7 +92,8 @@ class ShowtimeController {
 
 	@PostMapping("/api/showtimes/{id}/cancellation")
 	@Operation(summary = "Cancel a showtime", description = "Cancels a showtime until its endsAt. A reason is required; OTHER "
-		+ "requires a nonblank note of at most 200 characters. Confirmed bookings are refunded and Pending bookings removed. "
+		+ "requires a nonblank note of at most 200 characters. Pending and confirmed gateway bookings become CANCELLED and seats are released. "
+		+ "Captured gateway payments are queued for refund. Legacy simulated confirmations become REFUNDED. "
 		+ "An unknown showtime returns 404; a cancelled or ended showtime returns 409. Requires ADMIN.")
 	@SecurityRequirement(name = OpenApiConfig.BEARER_AUTH)
 	ShowtimeResponse cancel(
@@ -102,8 +103,8 @@ class ShowtimeController {
 	}
 
 	@DeleteMapping("/api/showtimes/{id}")
-	@Operation(summary = "Delete a showtime", description = "Hard-deletes a showtime only when it has no live Pending or "
-		+ "Confirmed/Refunded bookings; lapsed holds are removed with it. Unknown showtime returns 404, dependent booking 409. "
+	@Operation(summary = "Delete a showtime", description = "Hard-deletes a showtime only when it has no booking history. "
+		+ "Any dependent booking, including an expired or cancelled booking, returns 409. An unknown showtime returns 404. "
 		+ "Requires ADMIN.")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	@SecurityRequirement(name = OpenApiConfig.BEARER_AUTH)

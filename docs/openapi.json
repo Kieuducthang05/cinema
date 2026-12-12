@@ -464,7 +464,7 @@
           "Showtimes"
         ],
         "summary": "Cancel a showtime",
-        "description": "Cancels a showtime until its endsAt. A reason is required; OTHER requires a nonblank note of at most 200 characters. Confirmed bookings are refunded and Pending bookings removed. An unknown showtime returns 404; a cancelled or ended showtime returns 409. Requires ADMIN.",
+        "description": "Cancels a showtime until its endsAt. A reason is required; OTHER requires a nonblank note of at most 200 characters. Pending and confirmed gateway bookings become CANCELLED and seats are released. Captured gateway payments are queued for refund. Legacy simulated confirmations become REFUNDED. An unknown showtime returns 404; a cancelled or ended showtime returns 409. Requires ADMIN.",
         "operationId": "cancel",
         "parameters": [
           {
@@ -1264,7 +1264,7 @@
           "Showtimes"
         ],
         "summary": "Delete a showtime",
-        "description": "Hard-deletes a showtime only when it has no live Pending or Confirmed/Refunded bookings; lapsed holds are removed with it. Unknown showtime returns 404, dependent booking 409. Requires ADMIN.",
+        "description": "Hard-deletes a showtime only when it has no booking history. Any dependent booking, including an expired or cancelled booking, returns 409. An unknown showtime returns 404. Requires ADMIN.",
         "operationId": "delete_2",
         "parameters": [
           {
@@ -1445,7 +1445,7 @@
           "Bookings"
         ],
         "summary": "Abandon my pending booking",
-        "description": "Deletes a Pending booking and releases its seats. Expired holds can be abandoned too. Confirmed or Refunded bookings cannot be cancelled by a customer and return 409. Missing or another customer's booking returns 404. Requires CUSTOMER.",
+        "description": "Marks a stored PENDING booking CANCELLED, releases its seats and keeps its history. A lapsed hold can still be abandoned until cleanup records EXPIRED. Other stored states return 409. Missing or another customer's booking returns 404. Requires CUSTOMER.",
         "operationId": "abandon",
         "parameters": [
           {

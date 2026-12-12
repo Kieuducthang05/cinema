@@ -77,10 +77,9 @@ class BookingController {
 	}
 
 	@DeleteMapping("/api/bookings/{id}")
-	@Operation(summary = "Abandon my pending booking", description = "Deletes a Pending booking and releases its seats. "
-		+ "Expired holds can be abandoned too. Confirmed or Refunded bookings cannot be cancelled by a customer and return 409. "
-		+ "Missing or another customer's "
-		+ "booking returns 404. Requires CUSTOMER.")
+	@Operation(summary = "Abandon my pending booking", description = "Marks a stored PENDING booking CANCELLED, releases its seats and keeps its history. "
+		+ "A lapsed hold can still be abandoned until cleanup records EXPIRED. Other stored states return 409. "
+		+ "Missing or another customer's booking returns 404. Requires CUSTOMER.")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	@SecurityRequirement(name = OpenApiConfig.BEARER_AUTH)
 	void abandon(@AuthenticationPrincipal Jwt jwt,

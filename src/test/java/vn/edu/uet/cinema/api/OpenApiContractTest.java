@@ -9,6 +9,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Clock;
 import java.util.HashSet;
 import java.util.List;
@@ -121,6 +123,17 @@ class OpenApiContractTest {
 	BookingService bookings;
 	@MockitoBean
 	PaymentService payments;
+
+	@Test
+	void publishedPathsAndComponentsMatchTheApplicationContract() throws Exception {
+		String generated = mvc.perform(get("/v3/api-docs")).andExpect(status().isOk())
+			.andReturn().getResponse().getContentAsString();
+		Map<String, Object> live = JsonPath.read(generated, "$");
+		Map<String, Object> published = JsonPath.read(Files.readString(Path.of("docs/openapi.json")), "$");
+		for (String section : List.of("paths", "components")) {
+			assertThat(published.get(section)).as("docs/openapi.json %s", section).isEqualTo(live.get(section));
+		}
+	}
 
 	@Test
 	void yamlSpecificationIsPublic() throws Exception {
