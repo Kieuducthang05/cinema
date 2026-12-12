@@ -20,12 +20,7 @@ set -a; source .env; set +a   # export the variables from .env
 
 From an IDE, run `TestCinemaApplication` in `src/test`. It starts PostgreSQL in a container through Testcontainers. Set `JWT_SECRET` and `ADMIN_PASSWORD` in the run configuration.
 
-To run the image CI published from `main` instead of building it:
-
-```bash
-docker compose pull app
-docker compose up --no-build
-```
+To run this checkout with Compose, use `docker compose up --build`. The default image name in Compose still points to the Phase 1 repository.
 
 ## Configuration
 
@@ -41,6 +36,8 @@ The service reads its configuration from environment variables. Secrets have no 
 | `ADMIN_PASSWORD` | ✓ | | The Admin's password, reset at every startup; change it and restart to rotate |
 
 Without `JWT_SECRET` or `ADMIN_PASSWORD` the app refuses to start. Without `DB_PASSWORD` it fails to connect to the database. Docker Compose checks all three before it starts anything.
+
+The default payment provider is `fake`. Optional Redis caching and SePay settings are in [the example environment](../.env.example). The local booking walkthrough requires a mailbox that can receive verification tokens. For a local app process, the `dev-mail` profile sends them to SMTP on localhost:1025.
 
 ## Authentication
 
@@ -70,7 +67,7 @@ In Swagger UI, call `POST /api/auth/login`, click **Authorize** and paste the `a
 │   │   │   ├── persistence/    # JPA entities, Spring Data repositories, adapters
 │   │   │   └── config/         # security, bean wiring, OpenAPI
 │   │   └── resources/
-│   │       └── db/migration/   # Flyway migrations V1 to V9
+│   │       └── db/migration/   # Flyway migrations V1 to V13
 │   └── test/                   # unit, integration, architecture and contract tests
 ├── loadtest/                   # k6 scenarios, seed data, Kaggle notebook
 ├── docs/                       # OpenAPI spec, ADRs, walkthrough, load-test baseline

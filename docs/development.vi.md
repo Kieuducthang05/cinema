@@ -20,12 +20,7 @@ set -a; source .env; set +a   # export các biến trong .env
 
 Trong IDE, chạy `TestCinemaApplication` ở `src/test`. Class này khởi động PostgreSQL trong một container qua Testcontainers. Đặt `JWT_SECRET` và `ADMIN_PASSWORD` trong run configuration.
 
-Để chạy image mà CI đã publish từ `main` thay vì tự build:
-
-```bash
-docker compose pull app
-docker compose up --no-build
-```
+Để chạy đúng mã nguồn đang checkout với Compose, dùng `docker compose up --build`. Tên image mặc định trong Compose vẫn thuộc repo pha 1.
 
 ## Cấu hình
 
@@ -41,6 +36,8 @@ Service đọc cấu hình từ biến môi trường. Các secret không có gi
 | `ADMIN_PASSWORD` | ✓ | | Mật khẩu Admin, được đặt lại mỗi lần khởi động; muốn đổi thì sửa biến rồi khởi động lại |
 
 Thiếu `JWT_SECRET` hoặc `ADMIN_PASSWORD` thì ứng dụng không khởi động. Thiếu `DB_PASSWORD` thì ứng dụng không kết nối được database. Docker Compose kiểm tra cả ba biến trước khi chạy bất cứ thứ gì.
+
+Cổng thanh toán mặc định là `fake`. Các tùy chọn Redis và SePay nằm trong [file cấu hình mẫu](../.env.example). Chạy hướng dẫn đặt vé cần hộp thư nhận được mã xác minh. Khi chạy ứng dụng trực tiếp trên máy, profile `dev-mail` gửi thư tới SMTP ở localhost:1025.
 
 ## Xác thực
 
@@ -70,7 +67,7 @@ Trong Swagger UI, gọi `POST /api/auth/login`, bấm **Authorize** và dán `ac
 │   │   │   ├── persistence/    # JPA entity, Spring Data repository, adapter
 │   │   │   └── config/         # bảo mật, wiring bean, OpenAPI
 │   │   └── resources/
-│   │       └── db/migration/   # Flyway migration V1 đến V9
+│   │       └── db/migration/   # Flyway migration V1 đến V13
 │   └── test/                   # unit, integration, architecture và contract test
 ├── loadtest/                   # k6 scenario, dữ liệu seed, Kaggle notebook
 ├── docs/                       # đặc tả OpenAPI, ADR, walkthrough, load-test baseline

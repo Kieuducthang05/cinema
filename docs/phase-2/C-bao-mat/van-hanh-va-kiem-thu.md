@@ -68,7 +68,7 @@ mvn spring-boot:run
 
 Khóa outbox phải giống nhau giữa các instance và giữ ổn định khi còn công việc. Đổi khóa khiến email cũ không giải mã được; dùng resend để tạo token/outbox mới bằng khóa mới. Không log mật khẩu/token hoặc bật mail debug ở môi trường thật.
 
-Migration không tự xác minh tài khoản pha 1. Khách cũ cần xác minh trước Hold mới, vẫn có thể xem/bỏ/thanh toán booking cũ theo quyền và trạng thái. Tích hợp thanh toán thật của phần B vẫn là công việc riêng; endpoint thanh toán hiện tại còn là giả lập pha 1.
+Migration không tự xác minh tài khoản pha 1. Khách cũ cần xác minh trước Hold mới, vẫn có thể xem/bỏ/thanh toán booking cũ theo quyền và trạng thái. Trên main đã tích hợp phần B, endpoint thanh toán tạo hoặc dùng lại lần thanh toán qua cổng. Mặc định dùng cổng fake. [Kết quả kiểm thử tích hợp](../2026-12-11-ABC-tich-hop.md)
 
 ## Profile, seed và kiểm thử
 
@@ -94,4 +94,4 @@ V12 đổi biểu diễn SHA-256 từ bytea sang hex và đổi consumed_at thà
 
 Nếu trước đây dùng EMAIL_VERIFICATION_OUTBOX_KEY, tiếp tục cấp cùng khóa Base64 32 byte đó khi còn mail cũ; cũng có thể dùng app.email.legacy-outbox-key. Nếu trước đây để mặc định, giữ JWT_SECRET cũ để worker suy đúng khóa cũ. EMAIL_OUTBOX_KEY là khóa riêng của payload mới và có thể khác khóa cũ. Không thay các khóa liên quan khi còn hàng đợi chưa gửi xong.
 
-Profile dev-mail cũ vẫn chọn SMTP localhost:1025. Bản hardened giữ route xác minh/resend, trả 202 cho resend qua outbox; các báo cáo nhánh C trước đây ghi 204 là lịch sử. Memory delivery chỉ dùng dev/test, production dùng profile production cùng SMTP thật. Phép đo F5 A+C schema V10 là snapshot trước lần tích hợp Git; schema phát hành hiện tại là V12 và có gate verify riêng trong biên bản tích hợp.
+Profile dev-mail cũ vẫn chọn SMTP localhost:1025. Bản hardened giữ route xác minh/resend, trả 202 cho resend qua outbox; các báo cáo nhánh C trước đây ghi 204 là lịch sử. Memory delivery chỉ dùng dev/test, production dùng profile production cùng SMTP thật. Phép đo F5 A+C schema V10 là snapshot trước lần tích hợp Git; V12 là mốc của nhánh C. Bản ghép A/B/C trên main chạy đến V13.
