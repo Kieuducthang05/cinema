@@ -2,9 +2,9 @@
 
 English | [Tiếng Việt](booking-walkthrough.vi.md)
 
-An Admin builds a small catalogue, then a Customer holds two Seats, pays, and sees them sold. Two optional steps show a seat conflict and a Showtime cancellation.
+An Admin creates a showtime. A verified customer holds two seats and opens checkout. Use a test mailbox that receives messages from the configured SMTP sender. Default in-memory delivery has no user-facing inbox. [Mail configuration](phase-2/C-bao-mat/van-hanh-va-kiem-thu.md)
 
-Follow it in Swagger UI (good for a live demo) or run it as one bash script with `curl`. Either way the service must be running, for example with `docker compose up` from the [README](../README.md#getting-started). Log in as the Admin with the `ADMIN_EMAIL` and `ADMIN_PASSWORD` the service was started with.
+Follow it in Swagger UI (good for a live demo) or run it as one bash script with `curl`. Either way the service must be running, for example with `docker compose up --build` from the [README](../README.md#getting-started). Log in as the Admin with the `ADMIN_EMAIL` and `ADMIN_PASSWORD` the service was started with.
 
 ## In Swagger UI
 
@@ -59,6 +59,8 @@ Copy `accessToken`, click **Authorize** at the top of the page, paste it, and cl
 
 `POST /api/auth/login` with the same email and password, then **Authorize** again with the new `accessToken` (log out of the Admin token first).
 
+Read the token from the registration email and submit `POST /api/auth/email-verification` with `{"token":"<token>"}`. Expect 204. Check `GET /api/me` for `emailVerified: true`. If a fresh token is needed, call `POST /api/me/email-verification/resend` with the customer token.
+
 ### 4. The Customer opens the seat map
 
 `GET /api/showtimes/{id}/seats` with `id` = `SHOWTIME`. Every Seat is `AVAILABLE`, with its `label` (`A1`), `type` and `price`: Standard 100,000, VIP 120,000, Couple 210,000. Copy the `id` of `A1` and `A2`.
@@ -75,11 +77,11 @@ The response is `201` with `status` `PENDING`, `expiresAt` 10 minutes from now a
 
 ### 6. The Customer pays
 
-`POST /api/bookings/{id}/payment` with `id` = `BOOKING`. The Booking becomes `CONFIRMED`; the seat map shows `A1` and `A2` as `SOLD`. Paying again returns the same Booking (`200`).
+Call `POST /api/bookings/{id}/payment`. With the default fake provider the first call returns 201, `bookingStatus=PENDING` and `paymentStatus=PENDING`. A retry reuses the attempt (200). A successful verified callback on a live hold changes the booking to CONFIRMED and the seats to SOLD. Read the result with `GET /api/bookings/{id}/payment`.
 
 ### 7. Optional: a seat conflict
 
-Still as the Customer, `POST /api/bookings` with `A2` and `A3`. The response is `409` in `application/problem+json`, listing the id of `A2` as taken. Nothing is held, not even `A3`.
+Using a second verified customer with no active hold, `POST /api/bookings` with `A2` and `A3`. The response is `409` in `application/problem+json`, listing the id of `A2` as taken. Nothing is held, not even `A3`.
 
 ### 8. Optional: cancelling the Showtime
 
@@ -89,7 +91,7 @@ Authorize as the Admin again, then `POST /api/showtimes/{id}/cancellation` with 
 {"reason": "EQUIPMENT_FAILURE", "note": "Projector broke"}
 ```
 
-The Showtime is `CANCELLED`. Log in as the Customer: `GET /api/bookings/{id}` shows the Booking as `REFUNDED`, and the seat map now returns `409`.
+The showtime and booking now read CANCELLED, and the seat map returns 409. If the gateway payment succeeded before cancellation, read `refund.status` from `GET /api/bookings/{id}/payment` to track the refund.
 
 ### If something fails
 
@@ -107,7 +109,9 @@ Paste this into a bash shell from the repository root. It needs `curl` and `jq` 
 
 ```bash
 set -a; source .env; set +a                  # ADMIN_EMAIL and ADMIN_PASSWORD
-API=localhost:8080/api
+API=${API:-http://localhost:8080/api}
+read -r -p "Test mailbox address: " CUSTOMER_EMAIL
+credentials=$(jq -n --arg email "$CUSTOMER_EMAIL" '{email:$email,password:"password123",fullName:"Bob"}')
 JSON='Content-Type: application/json'
 
 # 1. Admin logs in
@@ -132,18 +136,31 @@ SHOWTIME=$(curl -s -X POST $API/showtimes -H "$JSON" -H "Authorization: Bearer $
 
 # 3. A customer registers and logs in (on a second run, registering returns 409 and the rest still works)
 curl -s -X POST $API/auth/register -H "$JSON" \
-  -d '{"email":"bob@example.com","password":"password123","fullName":"Bob"}' | jq -c .
+  -d "$credentials" | jq -c .
 CUSTOMER=$(curl -s -X POST $API/auth/login -H "$JSON" \
-  -d '{"email":"bob@example.com","password":"password123"}' | jq -r .accessToken)
+  -d "$(jq 'del(.fullName)' <<< "$credentials")" | jq -r .accessToken)
+
+if ! curl -fsS "$API/me" -H "Authorization: Bearer $CUSTOMER" | jq -e '.emailVerified' >/dev/null; then
+  curl -fsS -X POST "$API/me/email-verification/resend" -H "Authorization: Bearer $CUSTOMER" || exit 1
+  read -r -p "Token from the latest verification email: " mail_token
+  jq -n --arg token "$mail_token" '{token:$token}' |
+    curl -fsS -X POST "$API/auth/email-verification" -H "$JSON" -d @- || exit 1
+fi
 
 # 4-5. The customer picks two available seats and holds them for 10 minutes
 SEATS=$(curl -s $API/showtimes/$SHOWTIME/seats | jq -c '[.[] | select(.status == "AVAILABLE") | .id][:2]')
 BOOKING=$(curl -s -X POST $API/bookings -H "$JSON" -H "Authorization: Bearer $CUSTOMER" \
   -d "{\"showtimeId\":\"$SHOWTIME\",\"seatIds\":$SEATS}" | jq -r .id)
 
-# 6. The customer pays; the booking becomes CONFIRMED and the seats SOLD
-curl -s -X POST $API/bookings/$BOOKING/payment -H "Authorization: Bearer $CUSTOMER" | jq '{status, totalPrice}'
-curl -s $API/showtimes/$SHOWTIME/seats | jq -c '.[] | select(.status != "AVAILABLE") | {label, status}'
+# 6. Checkout
+curl -fsS -X POST "$API/bookings/$BOOKING/payment" -H "Authorization: Bearer $CUSTOMER" |
+  jq '{bookingStatus, paymentStatus, amount, attemptId}'
+curl -fsS "$API/bookings/$BOOKING/payment" -H "Authorization: Bearer $CUSTOMER" |
+  jq '{bookingStatus, paymentStatus, refund}'
 ```
 
-The payment prints `"status": "CONFIRMED"` and a `totalPrice` of `200000`; the last command prints `A1` and `A2` as `SOLD`. If a variable comes back `null`, rerun that `curl` without `| jq` to see the `problem+json` error.
+With the fake provider, the example ends with a pending checkout for 200000 VND. To run the complete verification, signed callback, cancellation and refund scenario against disposable PostgreSQL, run
+
+```bash
+./mvnw '-Dtest=Phase2CSecurityAcceptanceTest#integratedVerifiedHoldCheckoutWebhookCancellationAndRefundPreserveQuotaHistory' test
+```

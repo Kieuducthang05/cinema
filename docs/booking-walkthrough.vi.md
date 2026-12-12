@@ -2,9 +2,9 @@
 
 [English](booking-walkthrough.md) | Tiếng Việt
 
-Admin dựng một danh mục nhỏ, sau đó một khách hàng giữ hai ghế, thanh toán và thấy hai ghế đó chuyển sang đã bán. Hai bước tùy chọn ở cuối minh họa xung đột ghế và việc hủy suất chiếu.
+Admin tạo suất chiếu. Khách đã xác minh email giữ hai ghế rồi mở checkout. Dùng hộp thư thử nhận được thư từ SMTP đã cấu hình. Chế độ gửi trong bộ nhớ mặc định chỉ đọc được trong test. [Cấu hình gửi thư](phase-2/C-bao-mat/van-hanh-va-kiem-thu.md)
 
-Bạn có thể làm theo trong Swagger UI (hợp để demo trực tiếp) hoặc chạy cả lượt dưới dạng một bash script dùng `curl`. Cách nào thì service cũng phải đang chạy, ví dụ bằng `docker compose up` như trong [README](../README.vi.md#bắt-đầu). Đăng nhập Admin bằng `ADMIN_EMAIL` và `ADMIN_PASSWORD` mà service được khởi động cùng.
+Bạn có thể làm theo trong Swagger UI (hợp để demo trực tiếp) hoặc chạy cả lượt dưới dạng một bash script dùng `curl`. Cách nào thì service cũng phải đang chạy, ví dụ bằng `docker compose up --build` như trong [README](../README.vi.md#bắt-đầu). Đăng nhập Admin bằng `ADMIN_EMAIL` và `ADMIN_PASSWORD` mà service được khởi động cùng.
 
 ## Trong Swagger UI
 
@@ -59,6 +59,8 @@ Chép `accessToken`, bấm **Authorize** ở đầu trang, dán token vào rồi
 
 `POST /api/auth/login` với cùng email và mật khẩu, rồi **Authorize** lại bằng `accessToken` mới (logout token Admin trước).
 
+Lấy mã trong email đăng ký, gửi `POST /api/auth/email-verification` với `{"token":"<token>"}`. Thành công trả 204. Kiểm tra `GET /api/me` có `emailVerified: true`. Nếu cần mã mới, dùng token khách hàng gọi `POST /api/me/email-verification/resend`.
+
 ### 4. Khách hàng mở sơ đồ ghế
 
 `GET /api/showtimes/{id}/seats` với `id` = `SHOWTIME`. Mọi ghế đều `AVAILABLE`, kèm `label` (`A1`), `type` và `price`: Standard 100,000, VIP 120,000, Couple 210,000. Chép `id` của `A1` và `A2`.
@@ -75,11 +77,11 @@ Response là `201` với `status` `PENDING`, `expiresAt` sau thời điểm hi�
 
 ### 6. Khách hàng thanh toán
 
-`POST /api/bookings/{id}/payment` với `id` = `BOOKING`. Đơn đặt vé chuyển sang `CONFIRMED`; sơ đồ ghế hiện `A1` và `A2` là `SOLD`. Thanh toán lần nữa chỉ trả về đúng đơn đó (`200`).
+Gọi `POST /api/bookings/{id}/payment`. Với cổng fake mặc định, lần đầu trả 201, `bookingStatus=PENDING` và `paymentStatus=PENDING`. Gọi lại cùng lần thanh toán trả 200. Khi nhận callback thành công hợp lệ trong thời hạn giữ ghế, đơn chuyển sang CONFIRMED và ghế sang SOLD. Đọc kết quả qua `GET /api/bookings/{id}/payment`.
 
 ### 7. Tùy chọn: xung đột ghế
 
-Vẫn bằng tài khoản khách hàng, gọi `POST /api/bookings` với `A2` và `A3`. Response là `409` dạng `application/problem+json`, liệt kê `id` của `A2` là đã có người lấy. Không ghế nào được giữ, kể cả `A3`.
+Dùng tài khoản khách thứ hai đã xác minh và chưa có Hold hoạt động, gọi `POST /api/bookings` với `A2` và `A3`. Response là `409` dạng `application/problem+json`, liệt kê `id` của `A2` là đã có người lấy. Không ghế nào được giữ, kể cả `A3`.
 
 ### 8. Tùy chọn: hủy suất chiếu
 
@@ -89,7 +91,7 @@ Authorize lại bằng token Admin, rồi gọi `POST /api/showtimes/{id}/cancel
 {"reason": "EQUIPMENT_FAILURE", "note": "Projector broke"}
 ```
 
-Suất chiếu chuyển sang `CANCELLED`. Đăng nhập lại bằng tài khoản khách hàng: `GET /api/bookings/{id}` cho thấy đơn đã `REFUNDED`, còn sơ đồ ghế giờ trả về `409`.
+Suất chiếu và đơn đều chuyển sang CANCELLED, sơ đồ ghế trả 409. Nếu cổng đã xác nhận thu tiền trước khi hủy suất, đọc `refund.status` qua `GET /api/bookings/{id}/payment` để theo dõi hoàn tiền.
 
 ### Khi có bước bị lỗi
 
@@ -107,7 +109,9 @@ Dán đoạn này vào bash shell từ thư mục gốc của repository. Script
 
 ```bash
 set -a; source .env; set +a                  # ADMIN_EMAIL và ADMIN_PASSWORD
-API=localhost:8080/api
+API=${API:-http://localhost:8080/api}
+read -r -p "Địa chỉ hộp thư thử: " CUSTOMER_EMAIL
+credentials=$(jq -n --arg email "$CUSTOMER_EMAIL" '{email:$email,password:"password123",fullName:"Bob"}')
 JSON='Content-Type: application/json'
 
 # 1. Admin đăng nhập
@@ -132,18 +136,31 @@ SHOWTIME=$(curl -s -X POST $API/showtimes -H "$JSON" -H "Authorization: Bearer $
 
 # 3. Khách hàng đăng ký và đăng nhập (ở lần chạy thứ hai, đăng ký trả về 409 nhưng các bước sau vẫn chạy)
 curl -s -X POST $API/auth/register -H "$JSON" \
-  -d '{"email":"bob@example.com","password":"password123","fullName":"Bob"}' | jq -c .
+  -d "$credentials" | jq -c .
 CUSTOMER=$(curl -s -X POST $API/auth/login -H "$JSON" \
-  -d '{"email":"bob@example.com","password":"password123"}' | jq -r .accessToken)
+  -d "$(jq 'del(.fullName)' <<< "$credentials")" | jq -r .accessToken)
+
+if ! curl -fsS "$API/me" -H "Authorization: Bearer $CUSTOMER" | jq -e '.emailVerified' >/dev/null; then
+  curl -fsS -X POST "$API/me/email-verification/resend" -H "Authorization: Bearer $CUSTOMER" || exit 1
+  read -r -p "Mã từ email xác minh mới nhất: " mail_token
+  jq -n --arg token "$mail_token" '{token:$token}' |
+    curl -fsS -X POST "$API/auth/email-verification" -H "$JSON" -d @- || exit 1
+fi
 
 # 4-5. Khách hàng chọn hai ghế còn trống và giữ chúng trong 10 phút
 SEATS=$(curl -s $API/showtimes/$SHOWTIME/seats | jq -c '[.[] | select(.status == "AVAILABLE") | .id][:2]')
 BOOKING=$(curl -s -X POST $API/bookings -H "$JSON" -H "Authorization: Bearer $CUSTOMER" \
   -d "{\"showtimeId\":\"$SHOWTIME\",\"seatIds\":$SEATS}" | jq -r .id)
 
-# 6. Khách hàng thanh toán; đơn chuyển sang CONFIRMED và ghế chuyển sang SOLD
-curl -s -X POST $API/bookings/$BOOKING/payment -H "Authorization: Bearer $CUSTOMER" | jq '{status, totalPrice}'
-curl -s $API/showtimes/$SHOWTIME/seats | jq -c '.[] | select(.status != "AVAILABLE") | {label, status}'
+# 6. Checkout
+curl -fsS -X POST "$API/bookings/$BOOKING/payment" -H "Authorization: Bearer $CUSTOMER" |
+  jq '{bookingStatus, paymentStatus, amount, attemptId}'
+curl -fsS "$API/bookings/$BOOKING/payment" -H "Authorization: Bearer $CUSTOMER" |
+  jq '{bookingStatus, paymentStatus, refund}'
 ```
 
-Lệnh thanh toán in ra `"status": "CONFIRMED"` và `totalPrice` là `200000`; lệnh cuối in `A1` và `A2` ở trạng thái `SOLD`. Nếu một biến nhận giá trị `null`, chạy lại lệnh `curl` đó mà bỏ `| jq` để xem lỗi `problem+json`.
+Với cổng fake, script kết thúc ở checkout đang chờ cho đơn 200000 VND. Để chạy đủ luồng xác minh, callback có chữ ký, hủy suất và hoàn tiền trên PostgreSQL dành riêng cho test, dùng lệnh
+
+```bash
+./mvnw '-Dtest=Phase2CSecurityAcceptanceTest#integratedVerifiedHoldCheckoutWebhookCancellationAndRefundPreserveQuotaHistory' test
+```
