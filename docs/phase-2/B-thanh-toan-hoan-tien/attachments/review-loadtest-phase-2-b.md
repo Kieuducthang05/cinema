@@ -128,7 +128,7 @@ Khi chạy kiểm thử (bao gồm bộ script Postman hoặc các kịch bản 
 
 ## 2. Kế hoạch Trọng tâm Kiểm thử cho Phase 2/B
 
-Đối chiếu với kế hoạch nghiệm thu trong [05-kich-ban-kiem-thu.md](../../05-kich-ban-kiem-thu.md) (`BT-01`–`BT-09`, `IT-01`–`IT-03`) và các thành phần đã hoàn thiện trong [final_review-phase-2-b.md](final_review-phase-2-b.md), chiến lược kiểm thử của Phase 2/B được chia làm **2 tầng bổ trợ nhau**:
+Đối chiếu với kế hoạch nghiệm thu trong [05-kich-ban-kiem-thu.md](../../05-kich-ban-kiem-thu.md) (`BT-01`–`BT-09`, `IT-01`–`IT-03`) và các thành phần đã hoàn thiện trong [báo cáo triển khai B](review-impl-phase-2-b.md), chiến lược kiểm thử của Phase 2/B được chia làm **2 tầng bổ trợ nhau**:
 
 ### 2.1. Chiến lược Phân tầng Kiểm thử (Test Pyramid)
 

@@ -2,6 +2,8 @@
 
 Bắt đầu từ [quyết định chung cho A/C và B](07-quyet-dinh-chung-ac-b.md), sau đó xem [mục lục và cách triển khai](00-doc-truoc.md).
 
+[Kết quả kiểm thử và audit bản tích hợp ngày 12/12/2026](2026-12-12-audit.md).
+
 | Phần | Kế hoạch và tài liệu đã thực hiện |
 | --- | --- |
 | A | [Tối ưu đặt và xem ghế](A-toi-uu-ghe/README.md) |
