@@ -141,7 +141,27 @@ class BookingPersistenceTest {
 	}
 
 	@Test
-	void seatOfALapsedHoldIsFreeAndItsBookingIsDeletedWhenSomeoneElseBooksIt() {
+	void rebookingOneSeatAtExpiryReleasesAllSeatsAndPreservesOriginalPrices() {
+		Auditorium hall = auditorium();
+		UUID showtimeId = showtime(hall);
+		UUID a = hall.seats().get(0).id();
+		UUID b = hall.seats().get(1).id();
+		Instant created = now.truncatedTo(ChronoUnit.MICROS);
+		Booking original = bookings.book(customer(), showtimeId, List.of(a, b), created);
+		UUID nextCustomer = customer();
+		Instant expiry = original.expiresAt();
+
+		assertThatThrownBy(() -> bookings.book(nextCustomer, showtimeId, List.of(a), expiry.minus(1, ChronoUnit.MICROS)))
+			.isInstanceOf(SeatsTakenException.class);
+		bookings.book(nextCustomer, showtimeId, List.of(a), expiry);
+		bookings.book(customer(), showtimeId, List.of(b), expiry);
+		Booking history = repository.findById(original.id()).orElseThrow();
+		assertThat(history.status()).isEqualTo(BookingStatus.EXPIRED);
+		assertThat(history.seats()).containsExactlyInAnyOrderElementsOf(original.seats());
+	}
+
+	@Test
+	void seatOfALapsedHoldIsFreeAndItsBookingIsMarkedExpiredWhenSomeoneElseBooksIt() {
 		Auditorium hall = auditorium();
 		UUID showtimeId = showtime(hall);
 		UUID seatId = hall.seats().get(0).id();
