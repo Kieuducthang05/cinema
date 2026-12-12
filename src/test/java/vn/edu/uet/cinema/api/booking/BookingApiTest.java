@@ -185,6 +185,34 @@ class BookingApiTest {
 	}
 
 	@Test
+	void sameAuditoriumSeatCanBeHeldAndReleasedIndependentlyForTwoShowtimes() throws Exception {
+		Auditorium hall = auditorium();
+		UUID seat = hall.seats().getFirst().id();
+		UUID first = showtime(hall);
+		var earlier = showtimes.get(first);
+		UUID second = showtimes.create(earlier.movieId(), hall.id(), earlier.endsAt().plusSeconds(60), 80_000).id();
+		String alice = customer();
+		String bob = customer();
+		String firstBooking = hold(alice, first, seat);
+		String secondBooking = hold(bob, second, seat);
+
+		mvc.perform(delete("/api/bookings/" + firstBooking).header("Authorization", "Bearer " + alice))
+			.andExpect(status().isNoContent());
+		mvc.perform(get("/api/showtimes/" + first + "/seats"))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$[0].id").value(seat.toString()))
+			.andExpect(jsonPath("$[0].status").value("AVAILABLE"));
+		mvc.perform(get("/api/showtimes/" + second + "/seats"))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$[0].id").value(seat.toString()))
+			.andExpect(jsonPath("$[0].status").value("HELD"));
+		mvc.perform(get("/api/bookings/" + secondBooking).header("Authorization", "Bearer " + bob))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.status").value("PENDING"))
+			.andExpect(jsonPath("$.totalPrice").value(80_000));
+	}
+
+	@Test
 	void abandonedHoldKeepsHistoryAsCancelledAndItsSeatsAreFree() throws Exception {
 		Auditorium hall = auditorium();
 		UUID showtimeId = showtime(hall);
