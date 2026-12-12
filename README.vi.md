@@ -1,6 +1,6 @@
 <div align="center">
 
-**Pha 2 · phần C:** tạo Hold mới yêu cầu xác minh email; login, đặt vé và resend có rate limit, Hold thành công có quota. Xem [cấu hình và kiểm thử C](docs/phase-2/C-bao-mat/van-hanh-va-kiem-thu.md).
+Pha 2 đã tích hợp tối ưu truy vấn ghế, cache sơ đồ phòng, thanh toán qua cổng và giới hạn giữ ghế sau xác minh email. [Kết quả tích hợp](docs/phase-2/2026-12-11-ABC-tich-hop.md)
 
 # Cinema Booking API
 
@@ -8,9 +8,9 @@
 
 [![Tech stack](https://skillicons.dev/icons?i=java,spring,hibernate,postgres,maven,docker,githubactions)](#công-nghệ)
 
-[![CI](https://github.com/14m6d4/se-phase-01/actions/workflows/ci.yml/badge.svg)](https://github.com/14m6d4/se-phase-01/actions/workflows/ci.yml)
+[![CI](https://github.com/Kieuducthang05/cinema/actions/workflows/ci.yml/badge.svg)](https://github.com/Kieuducthang05/cinema/actions/workflows/ci.yml)
 [![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1-6BA539?logo=openapiinitiative&logoColor=white)](docs/openapi.json)
-[![Docker image on GHCR](https://img.shields.io/badge/image-ghcr.io-2496ED?logo=docker&logoColor=white)](https://github.com/14m6d4/se-phase-01/pkgs/container/se-phase-01)
+[![Docker image on GHCR](https://img.shields.io/badge/image-ghcr.io-2496ED?logo=docker&logoColor=white)](https://github.com/Kieuducthang05/cinema/pkgs/container/cinema)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 ![Java 21](https://img.shields.io/badge/Java-21-007396?logo=openjdk&logoColor=white)
 ![Spring Boot 4.1](https://img.shields.io/badge/Spring%20Boot-4.1-6DB33F?logo=springboot&logoColor=white)
@@ -22,7 +22,7 @@
 ![Testcontainers 2](https://img.shields.io/badge/Testcontainers-2-291A3F)
 ![k6](https://img.shields.io/badge/k6-load%20test-7D64FF?logo=k6&logoColor=white)
 
-Backend REST cho một chuỗi rạp chiếu phim. Admin quản lý danh mục rạp, phòng chiếu, phim và suất chiếu; khách hàng giữ ghế rồi thanh toán. Đây là đồ án phase 1 của học phần Kiến trúc phần mềm tại Trường Đại học Công nghệ, ĐHQGHN (UET).
+Backend REST cho một chuỗi rạp chiếu phim. Admin quản lý danh mục rạp, phòng chiếu, phim và suất chiếu; khách hàng giữ ghế rồi thanh toán. Đây là đồ án của học phần Kiến trúc phần mềm tại Trường Đại học Công nghệ, ĐHQGHN (UET).
 
 </div>
 
@@ -48,12 +48,12 @@ Backend REST cho một chuỗi rạp chiếu phim. Admin quản lý danh mục r
 **Quản lý danh mục (Admin)**
 - Rạp và phòng chiếu. Sơ đồ ghế của phòng chiếu được sinh ra từ kích thước phòng (tối đa 26 hàng), mỗi hàng là Standard, VIP hoặc Couple.
 - Phim và suất chiếu. Một suất chiếu kết thúc sau thời lượng phim cộng 15 phút dọn phòng, và hai suất chiếu trong cùng một phòng không được chồng giờ.
-- Hủy suất chiếu kèm lý do (hỏng thiết bị, mất điện, sự cố khẩn cấp, lý do khác). Một transaction hoàn tiền cho các đơn đã thanh toán và trả ghế của các đơn chưa thanh toán.
+- Khi hủy suất, hệ thống nhả ghế và tạo yêu cầu hoàn cho các giao dịch qua cổng đã thành công.
 
 **Đặt vé (khách hàng)**
 - Tự đăng ký tài khoản và đăng nhập bằng JWT.
 - Lọc suất chiếu theo ngày, rạp và phim; sơ đồ ghế hiển thị tình trạng và giá theo thời gian thực.
-- Mỗi đơn đặt vé có từ 1 đến 8 ghế, được giữ trong 10 phút để chờ thanh toán (thanh toán giả lập).
+- Khách đã xác minh email có thể giữ 1–8 ghế trong 10 phút. Checkout tạo một lần thử thanh toán. Cổng mặc định là bộ giả lập cục bộ.
 - Một unique constraint trong database ngăn một ghế bị bán hai lần, kể cả khi nhiều khách hàng tranh nhau cùng lúc.
 
 **Nền tảng**
@@ -73,7 +73,10 @@ erDiagram
     MOVIE ||--o{ SHOWTIME : "screened as"
     ACCOUNT ||--o{ BOOKING : places
     SHOWTIME ||--o{ BOOKING : "booked for"
-    BOOKING ||--|{ BOOKED_SEAT : "holds 1 to 8"
+    BOOKING ||--|{ BOOKING_ITEM : "preserves seat and price"
+    BOOKING ||--o{ BOOKED_SEAT : "occupies"
+    BOOKING ||--o{ PAYMENT_ATTEMPT : "tracks"
+    PAYMENT_ATTEMPT ||--o| REFUND_REQUEST : "may require"
     SEAT ||--o{ BOOKED_SEAT : "taken by"
 
     SEAT {
@@ -109,11 +112,11 @@ Ba quy tắc sau do chính database kiểm tra:
 ```mermaid
 stateDiagram-v2
     [*] --> Pending: POST /bookings (seats held 10 min)
-    Pending --> Confirmed: payment within hold
+    Pending --> Confirmed: verified payment while payable
     Pending --> Expired: hold lapses
-    Pending --> [*]: customer abandons (DELETE) or admin cancels the showtime
-    Expired --> [*]: deleted when its seats are booked or its customer books again
-    Confirmed --> Refunded: admin cancels the showtime
+    Pending --> Cancelled: customer abandons or admin cancels
+    Confirmed --> Cancelled: gateway booking on showtime cancellation
+    Confirmed --> Refunded: legacy simulated booking on cancellation
 ```
 
 Mỗi ghế đã đặt giữ nguyên giá tại thời điểm đặt, nên việc đổi giá về sau không ảnh hưởng tới nó:
@@ -124,7 +127,7 @@ Mỗi ghế đã đặt giữ nguyên giá tại thời điểm đặt, nên vi�
 | VIP | giá gốc + 20,000 VND |
 | Couple | 2 × giá gốc + 10,000 VND |
 
-Tại mỗi thời điểm, một khách hàng chỉ có một đơn Pending còn hiệu lực. Suất chiếu đã bắt đầu thì không đặt được nữa, và thanh toán lại một đơn đã Confirmed chỉ trả về đúng đơn đó, không thay đổi gì. [Hướng dẫn đặt vé](docs/booking-walkthrough.vi.md) chạy toàn bộ vòng đời này trên một service đang chạy.
+Mỗi khách có tối đa một Hold còn hiệu lực. Tạo checkout mới trả 201. Gọi lại và dùng cùng lần thanh toán trả 200. Đọc trạng thái đơn và giao dịch qua `GET /api/bookings/{id}/payment`. [Hướng dẫn đặt vé](docs/booking-walkthrough.vi.md)
 
 ## Kiến trúc
 
@@ -157,7 +160,7 @@ Các quyết định thiết kế:
 - Business layer không import code nào của Spring, JPA hay web. Layer này sở hữu các repository interface và persistence layer hiện thực chúng, nhờ vậy quy tắc nghiệp vụ có thể đọc và unit test độc lập ([ADR 0001](docs/adr/0001-framework-free-business-layer.vi.md)).
 - `ArchitectureTest` (ArchUnit) làm build thất bại khi một layer import package mà nó không được phép dùng.
 - Filter chain của Spring Security kiểm tra JWT trước khi request tới controller. Mọi quy tắc truy cập nằm trong `config/SecurityConfig.java`, controller không chứa code xác thực.
-- Database quyết định khi nhiều người tranh cùng một ghế. Các lượt đặt đồng thời race nhau ở lệnh insert vào `booked_seat`, bên thua nhận `409`, và ứng dụng không dùng lock nào. Một Hold đã hết hạn bị xóa vào lần tiếp theo có người đặt một trong các ghế của nó ([ADR 0004](docs/adr/0004-seat-contention-via-unique-constraint-and-lazy-holds.vi.md)).
+- Transaction giữ ghế lấy khóa chia sẻ trên suất chiếu và khóa độc quyền trên tài khoản. PostgreSQL kiểm tra các ghế được yêu cầu và áp dụng ràng buộc duy nhất trên `(showtime_id, seat_id)` khi ghi. Khi nhả ghế, hệ thống vẫn giữ lịch sử ghế và giá trong `booking_item`.
 
 Khi hai khách hàng cùng muốn một ghế, unique index quyết định ai được ghế:
 
@@ -169,9 +172,9 @@ sequenceDiagram
     participant DB as PostgreSQL
     A->>S: POST /bookings (Seat A2)
     B->>S: POST /bookings (Seat A2)
-    S->>DB: tx A: Showtime FOR SHARE, delete lapsed Holds on A2
-    S->>DB: tx B: Showtime FOR SHARE, delete lapsed Holds on A2
-    Note over DB: share locks don't block each other
+    S->>DB: tx A: Showtime FOR SHARE, own account FOR UPDATE
+    S->>DB: tx B: Showtime FOR SHARE, own account FOR UPDATE
+    Note over DB: expire lapsed holds and check A2 in each transaction
     S->>DB: tx A: insert Booking + booked_seat(A2)
     S->>DB: tx B: insert Booking + booked_seat(A2)
     Note over DB: tx B waits on UNIQUE(showtime_id, seat_id)
@@ -180,7 +183,7 @@ sequenceDiagram
     DB-->>S: tx B: unique violation, rolled back
     S->>DB: read occupied Seats
     S-->>B: 409 Problem Details, taken: [A2]
-    Note over S,DB: a deadlock between lapsed-Hold deletes<br/>is retried once, then gets a 409 asking to retry
+    Note over S,DB: a transaction that loses a deadlock<br/>is retried once, then gets a 409 asking to retry
 ```
 
 ## Yêu cầu của bài tập
@@ -214,8 +217,8 @@ sequenceDiagram
 Bạn cần Docker có Docker Compose.
 
 ```bash
-git clone https://github.com/14m6d4/se-phase-01.git
-cd se-phase-01
+git clone https://github.com/Kieuducthang05/cinema.git
+cd cinema
 cp .env.example .env          # đặt secret của bạn trong .env
 docker compose up --build
 ```
@@ -240,6 +243,8 @@ Base path: `/api`. Swagger UI và [`docs/openapi.json`](docs/openapi.json) có �
 |---|---|---|
 | **Auth** | `POST /auth/register` | Public |
 | | `POST /auth/login` | Public |
+| | `POST /auth/email-verification` | Công khai |
+| | `POST /me/email-verification/resend` | Khách hàng |
 | | `GET /me` | Đã đăng nhập |
 | **Cinemas** | `GET /cinemas`, `GET /cinemas/{id}` | Public |
 | | `POST /cinemas`, `PUT /cinemas/{id}`, `DELETE /cinemas/{id}` | Admin |
@@ -253,7 +258,8 @@ Base path: `/api`. Swagger UI và [`docs/openapi.json`](docs/openapi.json) có �
 | | `POST /showtimes/{id}/cancellation` | Admin |
 | **Bookings** | `GET /bookings`, `GET /bookings/{id}` | Khách hàng |
 | | `POST /bookings`, `DELETE /bookings/{id}` | Khách hàng |
-| | `POST /bookings/{id}/payment` | Khách hàng |
+| | `POST /bookings/{id}/payment`, `GET /bookings/{id}/payment` | Khách hàng |
+| | `POST /payments/webhook/{provider}` | Chữ ký của cổng |
 
 Đăng nhập trả về một bearer token có hiệu lực một giờ; gửi token qua header `Authorization: Bearer <token>`. Mọi lỗi đều có dạng `application/problem+json`:
 
@@ -264,6 +270,7 @@ Base path: `/api`. Swagger UI và [`docs/openapi.json`](docs/openapi.json) có �
 | `403` | Đã xác thực nhưng không có role cần thiết |
 | `404` | Không tìm thấy tài nguyên (kể cả đơn đặt vé của khách hàng khác) |
 | `409` | Vi phạm quy tắc nghiệp vụ, ví dụ ghế đã có người lấy, suất chiếu chồng giờ, Hold đã hết hạn |
+| `429` | Vượt giới hạn request hoặc quota giữ ghế. Xem header `Retry-After`. |
 
 Tiền là số nguyên tính bằng VND. Thời gian theo ISO-8601 có offset. Service chạy theo múi giờ `Asia/Ho_Chi_Minh`, và `?date=` lấy trọn ngày đó theo giờ Việt Nam.
 
@@ -282,7 +289,7 @@ Docker phải đang chạy, vì integration test khởi động một PostgreSQL
 
 ## Hiệu năng
 
-Capacity baseline hiện tại dùng [k6](https://k6.io/) v2.3.0 trên hai Kaggle CPU notebook công khai, chạy độc lập với nhau. Trong mỗi notebook, service, PostgreSQL và k6 dùng chung máy: k6 được ghim vào một CPU, service và PostgreSQL chạy trên CPU 1-3. [`docs/loadtest-baseline.vi.md`](docs/loadtest-baseline.vi.md) ghi lại snapshot mã nguồn, kết quả từng step, telemetry và phần so sánh. Tốc độ tính bằng it/s, tức số workflow hoàn tất mỗi giây; browse và book gửi hai HTTP request cho mỗi workflow.
+Capacity baseline của pha 1 dùng [k6](https://k6.io/) v2.3.0 trên hai Kaggle CPU notebook công khai, chạy độc lập với nhau. Trong mỗi notebook, service, PostgreSQL và k6 dùng chung máy: k6 được ghim vào một CPU, service và PostgreSQL chạy trên CPU 1-3. [`docs/loadtest-baseline.vi.md`](docs/loadtest-baseline.vi.md) ghi lại snapshot mã nguồn, kết quả từng step, telemetry và phần so sánh. Tốc độ tính bằng it/s, tức số workflow hoàn tất mỗi giây; browse và book gửi hai HTTP request cho mỗi workflow.
 
 ![Capacity baseline summary](docs/loadtest/summary.png)
 
@@ -303,11 +310,11 @@ Capacity baseline hiện tại dùng [k6](https://k6.io/) v2.3.0 trên hai Kaggl
 GitHub Actions ([`ci.yml`](.github/workflows/ci.yml)) chạy với mỗi pull request và mỗi lần push lên `main`. Thay đổi chỉ chạm vào `docs/`, file Markdown hoặc `LICENSE` thì CI bỏ qua.
 
 1. Job `verify` chạy test của các helper load test và `./mvnw verify`.
-2. Khi push lên `main`, job `image` build Docker image rồi push lên `ghcr.io/14m6d4/se-phase-01`, gắn tag `latest` và commit SHA.
+2. Khi push lên `main`, job `image` build Docker image rồi push lên `ghcr.io/kieuducthang05/cinema`, gắn tag `latest` và commit SHA.
 
 ## Vấn đề đã biết
 
-Phase 1 cố ý chưa làm những việc dưới đây; phase 2 sẽ chạy lại [load test](docs/loadtest-baseline.vi.md) để đo tác động của từng thay đổi.
+Bảng dưới ghi nhận các vấn đề tại thời điểm kết thúc pha 1. Tiến độ triển khai và nghiệm thu từng thay đổi pha 2 nằm trong [bảng theo dõi](docs/phase-2/04-theo-doi-nghiem-thu.md).
 
 | Vấn đề | Mức độ | Tác động | Hướng xử lý ở phase 2 |
 |---|---|---|---|

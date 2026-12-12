@@ -1,6 +1,6 @@
 <div align="center">
 
-**Phase 2 · security C:** new holds require verified email. Login, booking and resend have request limits; successful holds also have a rolling quota. See the [configuration and test guide (Vietnamese)](docs/phase-2/C-bao-mat/van-hanh-va-kiem-thu.md).
+Phase 2 integrates seat lookup and layout caching, gateway checkout and refunds, and verified, rate-limited holds. [Integration results](docs/phase-2/2026-12-11-ABC-tich-hop.md)
 
 # Cinema Booking API
 
@@ -8,9 +8,9 @@ English | [Tiếng Việt](README.vi.md)
 
 [![Tech stack](https://skillicons.dev/icons?i=java,spring,hibernate,postgres,maven,docker,githubactions)](#tech-stack)
 
-[![CI](https://github.com/14m6d4/se-phase-01/actions/workflows/ci.yml/badge.svg)](https://github.com/14m6d4/se-phase-01/actions/workflows/ci.yml)
+[![CI](https://github.com/Kieuducthang05/cinema/actions/workflows/ci.yml/badge.svg)](https://github.com/Kieuducthang05/cinema/actions/workflows/ci.yml)
 [![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1-6BA539?logo=openapiinitiative&logoColor=white)](docs/openapi.json)
-[![Docker image on GHCR](https://img.shields.io/badge/image-ghcr.io-2496ED?logo=docker&logoColor=white)](https://github.com/14m6d4/se-phase-01/pkgs/container/se-phase-01)
+[![Docker image on GHCR](https://img.shields.io/badge/image-ghcr.io-2496ED?logo=docker&logoColor=white)](https://github.com/Kieuducthang05/cinema/pkgs/container/cinema)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 ![Java 21](https://img.shields.io/badge/Java-21-007396?logo=openjdk&logoColor=white)
 ![Spring Boot 4.1](https://img.shields.io/badge/Spring%20Boot-4.1-6DB33F?logo=springboot&logoColor=white)
@@ -22,7 +22,7 @@ English | [Tiếng Việt](README.vi.md)
 ![Testcontainers 2](https://img.shields.io/badge/Testcontainers-2-291A3F)
 ![k6](https://img.shields.io/badge/k6-load%20test-7D64FF?logo=k6&logoColor=white)
 
-A REST backend for a cinema chain. Admins run the catalogue of cinemas, auditoriums, movies and showtimes; customers hold seats and pay for them. It is the phase 1 project of the Software Architecture course at VNU University of Engineering and Technology (UET).
+A REST backend for a cinema chain. Admins run the catalogue of cinemas, auditoriums, movies and showtimes; customers hold seats and pay for them. It is a project of the Software Architecture course at VNU University of Engineering and Technology (UET).
 
 </div>
 
@@ -48,12 +48,12 @@ A REST backend for a cinema chain. Admins run the catalogue of cinemas, auditori
 **Catalogue management (Admin)**
 - Cinemas and auditoriums. An auditorium's seat layout is generated from its size (up to 26 rows), and each row is Standard, VIP or Couple.
 - Movies and showtimes. A showtime ends after the movie's length plus 15 minutes of cleaning, and two showtimes in the same auditorium can't overlap.
-- Showtime cancellation with a reason (equipment failure, power outage, emergency, other). One transaction refunds the paid bookings and releases the unpaid ones.
+- Cancelling a showtime releases its seats and queues refunds for successful gateway payments.
 
 **Booking (Customer)**
 - Self-registration and JWT login.
 - Showtimes filtered by date, cinema and movie, and a live seat map with availability and prices.
-- 1 to 8 seats per booking, held for 10 minutes until payment (simulated).
+- Verified customers can hold 1 to 8 seats for 10 minutes. Checkout creates a payment attempt. The default provider is a local simulator.
 - A database unique constraint stops a seat from being sold twice, including when many customers race for it.
 
 **Platform**
@@ -73,7 +73,10 @@ erDiagram
     MOVIE ||--o{ SHOWTIME : "screened as"
     ACCOUNT ||--o{ BOOKING : places
     SHOWTIME ||--o{ BOOKING : "booked for"
-    BOOKING ||--|{ BOOKED_SEAT : "holds 1 to 8"
+    BOOKING ||--|{ BOOKING_ITEM : "preserves seat and price"
+    BOOKING ||--o{ BOOKED_SEAT : "occupies"
+    BOOKING ||--o{ PAYMENT_ATTEMPT : "tracks"
+    PAYMENT_ATTEMPT ||--o| REFUND_REQUEST : "may require"
     SEAT ||--o{ BOOKED_SEAT : "taken by"
 
     SEAT {
@@ -109,11 +112,11 @@ The database enforces three rules on its own:
 ```mermaid
 stateDiagram-v2
     [*] --> Pending: POST /bookings (seats held 10 min)
-    Pending --> Confirmed: payment within hold
+    Pending --> Confirmed: verified payment while payable
     Pending --> Expired: hold lapses
-    Pending --> [*]: customer abandons (DELETE) or admin cancels the showtime
-    Expired --> [*]: deleted when its seats are booked or its customer books again
-    Confirmed --> Refunded: admin cancels the showtime
+    Pending --> Cancelled: customer abandons or admin cancels
+    Confirmed --> Cancelled: gateway booking on showtime cancellation
+    Confirmed --> Refunded: legacy simulated booking on cancellation
 ```
 
 Each booked seat keeps the price it had when the booking was made, so later price changes don't affect it:
@@ -124,7 +127,7 @@ Each booked seat keeps the price it had when the booking was made, so later pric
 | VIP | base price + 20,000 VND |
 | Couple | 2 × base price + 10,000 VND |
 
-A customer can have only one live pending booking at a time, a showtime can't be booked once it has started, and paying a confirmed booking again returns it unchanged. The [booking walkthrough](docs/booking-walkthrough.md) runs the whole lifecycle on a live service.
+Each customer may have one live hold. A new checkout returns 201. A retry reusing an existing attempt returns 200. Read booking and payment status with `GET /api/bookings/{id}/payment`. [Booking walkthrough](docs/booking-walkthrough.md)
 
 ## Architecture
 
@@ -157,7 +160,7 @@ Design decisions:
 - The business layer imports no Spring, JPA or web code. It owns the repository interfaces and the persistence layer implements them, so business rules can be read and unit tested on their own ([ADR 0001](docs/adr/0001-framework-free-business-layer.md)).
 - `ArchitectureTest` (ArchUnit) fails the build when a layer imports a package it is not allowed to.
 - Spring Security's filter chain validates the JWT before any controller runs. Every access rule is in `config/SecurityConfig.java`, and controllers have no auth code.
-- The database settles seat contention. Concurrent bookings race on the `booked_seat` insert, the loser gets a `409`, and there are no application locks. A lapsed hold is deleted the next time someone books one of its seats ([ADR 0004](docs/adr/0004-seat-contention-via-unique-constraint-and-lazy-holds.md)).
+- A hold takes a shared row lock on the showtime and an exclusive row lock on the customer account. PostgreSQL checks the requested seats and enforces uniqueness on `(showtime_id, seat_id)` at insert. Releasing occupancy retains the seat and price history in `booking_item`.
 
 When two Customers want the same Seat, the unique index decides who gets it:
 
@@ -169,9 +172,9 @@ sequenceDiagram
     participant DB as PostgreSQL
     A->>S: POST /bookings (Seat A2)
     B->>S: POST /bookings (Seat A2)
-    S->>DB: tx A: Showtime FOR SHARE, delete lapsed Holds on A2
-    S->>DB: tx B: Showtime FOR SHARE, delete lapsed Holds on A2
-    Note over DB: share locks don't block each other
+    S->>DB: tx A: Showtime FOR SHARE, own account FOR UPDATE
+    S->>DB: tx B: Showtime FOR SHARE, own account FOR UPDATE
+    Note over DB: expire lapsed holds and check A2 in each transaction
     S->>DB: tx A: insert Booking + booked_seat(A2)
     S->>DB: tx B: insert Booking + booked_seat(A2)
     Note over DB: tx B waits on UNIQUE(showtime_id, seat_id)
@@ -180,7 +183,7 @@ sequenceDiagram
     DB-->>S: tx B: unique violation, rolled back
     S->>DB: read occupied Seats
     S-->>B: 409 Problem Details, taken: [A2]
-    Note over S,DB: a deadlock between lapsed-Hold deletes<br/>is retried once, then gets a 409 asking to retry
+    Note over S,DB: a transaction that loses a deadlock<br/>is retried once, then gets a 409 asking to retry
 ```
 
 ## Assignment requirements
@@ -214,8 +217,8 @@ sequenceDiagram
 You need Docker with Docker Compose.
 
 ```bash
-git clone https://github.com/14m6d4/se-phase-01.git
-cd se-phase-01
+git clone https://github.com/Kieuducthang05/cinema.git
+cd cinema
 cp .env.example .env          # set your own secrets in .env
 docker compose up --build
 ```
@@ -240,6 +243,8 @@ Base path: `/api`. Swagger UI and [`docs/openapi.json`](docs/openapi.json) have 
 |---|---|---|
 | **Auth** | `POST /auth/register` | Public |
 | | `POST /auth/login` | Public |
+| | `POST /auth/email-verification` | Public |
+| | `POST /me/email-verification/resend` | Customer |
 | | `GET /me` | Authenticated |
 | **Cinemas** | `GET /cinemas`, `GET /cinemas/{id}` | Public |
 | | `POST /cinemas`, `PUT /cinemas/{id}`, `DELETE /cinemas/{id}` | Admin |
@@ -253,7 +258,8 @@ Base path: `/api`. Swagger UI and [`docs/openapi.json`](docs/openapi.json) have 
 | | `POST /showtimes/{id}/cancellation` | Admin |
 | **Bookings** | `GET /bookings`, `GET /bookings/{id}` | Customer |
 | | `POST /bookings`, `DELETE /bookings/{id}` | Customer |
-| | `POST /bookings/{id}/payment` | Customer |
+| | `POST /bookings/{id}/payment`, `GET /bookings/{id}/payment` | Customer |
+| | `POST /payments/webhook/{provider}` | Provider signature |
 
 A login returns a bearer token valid for one hour; send it as `Authorization: Bearer <token>`. Every error is `application/problem+json`:
 
@@ -264,6 +270,7 @@ A login returns a bearer token valid for one hour; send it as `Authorization: Be
 | `403` | Authenticated but lacking the required role |
 | `404` | Resource not found (including another customer's booking) |
 | `409` | Business rule violation, e.g. seat already taken, overlapping showtime, hold expired |
+| `429` | Request limit or hold quota exceeded. See the `Retry-After` header. |
 
 Money is an integer amount in VND. Timestamps are ISO-8601 with an offset. The service runs on `Asia/Ho_Chi_Minh`, and `?date=` covers that calendar day in Vietnam time.
 
@@ -282,7 +289,7 @@ Docker must be running, because the integration tests start a real PostgreSQL th
 
 ## Performance
 
-The current capacity baseline uses [k6](https://k6.io/) v2.3.0 on two independent public Kaggle CPU notebooks. The service, PostgreSQL and k6 share each notebook, with k6 pinned to one CPU and the service plus PostgreSQL on CPUs 1-3. [`docs/loadtest-baseline.md`](docs/loadtest-baseline.md) records the source snapshot, stepped results, telemetry and comparison. Rates are in it/s, completed workflows per second; browse and book make two HTTP requests per workflow.
+The Phase 1 capacity baseline uses [k6](https://k6.io/) v2.3.0 on two independent public Kaggle CPU notebooks. The service, PostgreSQL and k6 share each notebook, with k6 pinned to one CPU and the service plus PostgreSQL on CPUs 1-3. [`docs/loadtest-baseline.md`](docs/loadtest-baseline.md) records the source snapshot, stepped results, telemetry and comparison. Rates are in it/s, completed workflows per second; browse and book make two HTTP requests per workflow.
 
 ![Capacity baseline summary](docs/loadtest/summary.png)
 
@@ -303,11 +310,11 @@ These are the highest configured steps that held under the baseline rules. They 
 GitHub Actions ([`ci.yml`](.github/workflows/ci.yml)) runs on pull requests and on pushes to `main`. A change that touches only `docs/`, Markdown files or `LICENSE` skips it.
 
 1. The `verify` job runs the load-test helper checks and `./mvnw verify`.
-2. On a push to `main`, the `image` job builds the Docker image and pushes it to `ghcr.io/14m6d4/se-phase-01`, tagged `latest` and with the commit SHA.
+2. On a push to `main`, the `image` job builds the Docker image and pushes it to `ghcr.io/kieuducthang05/cinema`, tagged `latest` and with the commit SHA.
 
 ## Known issues
 
-Phase 1 deliberately stops short of these; phase 2 reruns the [load test](docs/loadtest-baseline.md) to measure each change.
+The table records the Phase 1 baseline. For the implementation and acceptance status of each Phase 2 change, see the [acceptance tracker](docs/phase-2/04-theo-doi-nghiem-thu.md).
 
 | Issue | Severity | Impact | Phase 2 direction |
 |---|---|---|---|
