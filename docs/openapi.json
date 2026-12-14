@@ -30,7 +30,7 @@
     },
     {
       "name": "Payments",
-      "description": "Provider-signed payment webhook/IPN ingestion."
+      "description": "Provider-signed payment webhook ingestion."
     },
     {
       "name": "Auditoriums",
@@ -528,19 +528,19 @@
         "tags": [
           "Payments"
         ],
-        "summary": "Receive payment provider webhook/IPN",
-        "description": "Public endpoint authenticated by provider signature (never JWT). Verifies signature against raw request body, deduplicates by (provider, eventId), and applies idempotent state transitions or creates a full refund request on late payments. Invalid signature returns 401; malformed payload returns 400; unknown provider returns 404.",
+        "summary": "Receive payment provider webhook",
+        "description": "SePay API v2 or fake provider. Authenticated by provider signature (never JWT). Verifies signature against raw request body, deduplicates by (provider, eventId), and applies idempotent state transitions or creates a full refund request on late payments. Invalid signature returns 401; malformed payload returns 400; unknown provider returns 404. SePay verification failures upstream return 502.",
         "operationId": "receive",
         "parameters": [
           {
             "name": "provider",
             "in": "path",
-            "description": "Provider code (for example fake or sepay).",
+            "description": "Provider code (sepay or fake).",
             "required": true,
             "schema": {
               "type": "string"
             },
-            "example": "fake"
+            "example": "sepay"
           }
         ],
         "requestBody": {
@@ -573,6 +573,9 @@
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
+          },
+          "502": {
+            "$ref": "#/components/responses/BadGateway"
           }
         }
       }
@@ -1576,6 +1579,57 @@
           }
         ]
       }
+    },
+    "/api/bookings/{id}/payment/qr": {
+      "get": {
+        "tags": [
+          "Bookings"
+        ],
+        "summary": "Read the QR image for my active checkout",
+        "description": "Returns the original provider PNG to the owner of a pending, unexpired hold. A closed checkout, missing image or another customer's booking returns 404.",
+        "operationId": "qr",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sandbox payment QR",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -1918,6 +1972,9 @@
             ],
             "format": "uuid",
             "description": "Matched booking ID, if found."
+          },
+          "success": {
+            "type": "boolean"
           }
         }
       },
@@ -2211,8 +2268,8 @@
               "string",
               "null"
             ],
-            "description": "Hosted checkout URL, nullable when not yet issued or failed.",
-            "example": "http://localhost:8080/fake-checkout/CIN-660e8400-e29b-41d4-a716-446655440001"
+            "description": "Checkout URL. The local QR endpoint requires the booking owner’s bearer token.",
+            "example": "http://localhost:8080/api/bookings/550e8400-e29b-41d4-a716-446655440030/payment/qr"
           },
           "refund": {
             "type": "null",
@@ -2935,6 +2992,27 @@
                   "title": "Conflict",
                   "status": 409,
                   "detail": "Showtime has Bookings"
+                }
+              }
+            }
+          }
+        }
+      },
+      "BadGateway": {
+        "description": "The payment could not be verified with the provider.",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/ValidationProblem"
+            },
+            "examples": {
+              "unverified": {
+                "summary": "Provider unavailable",
+                "value": {
+                  "type": "about:blank",
+                  "title": "Bad Gateway",
+                  "status": 502,
+                  "detail": "No verified SePay response"
                 }
               }
             }

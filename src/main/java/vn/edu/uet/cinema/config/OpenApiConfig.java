@@ -68,7 +68,8 @@ public class OpenApiConfig {
 		Map.entry("GET /api/bookings/{id}", Set.of("400", "401", "403", "404")),
 		Map.entry("POST /api/bookings/{id}/payment", Set.of("400", "401", "403", "404", "409")),
 		Map.entry("GET /api/bookings/{id}/payment", Set.of("400", "401", "403", "404")),
-		Map.entry("POST /api/payments/webhook/{provider}", Set.of("400", "401", "404")),
+		Map.entry("GET /api/bookings/{id}/payment/qr", Set.of("400", "401", "403", "404")),
+		Map.entry("POST /api/payments/webhook/{provider}", Set.of("400", "401", "404", "502")),
 		Map.entry("DELETE /api/bookings/{id}", Set.of("400", "401", "403", "404", "409")));
 
 	@Bean
@@ -164,6 +165,8 @@ public class OpenApiConfig {
         components.addResponses("RateLimited",limited);
         components.addResponses("SecurityUnavailable",problemResponse("Security store unavailable; requests fail closed.",Map.of("unavailable",example("Store unavailable",503,"Security counter store is unavailable",Map.of("code","SECURITY_STORE_UNAVAILABLE")))));
 
+		components.addResponses("BadGateway", problemResponse("The payment could not be verified with the provider.",
+			Map.of("unverified", example("Provider unavailable", 502, "No verified SePay response"))));
 		components.addResponses("BadRequest", problemResponse("Invalid body, parameter, or business-rule input.",
 			Map.ofEntries(
 				Map.entry("fieldValidation", validationExample("Bean validation", "Request validation failed.",
@@ -257,6 +260,7 @@ public class OpenApiConfig {
 			case 403 -> "Forbidden";
 			case 404 -> "Not Found";
 			case 409 -> "Conflict";
+			case 502 -> "Bad Gateway";
             case 429 -> "Too Many Requests";
             case 503 -> "Service Unavailable";
 			default -> "Error";
@@ -298,6 +302,7 @@ public class OpenApiConfig {
 						case "403" -> "Forbidden";
 						case "404" -> "NotFound";
 						case "409" -> "Conflict";
+						case "502" -> "BadGateway";
                         case "429" -> "RateLimited";
                         case "503" -> "SecurityUnavailable";
 						default -> throw new IllegalArgumentException("Unsupported documented status " + status);

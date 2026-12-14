@@ -95,7 +95,8 @@ class OpenApiContractTest {
 		Map.entry("GET /api/bookings/{id}", Set.of("400", "401", "403", "404")),
 		Map.entry("POST /api/bookings/{id}/payment", Set.of("400", "401", "403", "404", "409")),
 		Map.entry("GET /api/bookings/{id}/payment", Set.of("400", "401", "403", "404")),
-		Map.entry("POST /api/payments/webhook/{provider}", Set.of("400", "401", "404")),
+		Map.entry("GET /api/bookings/{id}/payment/qr", Set.of("400", "401", "403", "404")),
+		Map.entry("POST /api/payments/webhook/{provider}", Set.of("400", "401", "404", "502")),
 		Map.entry("DELETE /api/bookings/{id}", Set.of("400", "401", "403", "404", "409")));
 
 	@Autowired
@@ -155,9 +156,9 @@ class OpenApiContractTest {
 		Map<String, Object> validationProblem = map(schemas.get("ValidationProblem"));
 		Map<String, Object> properties = map(validationProblem.get("properties"));
 
-		assertThat(ERROR_MATRIX).hasSize(32);
+		assertThat(ERROR_MATRIX).hasSize(33);
 		assertThat(paths.values().stream().map(OpenApiContractTest::map).mapToInt(path -> (int) path.keySet().stream()
-			.filter(Set.of("get", "post", "put", "delete")::contains).count()).sum()).isEqualTo(32);
+			.filter(Set.of("get", "post", "put", "delete")::contains).count()).sum()).isEqualTo(33);
 		assertThat(api.get("security")).isNull();
 		assertThat(properties).containsKeys("type", "title", "status", "detail", "instance", "errors", "seatIds");
 		assertThat(new HashSet<>((List<?>) validationProblem.get("required")))
@@ -178,17 +179,18 @@ class OpenApiContractTest {
 				tags.add(tag.toString());
 			}
 			Map<String, Object> operationResponses = map(operation.get("responses"));
-			Set<String> actualErrors = operationResponses.keySet().stream().filter(code -> code.startsWith("4"))
+			Set<String> actualErrors = operationResponses.keySet().stream()
+				.filter(code -> code.startsWith("4") || code.startsWith("5"))
 				.collect(java.util.stream.Collectors.toSet());
-			assertThat(actualErrors).as(expected.getKey()).isEqualTo(expected.getValue());
+			var expectedErrors = new HashSet<>(expected.getValue());
+			if (expectedErrors.contains("429")) expectedErrors.add("503");
+			assertThat(actualErrors).as(expected.getKey()).isEqualTo(expectedErrors);
 			Set<String> expectedSuccess = MULTI_SUCCESS_RESPONSES.getOrDefault(expected.getKey(),
 				Set.of(SUCCESS_RESPONSES.getOrDefault(expected.getKey(), "200")));
 			assertThat(operationResponses.keySet().stream().filter(code -> code.startsWith("2"))
 				.collect(java.util.stream.Collectors.toSet())).as(expected.getKey())
 				.isEqualTo(expectedSuccess);
-			if(expected.getValue().contains("429")) assertThat(operationResponses).containsKey("503");
-            else assertThat(operationResponses.keySet()).noneMatch(code -> code.startsWith("5"));
-			for (String code : expected.getValue()) {
+			for (String code : expectedErrors) {
 				Map<String, Object> response = resolveResponse(map(operationResponses.get(code)), responses);
 				Map<String, Object> content = map(response.get("content"));
 				assertThat(content).as(expected.getKey() + " " + code).containsKey(PROBLEM);
@@ -216,7 +218,7 @@ class OpenApiContractTest {
 				secured++;
 			}
 		}
-		assertThat(secured).isEqualTo(19);
+		assertThat(secured).isEqualTo(20);
 		assertThat(tags).containsExactlyInAnyOrder("Accounts", "Cinemas", "Auditoriums", "Movies", "Showtimes", "Bookings", "Payments");
 		assertSecurityProblemExamples(responses);
 

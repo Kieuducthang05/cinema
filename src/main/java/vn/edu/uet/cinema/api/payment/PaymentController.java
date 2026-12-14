@@ -9,8 +9,11 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.time.Clock;
+import java.time.Instant;
 import java.util.UUID;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -57,7 +60,7 @@ class PaymentController {
 			example = "550e8400-e29b-41d4-a716-446655440030") @PathVariable UUID id) {
 		PaymentSummary summary = payments.initiatePayment(customerId(jwt), id, clock::instant);
 		HttpStatus status = summary.created() ? HttpStatus.CREATED : HttpStatus.OK;
-		return ResponseEntity.status(status).body(PaymentResponse.from(summary));
+		return ResponseEntity.status(status).body(PaymentResponse.from(summary, clock.instant()));
 	}
 
 	@GetMapping("/api/bookings/{id}/payment")
@@ -69,7 +72,20 @@ class PaymentController {
 	PaymentResponse get(@AuthenticationPrincipal Jwt jwt,
 		@Parameter(description = "Booking UUID owned by the authenticated customer.",
 			example = "550e8400-e29b-41d4-a716-446655440030") @PathVariable UUID id) {
-		return PaymentResponse.from(payments.getPayment(customerId(jwt), id, clock.instant()));
+		Instant now = clock.instant();
+		return PaymentResponse.from(payments.getPayment(customerId(jwt), id, now), now);
+	}
+
+	@GetMapping(value = "/api/bookings/{id}/payment/qr", produces = MediaType.IMAGE_PNG_VALUE)
+	@Operation(summary = "Read the QR image for my active checkout",
+		description = "Returns the original provider PNG to the owner of a pending, unexpired hold. "
+			+ "A closed checkout, missing image or another customer's booking returns 404.")
+	@ApiResponse(responseCode = "200", description = "Sandbox payment QR",
+		content = @Content(mediaType = MediaType.IMAGE_PNG_VALUE, schema = @Schema(type = "string", format = "binary")))
+	@SecurityRequirement(name = OpenApiConfig.BEARER_AUTH)
+	ResponseEntity<byte[]> qr(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
+		return ResponseEntity.ok().cacheControl(CacheControl.noStore()).contentType(MediaType.IMAGE_PNG)
+			.body(payments.checkoutQr(customerId(jwt), id, clock.instant()));
 	}
 
 	private static UUID customerId(Jwt jwt) {
@@ -87,14 +103,14 @@ class PaymentController {
 		@Schema(description = "Payment attempt status.", example = "PENDING") PaymentStatus paymentStatus,
 		@Schema(description = "Server-calculated amount in integer VND.", example = "220000") long amount,
 		@Schema(description = "Currency code.", example = "VND") String currency,
-		@Schema(description = "Hosted checkout URL, nullable when not yet issued or failed.",
-			example = "http://localhost:8080/fake-checkout/CIN-660e8400-e29b-41d4-a716-446655440001",
+		@Schema(description = "Checkout URL. The local QR endpoint requires the booking owner’s bearer token.",
+			example = "http://localhost:8080/api/bookings/550e8400-e29b-41d4-a716-446655440030/payment/qr",
 			nullable = true) String checkoutUrl,
 		@Schema(description = "Refund summary if a refund has been requested; otherwise null.", nullable = true)
 		RefundSummaryResponse refund
 	) {
 
-		static PaymentResponse from(PaymentSummary summary) {
+		static PaymentResponse from(PaymentSummary summary, Instant now) {
 			PaymentAttempt attempt = summary.attempt();
 			return new PaymentResponse(
 				summary.bookingId(),
@@ -105,7 +121,7 @@ class PaymentController {
 				attempt.status(),
 				attempt.amount(),
 				attempt.currency(),
-				attempt.checkoutUrl(),
+				summary.activeCheckoutUrl(now),
 				RefundSummaryResponse.from(summary.refund()));
 		}
 	}

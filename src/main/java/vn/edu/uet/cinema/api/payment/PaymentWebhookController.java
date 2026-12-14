@@ -18,7 +18,7 @@ import vn.edu.uet.cinema.business.payment.RawWebhookRequest;
 import vn.edu.uet.cinema.business.payment.WebhookProcessingResult;
 
 @RestController
-@Tag(name = "Payments", description = "Provider-signed payment webhook/IPN ingestion.")
+@Tag(name = "Payments", description = "Provider-signed payment webhook ingestion.")
 class PaymentWebhookController {
 
 	private final PaymentService payments;
@@ -30,24 +30,25 @@ class PaymentWebhookController {
 	}
 
 	@PostMapping("/api/payments/webhook/{provider}")
-	@Operation(summary = "Receive payment provider webhook/IPN",
-		description = "Public endpoint authenticated by provider signature (never JWT). Verifies signature against raw "
+	@Operation(summary = "Receive payment provider webhook",
+		description = "SePay API v2 or fake provider. Authenticated by provider signature (never JWT). Verifies signature against raw "
 			+ "request body, deduplicates by (provider, eventId), and applies idempotent state transitions or creates "
 			+ "a full refund request on late payments. Invalid signature returns 401; malformed payload returns 400; "
-			+ "unknown provider returns 404.")
+			+ "unknown provider returns 404. SePay verification failures upstream return 502.")
 	WebhookAckResponse receive(
-		@Parameter(description = "Provider code (for example fake or sepay).", example = "fake")
+		@Parameter(description = "Provider code (sepay or fake).", example = "sepay")
 		@PathVariable String provider,
 		@RequestBody byte[] rawBody,
 		@RequestHeader Map<String, String> headers
 	) {
 		WebhookProcessingResult result = payments.handleWebhook(
 			provider, new RawWebhookRequest(provider, rawBody, headers), clock::instant);
-		return new WebhookAckResponse(result.provider(), result.eventId(), result.outcome(),
+		return new WebhookAckResponse(true, result.provider(), result.eventId(), result.outcome(),
 			result.paymentAttemptId(), result.bookingId());
 	}
 
 	record WebhookAckResponse(
+		boolean success,
 		@Schema(description = "Provider code.", example = "fake") String provider,
 		@Schema(description = "Provider event identifier.", example = "evt_001") String eventId,
 		@Schema(description = "Inbox processing outcome.", example = "APPLIED") PaymentEventOutcome outcome,
