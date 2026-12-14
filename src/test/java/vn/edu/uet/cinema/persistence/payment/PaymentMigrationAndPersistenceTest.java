@@ -158,6 +158,12 @@ class PaymentMigrationAndPersistenceTest {
 			assertThat(jdbc.queryForMap("SELECT status, merchant_reference FROM " + schema + ".payment_attempt WHERE id = ?",
 				legacyAttempt)).containsEntry("status", "UNKNOWN").containsEntry("merchant_reference", "legacy-ref");
 
+			Flyway.configure().dataSource(dataSource).schemas(schema).target("15").load().migrate();
+			assertThat(jdbc.queryForMap("SELECT status, merchant_reference, checkout_va, checkout_qr FROM "
+				+ schema + ".payment_attempt WHERE id = ?", legacyAttempt))
+				.containsEntry("status", "UNKNOWN").containsEntry("merchant_reference", "legacy-ref")
+				.containsEntry("checkout_va", null).containsEntry("checkout_qr", null);
+
 		} finally {
 			jdbc.execute("DROP SCHEMA IF EXISTS " + schema + " CASCADE");
 		}
