@@ -1,5 +1,7 @@
 # B · Thanh toán và hoàn tiền thực
 
+[Cách chạy SePay API v2 tại localhost](../sepay-local.vi.md) · [Kiểm thử 14/12/2026](../2026-12-14-sepay.vi.md). BT-09 đã có bằng chứng thanh toán, đối soát và hoàn tiền trên Sandbox. Chờ duyệt kết quả.
+
 Đọc [quyết định chung cho A/C và B](../07-quyet-dinh-chung-ac-b.md) trước khi triển khai. Tài liệu chốt trạng thái, thời hạn Hold, transaction, hợp đồng API và phần việc B1–B5. Kết quả thực hiện lưu ngay trong thư mục hiện tại.
 
 | Tệp | Cách dùng |

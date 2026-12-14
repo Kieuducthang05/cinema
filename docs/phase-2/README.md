@@ -1,5 +1,7 @@
 # Tài liệu triển khai và đánh giá pha 2
 
+[Cách chạy SePay API v2 tại localhost](sepay-local.vi.md) · [Kiểm thử 14/12/2026](2026-12-14-sepay.vi.md). BT-09 đã có bằng chứng thanh toán, đối soát và hoàn tiền trên Sandbox. Chờ duyệt kết quả.
+
 Bắt đầu từ [quyết định chung cho A/C và B](07-quyet-dinh-chung-ac-b.md), sau đó xem [mục lục và cách triển khai](00-doc-truoc.md).
 
 [Kết quả kiểm thử và audit bản tích hợp ngày 12/12/2026](2026-12-12-audit.md).

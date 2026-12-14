@@ -37,7 +37,7 @@ Service đọc cấu hình từ biến môi trường. Các secret không có gi
 
 Thiếu `JWT_SECRET` hoặc `ADMIN_PASSWORD` thì ứng dụng không khởi động. Thiếu `DB_PASSWORD` thì ứng dụng không kết nối được database. Docker Compose kiểm tra cả ba biến trước khi chạy bất cứ thứ gì.
 
-Cổng thanh toán mặc định là `fake`. Các tùy chọn Redis và SePay nằm trong [file cấu hình mẫu](../.env.example). Chạy hướng dẫn đặt vé cần hộp thư nhận được mã xác minh. Khi chạy ứng dụng trực tiếp trên máy, profile `dev-mail` gửi thư tới SMTP ở localhost:1025.
+Cổng thanh toán mặc định là `fake`. Các tùy chọn Redis và [SePay API v2 Sandbox](phase-2/sepay-local.vi.md) nằm trong [file cấu hình mẫu](../.env.example). Chạy hướng dẫn đặt vé cần hộp thư nhận được mã xác minh. Khi chạy ứng dụng trực tiếp trên máy, profile `dev-mail` gửi thư tới SMTP ở localhost:1025.
 
 ## Xác thực
 
@@ -67,7 +67,7 @@ Trong Swagger UI, gọi `POST /api/auth/login`, bấm **Authorize** và dán `ac
 │   │   │   ├── persistence/    # JPA entity, Spring Data repository, adapter
 │   │   │   └── config/         # bảo mật, wiring bean, OpenAPI
 │   │   └── resources/
-│   │       └── db/migration/   # Flyway migration V1 đến V14
+│   │       └── db/migration/   # Flyway migration V1 đến V15
 │   └── test/                   # unit, integration, architecture và contract test
 ├── loadtest/                   # k6 scenario, dữ liệu seed, Kaggle notebook
 ├── docs/                       # đặc tả OpenAPI, ADR, walkthrough, load-test baseline

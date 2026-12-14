@@ -4,6 +4,8 @@ Phase 2 integrates seat lookup and layout caching, gateway checkout and refunds,
 
 # Cinema Booking API
 
+[SePay API v2 Sandbox on localhost](docs/phase-2/sepay-local.vi.md) · [Sandbox test results](docs/phase-2/2026-12-14-sepay.vi.md)
+
 English | [Tiếng Việt](README.vi.md)
 
 [![Tech stack](https://skillicons.dev/icons?i=java,spring,hibernate,postgres,maven,docker,githubactions)](#tech-stack)
@@ -259,7 +261,8 @@ Base path: `/api`. Swagger UI and [`docs/openapi.json`](docs/openapi.json) have 
 | **Bookings** | `GET /bookings`, `GET /bookings/{id}` | Customer |
 | | `POST /bookings`, `DELETE /bookings/{id}` | Customer |
 | | `POST /bookings/{id}/payment`, `GET /bookings/{id}/payment` | Customer |
-| | `POST /payments/webhook/{provider}` | Provider signature |
+| | `GET /bookings/{id}/payment/qr` | Customer · PNG |
+| | `POST /payments/webhook/{provider}` | SePay API v2 / fake · HMAC-SHA256 |
 
 A login returns a bearer token valid for one hour; send it as `Authorization: Bearer <token>`. Every error is `application/problem+json`:
 
@@ -319,7 +322,6 @@ The table records the Phase 1 baseline. For the implementation and acceptance st
 | Issue | Severity | Impact | Phase 2 direction |
 |---|---|---|---|
 | Seat hoarding | High | Many free accounts can together keep a Showtime's Seats held without paying | Rate-limit holds, verify email before booking |
-| Simulated payment | High | No gateway: payments can't fail and refunds move no money | Integrate a payment gateway; make charges and refunds idempotent |
 | Tokens can't be revoked | High | A leaked token works for its full hour; no logout | Short-lived access tokens plus revocable refresh tokens |
 | No rate limiting | High | Login can be brute-forced and endpoints flooded | Per-IP and per-account limits |
 | One Admin | Medium | The Admin comes from env vars; no audit; rotating the password needs a restart | Admin management and an audit log |

@@ -17,6 +17,13 @@ services:
       interval: 5s
       retries: 10
 
+  mailpit:
+    image: axllent/mailpit:v1.21
+    profiles: ["dev-mail"]
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+
   redis:
     image: redis:7-alpine
     profiles: ["redis"]
@@ -29,7 +36,7 @@ services:
 
   app:
     build: .
-    image: ghcr.io/14m6d4/se-phase-01:latest
+    image: cinema-local:phase2
     environment:
       DB_URL: jdbc:postgresql://db:5432/cinema
       DB_USERNAME: cinema
@@ -39,9 +46,16 @@ services:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD in .env}
       PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-fake}
       FAKE_PAYMENT_WEBHOOK_SECRET: ${FAKE_PAYMENT_WEBHOOK_SECRET:-local-dev-fake-webhook-secret-32b}
-      SEPAY_SANDBOX_BASE_URL: ${SEPAY_SANDBOX_BASE_URL:-https://pay-sandbox.sepay.vn}
-      SEPAY_MERCHANT_ID: ${SEPAY_MERCHANT_ID:-}
-      SEPAY_SECRET_KEY: ${SEPAY_SECRET_KEY:-}
+      SEPAY_SANDBOX_API_TOKEN:
+      SEPAY_SANDBOX_BANK_ACCOUNT_ID:
+      SEPAY_SANDBOX_WEBHOOK_SECRET:
+      PAYMENT_RECONCILE_STALE_AFTER:
+      PAYMENT_RECONCILE_INTERVAL:
+      PAYMENT_WORKERS_ENABLED:
+      REFUND_LEASE_DURATION:
+      REFUND_MAX_ATTEMPTS:
+      REFUND_BASE_BACKOFF:
+      REFUND_WORKER_INTERVAL:
       PAYMENT_REDIS_ENABLED: ${PAYMENT_REDIS_ENABLED:-false}
       REDIS_HOST: ${REDIS_HOST:-redis}
       REDIS_PORT: ${REDIS_PORT:-6379}

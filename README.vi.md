@@ -4,6 +4,8 @@ Pha 2 đã tích hợp tối ưu truy vấn ghế, cache sơ đồ phòng, thanh
 
 # Cinema Booking API
 
+[SePay API v2 Sandbox trên localhost](docs/phase-2/sepay-local.vi.md) · [Kết quả kiểm thử ngày 14/12](docs/phase-2/2026-12-14-sepay.vi.md)
+
 [English](README.md) | Tiếng Việt
 
 [![Tech stack](https://skillicons.dev/icons?i=java,spring,hibernate,postgres,maven,docker,githubactions)](#công-nghệ)
@@ -259,7 +261,8 @@ Base path: `/api`. Swagger UI và [`docs/openapi.json`](docs/openapi.json) có �
 | **Bookings** | `GET /bookings`, `GET /bookings/{id}` | Khách hàng |
 | | `POST /bookings`, `DELETE /bookings/{id}` | Khách hàng |
 | | `POST /bookings/{id}/payment`, `GET /bookings/{id}/payment` | Khách hàng |
-| | `POST /payments/webhook/{provider}` | Chữ ký của cổng |
+| | `GET /bookings/{id}/payment/qr` | Khách hàng · PNG |
+| | `POST /payments/webhook/{provider}` | SePay API v2 / fake · HMAC-SHA256 |
 
 Đăng nhập trả về một bearer token có hiệu lực một giờ; gửi token qua header `Authorization: Bearer <token>`. Mọi lỗi đều có dạng `application/problem+json`:
 
@@ -319,7 +322,6 @@ Bảng dưới ghi nhận các vấn đề tại thời điểm kết thúc pha 
 | Vấn đề | Mức độ | Tác động | Hướng xử lý ở phase 2 |
 |---|---|---|---|
 | Giữ ghế mà không mua | Cao | Nhiều tài khoản miễn phí có thể cùng nhau giữ ghế của một suất chiếu mà không thanh toán | Giới hạn số lần giữ ghế, xác minh email trước khi đặt vé |
-| Thanh toán giả lập | Cao | Chưa có cổng thanh toán: thanh toán không thể thất bại và hoàn tiền không chuyển tiền thật | Tích hợp cổng thanh toán; thu tiền và hoàn tiền phải idempotent |
 | Không thu hồi được token | Cao | Token bị lộ vẫn dùng được hết một giờ; không có logout | Access token thời hạn ngắn kèm refresh token thu hồi được |
 | Không có rate limit | Cao | Mật khẩu có thể bị brute-force và các endpoint có thể bị làm ngập | Giới hạn theo IP và theo tài khoản |
 | Chỉ có một Admin | Trung bình | Admin lấy từ biến môi trường; không có audit; đổi mật khẩu phải khởi động lại | Quản lý Admin và audit log |

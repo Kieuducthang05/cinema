@@ -2,7 +2,7 @@
 
 > **Dự án:** Cinema Booking API (`vn.edu.uet.cinema`)
 > **Mốc:** Phase 2 – Nhánh B1 (`B-thanh-toan-hoan-tien`)
-> **Trạng thái:** Hoàn thành đặc tả hợp đồng & `FakePaymentAdapter`; `SePayPaymentAdapter` (Sandbox tùy chọn) dự kiến hoàn thiện ở B5.
+> Áp dụng cho cổng giả và [SePay API v2 Sandbox](../../sepay-local.vi.md) từ ngày 14/12/2026.
 
 ---
 
@@ -11,10 +11,7 @@
 1. **`FakePaymentAdapter` (Mặc định – Bắt buộc, `app.payment.provider=fake`):**
    - Cài đặt xác định (deterministic) trong bộ nhớ, không gọi mạng thật, hỗ trợ đầy đủ 5 thao tác của `PaymentGateway`, chữ ký webhook `HMAC-SHA256` trên raw body, và tiêm lỗi (`TIMEOUT_AFTER_PROVIDER_ACCEPTED`, `TERMINAL_REJECT`, `TIMEOUT_AFTER_PROVIDER_REFUNDED`, `RETRYABLE_ERROR`, `TERMINAL_ERROR`).
    - Phục vụ demo cục bộ và toàn bộ bộ test tự động `BT-01`–`BT-08` trong CI.
-2. **`SePayPaymentAdapter` (Tùy chọn mở rộng ở B5, `app.payment.provider=sepay`):**
-   - Sử dụng **SePay Payment Gateway Sandbox** (`https://pay-sandbox.sepay.vn`) làm giải pháp demo khởi đầu nếu cần kiểm chứng hosted checkout và IPN thật mà không cần hồ sơ merchant doanh nghiệp.
-   - Yêu cầu `SEPAY_MERCHANT_ID` và `SEPAY_SECRET_KEY` qua biến môi trường; `PaymentConfig` fail-fast nếu cấu hình `provider=sepay` mà thiếu credentials.
-   - *Lưu ý phạm vi:* Nếu gói SePay Sandbox tại thời điểm chạy B5 chưa cung cấp API refund tự động tương ứng, phần hoàn tiền trên Sandbox được đối chiếu theo hợp đồng refund hoặc fallback mô phỏng trên cùng interface `PaymentGateway` và ghi rõ trong biên bản `BT-09`.
+2. **`SePayPaymentAdapter`** (`PAYMENT_PROVIDER=sepay`) dùng API v2 Sandbox, mỗi đơn một tài khoản ảo VietinBank. Đơn vị tiền là VND nguyên. Mã đơn gồm CIN và UUID viết hoa bỏ dấu gạch nối. Cinema lưu UUID đơn SePay trong `provider_reference` và UUID giao dịch thu trong `provider_transaction_id`. Xem [bằng chứng BT-09](../../2026-12-14-sepay.vi.md).
 
 ---
 
@@ -22,23 +19,25 @@
 
 Từ V14, `CREATED` là lần thanh toán đã lưu và chưa gửi. POST thử lại hoặc tác vụ đối soát nhận quyền gửi bằng một lần cập nhật nguyên tử sang `UNKNOWN`. Transaction này commit trước khi gọi cổng. Yêu cầu dùng lại attempt và merchant reference cũ. Hold hết hạn, đã hủy hoặc suất đã bắt đầu sẽ chặn mở checkout mới.
 
-Với lần gửi chưa rõ kết quả, hệ thống tra cứu cổng trước. Cổng fake hỗ trợ tạo lại cùng checkout theo merchant reference. Với SePay, phản hồi 404 khi tra cứu giữ trạng thái chưa rõ và hệ thống tiếp tục đối soát. Tự động gửi lại khi chưa rõ kết quả cần cam kết idempotency từ cổng. Khi nâng cấp, dừng các instance V13 trước migration. V14 chuyển các dòng `CREATED` cũ sang `UNKNOWN` vì V13 có thể đã gửi yêu cầu.
+Khi mất phản hồi tạo đơn, Cinema tìm theo mã đơn, tối đa 10 trang mới nhất, mỗi trang 100 đơn. Khi chỉ khôi phục được VA, bản ghi có thể thiếu ảnh QR. Nếu chưa tìm được, Cinema giữ trạng thái chưa rõ và không gửi lệnh tạo VA lần hai. Cổng fake có thể tạo lại checkout với cùng mã. Sau lỗi gửi hoàn, worker tra cứu bằng mã hoàn hoặc lọc theo UUID đơn. Chỉ gửi lại khi tra cứu cho thấy danh sách rỗng, luôn dùng khóa cũ. Khi đã có mã hoàn và SePay báo `pending`, worker chỉ tra cứu mã này, kể cả khi lượt tra cứu vượt `REFUND_MAX_ATTEMPTS` hoặc gặp lỗi kết nối tạm thời. Khoảng cách giữa hai lần tra cứu tăng dần tới tối đa 15 phút.
 
 ## 2. Hợp đồng Outbound Port (`PaymentGateway`)
 
 Đặt tại `vn.edu.uet.cinema.business.payment.PaymentGateway` (thuần Java, không phụ thuộc framework theo ADR 0001):
 
 
-| Method                                                                       | Đầu vào                                                                                                                                         | Đầu ra                                                                                                                                                            | Ý nghĩa nghiệp vụ                                                                                  |
-| ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `providerCode()`                                                             | —                                                                                                                                                 | `String` (`"fake"`, `"sepay"`)                                                                                                                                      | Định danh nhà cung cấp dùng cho định tuyến webhook và cột `provider`                         |
-| `createCheckout(command)`                                                    | `CreateCheckoutCommand` (`paymentAttemptId`, `merchantReference`, `amount` VND, `currency`, `description`, `returnUrl`, `webhookUrl`, `expiresAt`) | `CheckoutSession` (`provider`, `merchantReference`, `providerReference`, `checkoutUrl`, `checkoutExpiresAt`)                                                        | Tạo phiên thanh toán tại cổng **ngoài DB transaction**. Idempotent theo `merchantReference`      |
-| `queryPayment(merchantReference, providerReference)`                         | `merchantReference`, `providerReference`                                                                                                           | `ProviderPaymentStatus` (trạng thái chuẩn hóa, `providerTransactionId`, `amount`, `currency`, `providerPaidAt`, mã lỗi)                                       | Đối soát giao dịch `UNKNOWN` hoặc `PENDING` quá hạn                                             |
-| `verifyAndParseWebhook(request)`                                             | `RawWebhookRequest` (`provider`, `byte[] rawBody`, `Map<String, String> headers`)                                                                  | `VerifiedPaymentNotification` (`eventId`, `merchantReference`, `providerTransactionId`, `normalizedStatus`, `amount`, `currency`, `occurredAt`, `sanitizedPayload`) | Xác minh chữ ký trên raw body + headers; ném `InvalidWebhookSignatureException` nếu sai chữ ký |
-| `requestRefund(command)`                                                     | `RefundCommand` (`refundRequestId`, `idempotencyKey`, `merchantReference`, `providerTransactionId`, `amount`, `currency`, `reason`)                | `RefundGatewayResult` (`normalizedStatus`, `providerRefundId`, `retryable`, `errorCode`, `errorMessage`)                                                            | Gửi yêu cầu hoàn tiền toàn phần **ngoài DB transaction**, idempotent theo `idempotencyKey`     |
-| `queryRefund(refundIdempotencyKey, providerRefundId, providerTransactionId)` | `refundIdempotencyKey`, `providerRefundId`, `providerTransactionId`                                                                                | `RefundGatewayResult`                                                                                                                                               | Tra cứu kết quả hoàn tiền cũ trước khi retry khi gặp timeout                                  |
+| Phương thức | Kết quả |
+|---|---|
+| `providerCode()` | `fake` hoặc `sepay` |
+| `createCheckout(command)` | `CheckoutSession` gồm mã đơn, URL API PNG của chủ đơn và hạn thanh toán |
+| `queryPayment(merchantReference, providerReference)` | `ProviderPaymentStatus` từ đơn và giao dịch khớp tài khoản, VA, mã và số tiền |
+| `verifyAndParseWebhook(request, findAttempt)` | `VerifiedPaymentNotification` sau bước kiểm tra chữ ký và đối chiếu giao dịch |
+| `requestRefund(command)` | `RefundGatewayResult` cho toàn bộ giá vé trên đơn SePay, có `X-Idempotency-Key` |
+| `queryRefund(command, providerRefundId)` | Kết quả chi tiết theo mã hoàn hoặc danh sách lọc theo đơn nếu thiếu mã hoàn |
 
----
+### Webhook SePay
+
+`POST /api/payments/webhook/sepay` nhận JSON. Xác thực `X-SePay-Signature` có dạng `sha256=<hex>`, ký HMAC-SHA256 trên timestamp, dấu chấm và body nguyên bản. `X-SePay-Timestamp` tính bằng giây, lệch tối đa 300 giây. Dùng ID sự kiện để chặn trùng. Với đơn đang chờ, đối chiếu chiều tiền, mã tham chiếu, tài khoản nhận, VA và giao dịch có cùng số tiền trước khi xác nhận. Nếu có nhiều giao dịch vào cùng tài khoản ảo, Cinema giữ nguyên trạng thái và lưu mã `SEPAY_MULTIPLE_CREDITS` khi đối soát. API trả 401 nếu chữ ký sai, 400 nếu dữ liệu không hợp lệ, 404 nếu không có đơn và 502 nếu chưa xác minh được với SePay.
 
 ## 3. Phân loại lỗi & Chính sách Retry an toàn
 
@@ -61,13 +60,13 @@ Với lần gửi chưa rõ kết quả, hệ thống tra cứu cổng trước.
   - Nhóm kết thúc cho phép mở attempt mới (nếu Hold còn hiệu lực): `FAILED`, `EXPIRED`.
   - `SUCCEEDED` là trạng thái thu tiền cuối; hoàn tiền nằm ở `RefundRequest`, không làm `PaymentAttempt` lùi trạng thái.
 - **Refund (`RefundStatus`):**
-  - `REQUESTED` → `PROCESSING` (worker claim có `lease_token` + `lease_expires_at`) → `SUCCEEDED` (chỉ khi cổng xác nhận hoàn tất) hoặc `REQUESTED` (lỗi tạm thời/timeout/lease hết hạn) hoặc `FAILED` (lỗi cuối/hết `max-attempts`).
+  - `REQUESTED` → `PROCESSING` (worker claim có `lease_token` + `lease_expires_at`) → `SUCCEEDED` (chỉ khi cổng xác nhận hoàn tất) hoặc `REQUESTED` (lỗi tạm thời/timeout/lease hết hạn) hoặc `FAILED` (lỗi dứt khoát hoặc hết số lần thử khi chưa có mã hoàn).
 
 ---
 
 ## 5. Đặc tả giao thức Webhook của `FakePaymentAdapter`
 
-- **Endpoint tiếp nhận (sẽ mở ở B4):** `POST /api/payments/webhook/fake`
+- **Endpoint tiếp nhận của cổng giả:** `POST /api/payments/webhook/fake`
 - **Header chữ ký:** `X-Fake-Signature` (không phân biệt hoa/thường tên header).
 - **Thuật toán ký & xác minh:** `HMAC-SHA256` (output hex chữ thường) tính trên toàn bộ mảng byte `rawBody` bằng `app.payment.fake.webhook-secret`, so sánh constant-time qua `MessageDigest.isEqual`.
 - **Payload JSON chuẩn:**
@@ -95,8 +94,6 @@ Khai báo trong `src/main/resources/application.yml` dưới `app.payment.*`:
 | Biến môi trường                     | Mặc định                            | Ghi chú                                                                                      |
 | ----------------------------------------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | `PAYMENT_PROVIDER`                      | `fake`                                 | `fake` hoặc `sepay`                                                                          |
-| `PAYMENT_RETURN_URL`                    | `http://localhost:8080/payment-result` | URL redirect sau checkout                                                                     |
-| `PAYMENT_WEBHOOK_BASE_URL`              | `http://localhost:8080`                | Base URL callback webhook                                                                     |
 | `PAYMENT_RECONCILE_STALE_AFTER`         | `PT2M`                                 | Ngưỡng chọn `CREATED`, `PENDING` và `UNKNOWN` để khôi phục/đối soát                                                    |
 | `PAYMENT_RECONCILE_INTERVAL`            | `PT1M`                                 | Chu kỳ job đối soát                                                                       |
 | `REFUND_LEASE_DURATION`                 | `PT2M`                                 | Thời hạn lease của `RefundWorker`                                                          |
@@ -105,5 +102,7 @@ Khai báo trong `src/main/resources/application.yml` dưới `app.payment.*`:
 | `PAYMENT_WORKERS_ENABLED`               | `true`                                 | Tắt (`false`) trong test profile                                                             |
 | `PAYMENT_REDIS_ENABLED`                 | `false`                                | Bật nếu mở rộng Redis cache/lease/queue                                                   |
 | `FAKE_PAYMENT_WEBHOOK_SECRET`           | `local-dev-fake-webhook-secret-32b`    | Tối thiểu 16 bytes; test dùng key riêng trong `src/test/resources/config/application.yml` |
-| `SEPAY_SANDBOX_BASE_URL`                | `https://pay-sandbox.sepay.vn`         | Chỉ dùng khi `PAYMENT_PROVIDER=sepay`                                                       |
-| `SEPAY_MERCHANT_ID`, `SEPAY_SECRET_KEY` | *(rỗng — không đặt default)*      | **Bắt buộc** nếu `PAYMENT_PROVIDER=sepay`, `PaymentConfig` fail-fast khi thiếu            |
+| `SEPAY_SANDBOX_BANK_ACCOUNT_ID` | Trống | UUID tài khoản doanh nghiệp VietinBank thử nghiệm |
+| `SEPAY_SANDBOX_API_TOKEN` | Trống | Bearer token của Test mode |
+| `SEPAY_SANDBOX_WEBHOOK_SECRET` | Trống | Khóa riêng cho HMAC-SHA256 |
+| `SEPAY_SANDBOX_WEBHOOK_ID` | Trống | Bộ lọc dùng trong script chuyển tiếp webhook |

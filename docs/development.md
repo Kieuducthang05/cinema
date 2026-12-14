@@ -37,7 +37,7 @@ The service reads its configuration from environment variables. Secrets have no 
 
 Without `JWT_SECRET` or `ADMIN_PASSWORD` the app refuses to start. Without `DB_PASSWORD` it fails to connect to the database. Docker Compose checks all three before it starts anything.
 
-The default payment provider is `fake`. Optional Redis caching and SePay settings are in [the example environment](../.env.example). The local booking walkthrough requires a mailbox that can receive verification tokens. For a local app process, the `dev-mail` profile sends them to SMTP on localhost:1025.
+The default payment provider is `fake`. Optional Redis caching and [SePay API v2 Sandbox](phase-2/sepay-local.vi.md) settings are in [the example environment](../.env.example). The local booking walkthrough requires a mailbox that can receive verification tokens. For a local app process, the `dev-mail` profile sends them to SMTP on localhost:1025.
 
 ## Authentication
 
@@ -67,7 +67,7 @@ In Swagger UI, call `POST /api/auth/login`, click **Authorize** and paste the `a
 │   │   │   ├── persistence/    # JPA entities, Spring Data repositories, adapters
 │   │   │   └── config/         # security, bean wiring, OpenAPI
 │   │   └── resources/
-│   │       └── db/migration/   # Flyway migrations V1 to V14
+│   │       └── db/migration/   # Flyway migrations V1 to V15
 │   └── test/                   # unit, integration, architecture and contract tests
 ├── loadtest/                   # k6 scenarios, seed data, Kaggle notebook
 ├── docs/                       # OpenAPI spec, ADRs, walkthrough, load-test baseline

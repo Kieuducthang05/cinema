@@ -70,6 +70,8 @@ Cập nhật bảng theo dõi sau buổi review. Nếu còn ca bắt buộc chư
 
 ## Các biên bản đã lập
 
+- [Rà soát backend và SePay API v2 ngày 14/12/2026](2026-12-14-sepay.vi.md) — 236 kiểm thử đạt, đối chiếu 5 khoản thu và hoàn Sandbox. Chờ người duyệt nghiệm thu.
+
 - [Biên bản phần A · A4-F5 ngày 11/12/2026](A-toi-uu-ghe/minh-chung/2026-12-11-A4-F5-bien-ban.md): AT-01–AT-06 PASS kỹ thuật; A1/A4 Chờ nghiệm thu. Các dòng Chưa chạy trong mẫu phía trên là chỗ điền khi sao chép, không phải trạng thái hiện tại.
 
 - [Biên bản tích hợp C ngày 11/12](C-bao-mat/minh-chung/2026-12-11-C-tich-hop.md): 189 test PASS, nâng cấp V12 và gate C.

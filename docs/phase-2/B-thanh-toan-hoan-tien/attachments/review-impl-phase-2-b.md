@@ -1,5 +1,7 @@
 # Tổng hợp & Đánh giá Kiến trúc Phase 2/B: Thanh toán và Hoàn tiền thực
 
+> Tài liệu đánh giá bản cũ. Từ 14/12/2026, xem [hợp đồng SePay API v2](payment-provider-contract.md) và [kết quả hoàn tiền trên Sandbox](../../2026-12-14-sepay.vi.md) để biết cách tích hợp hiện tại.
+
 > **Phạm vi tài liệu:** Tài liệu này đánh giá kiến trúc nền tảng ở **Phase 1** (baseline `17e6b66`) và tổng hợp kiến trúc đã thiết kế, triển khai, kiểm chứng trong **Phase 2 — Nhánh B (`thanh-toan-hoan-tien`, `B1`–`B5` + mở rộng tài nguyên tùy chọn)**.
 >
 > **Đối chiếu nguồn chuẩn:** [ADR 0001](../../../adr/0001-framework-free-business-layer.vi.md), [ADR 0004](../../../adr/0004-seat-contention-via-unique-constraint-and-lazy-holds.vi.md), [ADR 0005](../../../adr/0005-showtime-cancellation-in-one-adapter-transaction.vi.md), [ADR 0006](../../../adr/0006-delete-guards-in-business-and-database.vi.md), [Quyết định chung A/C–B](../../07-quyet-dinh-chung-ac-b.md), [Hợp đồng Payment Provider](payment-provider-contract.md), [Báo cáo thực hiện B](../bao-cao-thuc-hien.md).
@@ -554,7 +556,7 @@ sequenceDiagram
 
 ### 3.5. Khả năng Mở rộng Đa Cổng Thanh toán (Adapter Abstraction)
 
-Nhằm tránh trùng lặp mã nguồn cryptographic/parsing và giúp tích hợp thêm các PSP khác (VNPay, MoMo, Stripe, ...) mà không sửa `PaymentService` hay `RefundService`, tầng `persistence/payment/gateway/` được phân tách rõ thành **Abstraction + Implementations**:
+Nhằm tránh trùng lặp mã nguồn cryptographic/parsing và giúp tích hợp thêm các PSP khác (MoMo, Stripe, ...) mà không sửa `PaymentService` hay `RefundService`, tầng `persistence/payment/gateway/` được phân tách rõ thành **Abstraction + Implementations**:
 
 ```mermaid
 classDiagram
@@ -641,7 +643,7 @@ classDiagram
 
 1. **Đáp ứng trọn vẹn nghiệp vụ tài chính bất đồng bộ:** Chuyển đổi thành công từ mô phỏng đồng bộ sang luồng thanh toán/hoàn tiền chuẩn sản xuất (redirect checkout, webhook inbox, reconciliation, late payment, refund worker) mà **không phá vỡ** 1 dòng nào trong các migration `V1`–`V9` hay dữ liệu Phase 1.
 2. **Bảo toàn kỷ luật kiến trúc (`ADR 0001`):** Toàn bộ 31 tệp mới trong `business/payment` vẫn 100% framework-free, được kiểm chứng tự động bởi `ArchitectureTest`.
-3. **Sẵn sàng mở rộng đa nhà cung cấp:** Việc thêm cổng thanh toán thứ 3 (như VNPay hoặc MoMo) chỉ yêu cầu tạo một lớp kế thừa `AbstractPaymentGatewayAdapter` và đăng ký một `case` trong `PaymentConfig`, không tác động tới domain logic, schema CSDL hay các worker.
+3. **Sẵn sàng mở rộng đa nhà cung cấp:** Việc thêm cổng thanh toán thứ 3 (như MoMo) chỉ yêu cầu tạo một lớp kế thừa `AbstractPaymentGatewayAdapter` và đăng ký một `case` trong `PaymentConfig`, không tác động tới domain logic, schema CSDL hay các worker.
 4. **Cải thiện độ ổn định và hiệu năng vận hành:**
    - Không bao giờ giữ DB connection hay row lock qua lời gọi HTTP tới PSP.
    - Chống bão polling ở `GET /api/bookings/{id}/payment` bằng Redis cache fail-open tùy chọn.
