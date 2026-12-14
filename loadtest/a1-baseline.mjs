@@ -77,7 +77,8 @@ async function startApp(dir) {
     jar, '--server.port=18072',
     '--server.tomcat.mbeanregistry.enabled=true', '--spring.datasource.hikari.maximum-pool-size=10'],
     path.join(dir, 'app.log'), { ...process.env, DB_URL: 'jdbc:postgresql://127.0.0.1:15472/cinema',
-      DB_USERNAME: 'cinema', DB_PASSWORD: password, ADMIN_PASSWORD: adminPassword, JWT_SECRET: jwt }, 15);
+      DB_USERNAME: 'cinema', DB_PASSWORD: password, ADMIN_PASSWORD: adminPassword, JWT_SECRET: jwt,
+      SPRING_PROFILES_ACTIVE: 'benchmark', PAYMENT_PROVIDER: 'fake' }, 15);
   for (let i = 0; i < 150; i++) {
     if (app.exitCode !== null) throw new Error('Application exited: see app.log');
     try { await json('/actuator/health'); return; } catch {}

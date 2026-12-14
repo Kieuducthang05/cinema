@@ -1,5 +1,6 @@
 // Book scenario: each VU is its own Customer and every iteration holds then pays its own Showtime/Seat pair.
 import http from 'k6/http';
+import crypto from 'k6/crypto';
 import exec from 'k6/execution';
 import { check, fail } from 'k6';
 import { Counter } from 'k6/metrics';
@@ -13,6 +14,7 @@ export { handleSummary };
 
 const BASE_URL = __ENV.BASE_URL || 'http://localhost:8080';
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
+const FAKE_KEY = __ENV.FAKE_PAYMENT_WEBHOOK_SECRET || 'local-dev-fake-webhook-secret-32b';
 // A busy 409 is the service asking for a retry: counted, not an error.
 const HOLD_STATUSES = http.expectedStatuses(201, 409);
 // Slots the earlier steps of this capacity run may have used; the notebook passes it with -e.
@@ -69,7 +71,29 @@ export default function ({ showtimes, seatsByAuditorium }) {
 	const bookingId = hold.json('id');
 	const payment = http.post(`${BASE_URL}/api/bookings/${bookingId}/payment`, '',
 		{ ...LOAD, headers: { Authorization: headers.Authorization } });
-	const paid = check(payment, { 'payment confirms the held Booking': (res) =>
+	const started = check(payment, { 'checkout creates one pending fake payment': (res) => {
+		if (res.status !== 201) return false;
+		const p = res.json();
+		return p.provider === 'fake' && p.bookingId === bookingId && p.bookingStatus === 'PENDING'
+			&& p.paymentStatus === 'PENDING' && p.amount === hold.json('totalPrice') && p.currency === 'VND'
+			&& !!p.attemptId && p.merchantReference === 'CIN-' + p.attemptId;
+	} });
+	if (!started) fail(`Expected a fake checkout for ${bookingId}, HTTP ${payment.status}`);
+
+	const { attemptId, merchantReference, amount, currency } = payment.json();
+	const body = JSON.stringify({
+		eventId: 'load-' + attemptId, providerTransactionId: 'tx-' + attemptId,
+		merchantReference, amount, currency, status: 'SUCCEEDED',
+	});
+	const ack = http.post(`${BASE_URL}/api/payments/webhook/fake`, body, {
+		...LOAD, headers: { ...JSON_HEADERS, 'X-Fake-Signature': crypto.hmac('sha256', FAKE_KEY, body, 'hex') },
+	});
+	if (!check(ack, { 'fake credit applied once': (res) => res.status === 200
+		&& res.json('outcome') === 'APPLIED' && res.json('attemptId') === attemptId })) {
+		fail(`Webhook failed for ${bookingId}, HTTP ${ack.status}`);
+	}
+	const confirmed = http.get(`${BASE_URL}/api/bookings/${bookingId}`, { ...LOAD, headers });
+	const paid = check(confirmed, { 'payment confirms the held Booking': (res) =>
 		validBooking(res, 200, 'CONFIRMED', showtimeId, seatId, bookingId) });
-	if (!paid) fail(`payment failed for Booking ${bookingId}: HTTP ${payment.status} ${payment.body}`);
+	if (!paid) fail(`Confirmation failed for ${bookingId}, HTTP ${confirmed.status}`);
 }

@@ -1,6 +1,6 @@
 # Load test
 
-**C/V10 seed:** the current seed creates verified customers and requires schema V10. For A-only measurements, select the `benchmark` profile and record that C rate/quota controls are disabled. Use the historical seed for historical baselines. See the [C guide](../docs/phase-2/C-bao-mat/van-hanh-va-kiem-thu.md).
+**C/V11 seed:** the current seed creates verified customers and requires schema V11. For A-only measurements, select the `benchmark` profile and record that C rate/quota controls are disabled. Use the historical seed for historical baselines. See the [C guide](../docs/phase-2/C-bao-mat/van-hanh-va-kiem-thu.md).
 
 English | [Tiếng Việt](README.vi.md)
 
@@ -14,13 +14,15 @@ An iteration is one workflow. A virtual user (VU) is a k6 worker. A step is one 
 |---|---|---:|---|
 | `account` | Read the signed-in Customer's Account | 1 | 1..2000 |
 | `browse` | List Showtimes, open a seat map | 2 | none |
-| `book` | Hold one unused Seat, pay | 2 | 1..2000 |
+| `book` | Hold one unused Seat, create checkout, send signed fake webhook, read confirmed Booking | 4 | 1..2000 |
 | `contention` | Try to hold one of the same 10 Seats, which stay held | 1 | 2001..4000 |
 | `race` | Like contention, but a winner abandons at once, so attempts race for free Seats | 1 | 4001..6000 |
 
 `SCENARIO="all"` runs them in that order. Contention measures the cost of meeting a held Seat; race measures Customers racing for the same free Seat. Setup requests, including login, are excluded from measured requests, and so is the abandon after a race win.
 
 ## Run locally
+
+Run `book` on a disposable database with `PAYMENT_PROVIDER=fake` and the `benchmark` profile. If you override the default key, set the same `FAKE_PAYMENT_WEBHOOK_SECRET` in both the backend and k6 environments. Use the same scenario version for comparisons. Phase 2 measures four requests per booking and phase 1 measured two.
 
 Start the service and PostgreSQL using the main README. Install the k6 version pinned by `K6_VERSION` in `kaggle.ipynb`.
 

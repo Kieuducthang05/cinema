@@ -1,6 +1,6 @@
 # Load test
 
-**Seed sau C/V10:** seed hiện tại tạo khách đã xác minh và yêu cầu schema V10. Khi đo riêng A, bật profile `benchmark` và ghi rõ C rate/quota đang tắt. Tái hiện baseline cũ phải dùng seed đúng commit cũ. Xem [hướng dẫn C](../docs/phase-2/C-bao-mat/van-hanh-va-kiem-thu.md).
+**Seed sau C/V11:** seed hiện tại tạo khách đã xác minh và yêu cầu schema V11. Khi đo riêng A, bật profile `benchmark` và ghi rõ C rate/quota đang tắt. Tái hiện baseline cũ phải dùng seed đúng commit cũ. Xem [hướng dẫn C](../docs/phase-2/C-bao-mat/van-hanh-va-kiem-thu.md).
 
 [English](README.md) | Tiếng Việt
 
@@ -14,13 +14,15 @@ Một iteration là một workflow. Một virtual user (VU) là một worker c�
 |---|---|---:|---|
 | `account` | Đọc tài khoản của khách hàng đang đăng nhập | 1 | 1..2000 |
 | `browse` | Liệt kê suất chiếu, mở một sơ đồ ghế | 2 | không có |
-| `book` | Giữ một ghế chưa dùng, thanh toán | 2 | 1..2000 |
+| `book` | Giữ ghế, tạo đơn thanh toán, gửi webhook giả có chữ ký và đọc lại vé đã xác nhận | 4 | 1..2000 |
 | `contention` | Thử giữ một trong 10 ghế cố định, vốn đang bị giữ sẵn | 1 | 2001..4000 |
 | `race` | Giống contention, nhưng bên thắng bỏ đơn ngay, nên các lượt thử race nhau giành ghế trống | 1 | 4001..6000 |
 
 `SCENARIO="all"` chạy lần lượt theo thứ tự trên. Contention đo chi phí khi gặp một ghế đang bị giữ; race đo việc nhiều khách hàng giành cùng một ghế trống. Các request chuẩn bị, kể cả đăng nhập, không được tính vào request được đo, và lệnh bỏ đơn sau khi thắng race cũng vậy.
 
 ## Chạy trên máy
+
+Chỉ chạy `book` với `PAYMENT_PROVIDER=fake` trên DB thử riêng và profile `benchmark`. Nếu thay khóa mặc định, đặt cùng biến môi trường `FAKE_PAYMENT_WEBHOOK_SECRET` cho backend và k6. Bốn request của pha 2 khác luồng hai request của pha 1. Khi so sánh, dùng cùng phiên bản kịch bản.
 
 Khởi động service và PostgreSQL theo README chính. Cài k6 đúng phiên bản ghi ở `K6_VERSION` trong `kaggle.ipynb`.
 
