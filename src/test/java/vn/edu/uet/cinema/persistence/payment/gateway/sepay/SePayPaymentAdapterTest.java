@@ -1,188 +1,131 @@
 package vn.edu.uet.cinema.persistence.payment.gateway.sepay;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.header;
-import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
-import java.nio.charset.StandardCharsets;
-import java.security.GeneralSecurityException;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
-import java.time.temporal.ChronoUnit;
-import java.util.HexFormat;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
-import javax.crypto.Mac;
-import javax.crypto.spec.SecretKeySpec;
-import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
 import tools.jackson.databind.ObjectMapper;
-import vn.edu.uet.cinema.business.payment.CheckoutSession;
-import vn.edu.uet.cinema.business.payment.CreateCheckoutCommand;
-import vn.edu.uet.cinema.business.payment.InvalidWebhookSignatureException;
-import vn.edu.uet.cinema.business.payment.PaymentGatewayErrorType;
-import vn.edu.uet.cinema.business.payment.PaymentGatewayException;
-import vn.edu.uet.cinema.business.payment.PaymentStatus;
-import vn.edu.uet.cinema.business.payment.ProviderPaymentStatus;
-import vn.edu.uet.cinema.business.payment.RawWebhookRequest;
-import vn.edu.uet.cinema.business.payment.RefundCommand;
-import vn.edu.uet.cinema.business.payment.RefundGatewayResult;
-import vn.edu.uet.cinema.business.payment.RefundReason;
-import vn.edu.uet.cinema.business.payment.RefundStatus;
-import vn.edu.uet.cinema.business.payment.VerifiedPaymentNotification;
+import vn.edu.uet.cinema.business.payment.*;
 
 class SePayPaymentAdapterTest {
+	private static final String BANK = UUID.randomUUID().toString();
+	private static final String ORDER = UUID.randomUUID().toString();
+	private static final String BASE = "https://sandbox.invalid/v2/bank-accounts/" + BANK;
+	private static final UUID ID = UUID.fromString("552a86d4-6571-44d8-8e40-08dcc8ca3cd3");
+	private static final String CODE = "CIN552A86D4657144D88E4008DCC8CA3CD3";
+	private static final Instant NOW = Instant.parse("2026-12-14T10:30:00Z");
+	private final RestClient.Builder http = RestClient.builder().baseUrl("https://sandbox.invalid/v2");
+	private final MockRestServiceServer server = MockRestServiceServer.bindTo(http).build();
+	private final SePayPaymentAdapter adapter = new SePayPaymentAdapter(Clock.fixed(NOW, ZoneOffset.UTC),
+		BANK, "sandbox-webhook-test-secret", http.build(), new ObjectMapper());
+	private final RefundCommand refund = new RefundCommand(UUID.randomUUID(), "refund-" + ID,
+		"CIN-" + ID, "credit", 100000, "VND", RefundReason.SHOWTIME_CANCELLED, ORDER);
 
-	private static final Instant NOW = Instant.parse("2026-12-08T10:00:00Z");
-	private static final String BASE_URL = "https://pay-sandbox.sepay.vn";
-	private static final String MERCHANT_ID = "SP_MERCHANT_01";
-	private static final String SECRET = "sepay-sandbox-secret-key-32-bytes";
-
-	private MockRestServiceServer server;
-	private SePayPaymentAdapter adapter;
-
-	@BeforeEach
-	void setUp() {
-		RestClient.Builder builder = RestClient.builder().baseUrl(BASE_URL);
-		server = MockRestServiceServer.bindTo(builder).build();
-		adapter = new SePayPaymentAdapter(
-			Clock.fixed(NOW, ZoneOffset.UTC),
-			MERCHANT_ID,
-			SECRET,
-			builder.build(),
-			new ObjectMapper());
+	@AfterEach
+	void verifyRequests() {
+		server.verify();
 	}
 
 	@Test
-	void missingOrderKeepsDeliveryUncertainAndDoesNotAuthorizeResubmission() {
-		server.expect(requestTo(BASE_URL + "/v1/orders/CIN-missing"))
-			.andExpect(method(HttpMethod.GET))
-			.andRespond(withStatus(HttpStatus.NOT_FOUND));
-
-		assertThat(adapter.queryPayment("CIN-missing", null).normalizedStatus()).isEqualTo(PaymentStatus.UNKNOWN);
+	void unknownCheckoutCanRecoverOrderAndVaWithoutSendingAnotherCreate() {
+		server.expect(requestTo(BASE + "/orders?per_page=100&page=1")).andRespond(withSuccess("""
+			{"status":"success","data":[{"order_code":"OTHER"}],"meta":{"pagination":{"has_more":true}}}
+			""", MediaType.APPLICATION_JSON));
+		server.expect(requestTo(BASE + "/orders?per_page=100&page=2")).andRespond(withSuccess("""
+			{"status":"success","data":[{"id":"%s","order_code":"%s","amount":100000,"paid_amount":0,
+			"status":"Pending","bank_name":"VietinBank","va":[{"va_number":"SBSEPAYORDTEST","amount":100000}]}]}
+			""".formatted(ORDER, CODE), MediaType.APPLICATION_JSON));
+		var status = adapter.queryPayment("CIN-" + ID, null);
+		assertThat(status.providerReference()).isEqualTo(ORDER);
+		assertThat(status.normalizedStatus()).isEqualTo(PaymentStatus.PENDING);
+		assertThat(status.virtualAccount()).isEqualTo("SBSEPAYORDTEST");
 		assertThat(adapter.supportsCheckoutReplay()).isFalse();
-		server.verify();
 	}
 
 	@Test
-	void createCheckoutAndQueryPaymentMapSePayResponses() {
-		server.expect(requestTo(BASE_URL + "/v1/checkout/init"))
-			.andExpect(method(HttpMethod.POST))
-			.andExpect(header(SePayPaymentAdapter.MERCHANT_HEADER, MERCHANT_ID))
-			.andRespond(withSuccess("""
-				{
-				  "orderId": "sp_ord_123",
-				  "checkoutUrl": "https://pay-sandbox.sepay.vn/checkout/sp_ord_123",
-				  "expiresAt": "2026-12-08T10:10:00Z"
-				}
-				""", MediaType.APPLICATION_JSON));
-
-		CheckoutSession session = adapter.createCheckout(new CreateCheckoutCommand(
-			UUID.randomUUID(), "CIN-SP-001", 220_000L, "VND", "Booking",
-			"http://localhost:8080/return", "http://localhost:8080/api/payments/webhook/sepay",
-			NOW.plus(10, ChronoUnit.MINUTES)));
-
-		assertThat(session.provider()).isEqualTo("sepay");
-		assertThat(session.providerReference()).isEqualTo("sp_ord_123");
-		assertThat(session.checkoutUrl()).isEqualTo("https://pay-sandbox.sepay.vn/checkout/sp_ord_123");
-		server.verify();
-		server.reset();
-
-		server.expect(requestTo(BASE_URL + "/v1/orders/CIN-SP-001"))
-			.andExpect(method(HttpMethod.GET))
-			.andRespond(withSuccess("""
-				{
-				  "orderId": "sp_ord_123",
-				  "transactionId": "sp_tx_999",
-				  "status": "PAID",
-				  "orderAmount": 220000,
-				  "currency": "VND",
-				  "paidAt": "2026-12-08T10:02:00Z"
-				}
-				""", MediaType.APPLICATION_JSON));
-
-		ProviderPaymentStatus status = adapter.queryPayment("CIN-SP-001", "sp_ord_123");
-		assertThat(status.normalizedStatus()).isEqualTo(PaymentStatus.SUCCEEDED);
-		assertThat(status.providerTransactionId()).isEqualTo("sp_tx_999");
-		assertThat(status.amount()).isEqualTo(220_000L);
-		server.verify();
+	void untrustedCreateResponseCannotRedirectToArbitraryHostOrChangeAmount() {
+		server.expect(requestTo(BASE + "/orders")).andRespond(withSuccess("""
+			{"status":"success","data":{"id":"%s","order_code":"%s","amount":1,"status":"Pending",
+			"va_number":"SBSEPAYORDTEST","qr_code_url":"https://other.invalid"}}
+			""".formatted(ORDER, CODE), MediaType.APPLICATION_JSON));
+		assertThatThrownBy(() -> adapter.createCheckout(new CreateCheckoutCommand(ID, "CIN-" + ID, 100000,
+			"VND", UUID.randomUUID(), NOW.plusSeconds(300)))).isInstanceOf(PaymentGatewayException.class);
 	}
 
 	@Test
-	void verifyAndParseWebhookValidatesSignatureAndRejectsTamperedPayload() throws Exception {
-		byte[] body = """
-			{
-			  "eventId": "sp_evt_1",
-			  "orderInvoiceNumber": "CIN-SP-001",
-			  "orderId": "sp_ord_123",
-			  "transactionId": "sp_tx_999",
-			  "status": "COMPLETED",
-			  "orderAmount": 220000,
-			  "currency": "VND"
-			}
-			""".getBytes(StandardCharsets.UTF_8);
-		String signature = hmacHex(body, SECRET);
-
-		VerifiedPaymentNotification verified = adapter.verifyAndParseWebhook(
-			new RawWebhookRequest("sepay", body, Map.of(SePayPaymentAdapter.SIGNATURE_HEADER, signature)));
-		assertThat(verified.provider()).isEqualTo("sepay");
-		assertThat(verified.merchantReference()).isEqualTo("CIN-SP-001");
-		assertThat(verified.normalizedStatus()).isEqualTo(PaymentStatus.SUCCEEDED);
-
-		assertThatThrownBy(() -> adapter.verifyAndParseWebhook(
-			new RawWebhookRequest("sepay", body, Map.of(SePayPaymentAdapter.SIGNATURE_HEADER, "bad-sig"))))
-			.isInstanceOf(InvalidWebhookSignatureException.class);
+	void missingOrStaleSignatureCannotReadTheBooking() {
+		for (var headers : java.util.List.of(Map.<String, String>of(), Map.of("X-SePay-Timestamp",
+			Long.toString(NOW.getEpochSecond() - 301), "X-SePay-Signature", "sha256=" + "0".repeat(64)))) {
+			var request = new RawWebhookRequest("sepay", "{}".getBytes(UTF_8), headers);
+			assertThatThrownBy(() -> adapter.verifyAndParseWebhook(request, ignored -> Optional.empty()))
+				.isInstanceOf(InvalidWebhookSignatureException.class);
+		}
 	}
 
 	@Test
-	void requestRefundHandlesSuccessUnsupportedSandboxAnd5xxRetryable() {
-		RefundCommand cmd = new RefundCommand(
-			UUID.randomUUID(), "refund-sp-1", "CIN-SP-001", "sp_tx_999",
-			220_000L, "VND", RefundReason.SHOWTIME_CANCELLED);
-
-		server.expect(requestTo(BASE_URL + "/v1/refunds"))
-			.andExpect(method(HttpMethod.POST))
-			.andExpect(header("Idempotency-Key", "refund-sp-1"))
-			.andRespond(withSuccess("{\"refundId\":\"sp_ref_1\",\"status\":\"SUCCEEDED\"}", MediaType.APPLICATION_JSON));
-
-		RefundGatewayResult ok = adapter.requestRefund(cmd);
-		assertThat(ok.normalizedStatus()).isEqualTo(RefundStatus.SUCCEEDED);
-		assertThat(ok.providerRefundId()).isEqualTo("sp_ref_1");
-		server.verify();
-		server.reset();
-
-		server.expect(requestTo(BASE_URL + "/v1/refunds"))
-			.andRespond(withStatus(HttpStatus.NOT_IMPLEMENTED));
-		RefundGatewayResult unsupported = adapter.requestRefund(cmd);
-		assertThat(unsupported.normalizedStatus()).isEqualTo(RefundStatus.FAILED);
-		assertThat(unsupported.retryable()).isFalse();
-		assertThat(unsupported.rawCode()).isEqualTo("SEPAY_REFUND_UNSUPPORTED");
-		server.verify();
-		server.reset();
-
-		server.expect(requestTo(BASE_URL + "/v1/refunds"))
-			.andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE));
-		assertThatThrownBy(() -> adapter.requestRefund(cmd))
-			.isInstanceOf(PaymentGatewayException.class)
-			.satisfies(ex -> assertThat(((PaymentGatewayException) ex).errorType())
-				.isEqualTo(PaymentGatewayErrorType.RETRYABLE_FAILURE));
-
-		server.verify();
+	void lostRefundCanOnlyRetryWithPersistedKeyAfterEmptyQuery() {
+		server.expect(requestTo(BASE + "/refunds?order=" + ORDER)).andRespond(withSuccess(
+			"{\"status\":\"success\",\"data\":[]}", MediaType.APPLICATION_JSON));
+		server.expect(requestTo(BASE + "/orders/" + ORDER + "/refund"))
+			.andExpect(header("X-Idempotency-Key", "refund-" + ID))
+			.andRespond(withStatus(HttpStatus.UNPROCESSABLE_ENTITY).body("private response"));
+		var status = adapter.queryRefund(refund, null);
+		assertThat(status.normalizedStatus()).isEqualTo(RefundStatus.FAILED);
+		assertThat(status.retryable()).isTrue();
+		assertThatThrownBy(() -> adapter.requestRefund(refund)).isInstanceOf(PaymentGatewayException.class)
+			.hasMessageNotContaining("private response");
 	}
 
-	private static String hmacHex(byte[] body, String secret) throws GeneralSecurityException {
-		Mac mac = Mac.getInstance("HmacSHA256");
-		mac.init(new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
-		return HexFormat.of().formatHex(mac.doFinal(body));
+	@Test
+	void neverAcceptOtherRefundIdOrderOrAmount() {
+		for (String data : java.util.List.of(result("RF-2", ORDER, 100000), result("RF-1", BANK, 100000),
+			result("RF-1", ORDER, 99000))) {
+			server.expect(requestTo(BASE + "/refunds/RF-1")).andRespond(withSuccess(data, MediaType.APPLICATION_JSON));
+		}
+		for (int i = 0; i < 3; i++) {
+			assertThatThrownBy(() -> adapter.queryRefund(refund, "RF-1")).isInstanceOf(PaymentGatewayException.class);
+		}
+	}
+
+	@Test
+	void unknownRefundOrTransportFailureCannotAuthorizeANewPayment() {
+		server.expect(requestTo(BASE + "/refunds/RF-1")).andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE));
+		server.expect(requestTo(BASE + "/refunds/RF-1")).andRespond(withSuccess(
+			result("RF-1", ORDER, 100000).replace("succeeded", "unknown"), MediaType.APPLICATION_JSON));
+		for (int i = 0; i < 2; i++) {
+			assertThatThrownBy(() -> adapter.queryRefund(refund, "RF-1")).isInstanceOf(PaymentGatewayException.class);
+		}
+	}
+
+	@Test
+	void refusedRefundIsTerminal() {
+		server.expect(requestTo(BASE + "/refunds/RF-1")).andRespond(withSuccess(
+			result("RF-1", ORDER, 100000).replace("succeeded", "rejected"), MediaType.APPLICATION_JSON));
+		var result = adapter.queryRefund(refund, "RF-1");
+		assertThat(result.normalizedStatus()).isEqualTo(RefundStatus.FAILED);
+		assertThat(result.retryable()).isFalse();
+	}
+
+	private static String result(String id, String order, long amount) {
+		return """
+			{"status":"success","data":{"refund_id":"%s","order_id":"%s","order_code":"%s",
+			"scope":"full","currency":"VND","amount":%d,"status":"succeeded"}}
+			""".formatted(id, order, CODE, amount);
 	}
 }

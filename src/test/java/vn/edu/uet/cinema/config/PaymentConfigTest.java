@@ -22,7 +22,7 @@ class PaymentConfigTest {
 			clock, objectMapper, "fake",
 			"test-fake-webhook-secret-32-bytes",
 			"http://localhost:8080/fake-checkout",
-			"https://pay-sandbox.sepay.vn",
+			"13c148de-f7bc-11f1-8895-000000000000",
 			"", "");
 
 		assertThat(gateway).isInstanceOf(FakePaymentAdapter.class);
@@ -33,29 +33,29 @@ class PaymentConfigTest {
 	void failsFastWhenFakeSecretIsTooShortOrMissing() {
 		assertThatThrownBy(() -> config.paymentGateway(
 			clock, objectMapper, "fake", "short",
-			"http://localhost:8080/fake-checkout", "https://pay-sandbox.sepay.vn", "", ""))
+			"http://localhost:8080/fake-checkout", "13c148de-f7bc-11f1-8895-000000000000", "", ""))
 			.isInstanceOf(IllegalStateException.class)
 			.hasMessageContaining("FAKE_PAYMENT_WEBHOOK_SECRET");
 	}
 
 	@Test
-	void createsSepayAdapterWhenCredentialsProvidedAndFailsFastWhenMissing() {
+	void createsSePayAdapterWhenCredentialsProvidedAndFailsFastWhenMissing() {
 		PaymentGateway sepay = config.paymentGateway(
 			clock, objectMapper, "sepay", "test-fake-webhook-secret-32-bytes",
-			"http://localhost:8080/fake-checkout", "https://pay-sandbox.sepay.vn",
-			"SP_MERCHANT_01", "sepay-secret-32-bytes");
+			"http://localhost:8080/fake-checkout", "13c148de-f7bc-11f1-8895-000000000000",
+			"TEST0001", "sepay-secret-32-bytes");
 		assertThat(sepay).isInstanceOf(SePayPaymentAdapter.class);
 		assertThat(sepay.providerCode()).isEqualTo("sepay");
 
 		assertThatThrownBy(() -> config.paymentGateway(
 			clock, objectMapper, "sepay", "test-fake-webhook-secret-32-bytes",
-			"http://localhost:8080/fake-checkout", "https://pay-sandbox.sepay.vn", "", ""))
+			"http://localhost:8080/fake-checkout", "13c148de-f7bc-11f1-8895-000000000000", "", ""))
 			.isInstanceOf(IllegalStateException.class)
-			.hasMessageContaining("SEPAY_MERCHANT_ID");
+			.hasMessageContaining("SEPAY_SANDBOX_BANK_ACCOUNT_ID");
 
 		assertThatThrownBy(() -> config.paymentGateway(
 			clock, objectMapper, "unknown-psp", "test-fake-webhook-secret-32-bytes",
-			"http://localhost:8080/fake-checkout", "https://pay-sandbox.sepay.vn", "", ""))
+			"http://localhost:8080/fake-checkout", "13c148de-f7bc-11f1-8895-000000000000", "", ""))
 			.isInstanceOf(IllegalStateException.class)
 			.hasMessageContaining("Unsupported app.payment.provider");
 	}

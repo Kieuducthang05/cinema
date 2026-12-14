@@ -9,6 +9,7 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -115,7 +116,7 @@ class FakePaymentAdapterTest {
 		String signature = adapter.signWebhookPayload(body);
 
 		VerifiedPaymentNotification notification = adapter.verifyAndParseWebhook(
-			new RawWebhookRequest("fake", body, Map.of("x-fake-signature", signature)));
+			new RawWebhookRequest("fake", body, Map.of("x-fake-signature", signature)), ignored -> Optional.empty());
 
 		assertThat(notification.provider()).isEqualTo("fake");
 		assertThat(notification.eventId()).isEqualTo("evt_001");
@@ -131,11 +132,11 @@ class FakePaymentAdapterTest {
 	void verifyWebhookRejectsMissingOrInvalidSignature() {
 		byte[] body = "{\"eventId\":\"evt_002\"}".getBytes(StandardCharsets.UTF_8);
 
-		assertThatThrownBy(() -> adapter.verifyAndParseWebhook(new RawWebhookRequest("fake", body, Map.of())))
+		assertThatThrownBy(() -> adapter.verifyAndParseWebhook(new RawWebhookRequest("fake", body, Map.of()), ignored -> Optional.empty()))
 			.isInstanceOf(InvalidWebhookSignatureException.class);
 
 		assertThatThrownBy(() -> adapter.verifyAndParseWebhook(
-			new RawWebhookRequest("fake", body, Map.of(FakePaymentAdapter.SIGNATURE_HEADER, "deadbeef"))))
+			new RawWebhookRequest("fake", body, Map.of(FakePaymentAdapter.SIGNATURE_HEADER, "deadbeef")), ignored -> Optional.empty()))
 			.isInstanceOf(InvalidWebhookSignatureException.class);
 	}
 
@@ -148,7 +149,7 @@ class FakePaymentAdapterTest {
 			"fake_tx_1",
 			220_000L,
 			"VND",
-			RefundReason.SHOWTIME_CANCELLED);
+			RefundReason.SHOWTIME_CANCELLED, null);
 
 		RefundGatewayResult first = adapter.requestRefund(cmd);
 		RefundGatewayResult replay = adapter.requestRefund(cmd);
@@ -161,14 +162,14 @@ class FakePaymentAdapterTest {
 		adapter.setRefundBehavior("refund-key-timeout", RefundBehavior.TIMEOUT_AFTER_PROVIDER_REFUNDED);
 		RefundCommand timeoutCmd = new RefundCommand(
 			UUID.randomUUID(), "refund-key-timeout", "CIN-002", "fake_tx_2",
-			100_000L, "VND", RefundReason.LATE_PAYMENT);
+			100_000L, "VND", RefundReason.LATE_PAYMENT, null);
 
 		assertThatThrownBy(() -> adapter.requestRefund(timeoutCmd))
 			.isInstanceOf(PaymentGatewayException.class)
 			.satisfies(ex -> assertThat(((PaymentGatewayException) ex).errorType())
 				.isEqualTo(PaymentGatewayErrorType.TIMEOUT_UNKNOWN));
 
-		RefundGatewayResult recovered = adapter.queryRefund("refund-key-timeout", null, "fake_tx_2");
+		RefundGatewayResult recovered = adapter.queryRefund(timeoutCmd, null);
 		assertThat(recovered.normalizedStatus()).isEqualTo(RefundStatus.SUCCEEDED);
 		assertThat(recovered.providerRefundId()).startsWith("fake_refund_");
 
@@ -176,7 +177,7 @@ class FakePaymentAdapterTest {
 		adapter.setRefundBehavior("refund-key-retry", RefundBehavior.RETRYABLE_ERROR);
 		assertThatThrownBy(() -> adapter.requestRefund(new RefundCommand(
 			UUID.randomUUID(), "refund-key-retry", "CIN-003", "fake_tx_3",
-			100_000L, "VND", RefundReason.LATE_PAYMENT)))
+			100_000L, "VND", RefundReason.LATE_PAYMENT, null)))
 			.isInstanceOf(PaymentGatewayException.class)
 			.satisfies(ex -> assertThat(((PaymentGatewayException) ex).errorType())
 				.isEqualTo(PaymentGatewayErrorType.RETRYABLE_FAILURE));
@@ -184,7 +185,7 @@ class FakePaymentAdapterTest {
 		adapter.setRefundBehavior("refund-key-terminal", RefundBehavior.TERMINAL_ERROR);
 		RefundGatewayResult terminal = adapter.requestRefund(new RefundCommand(
 			UUID.randomUUID(), "refund-key-terminal", "CIN-004", "fake_tx_4",
-			100_000L, "VND", RefundReason.LATE_PAYMENT));
+			100_000L, "VND", RefundReason.LATE_PAYMENT, null));
 		assertThat(terminal.normalizedStatus()).isEqualTo(RefundStatus.FAILED);
 		assertThat(terminal.retryable()).isFalse();
 	}
@@ -195,9 +196,7 @@ class FakePaymentAdapterTest {
 			merchantReference,
 			amount,
 			"VND",
-			"Cinema booking payment",
-			"http://localhost:8080/payment-result",
-			"http://localhost:8080/api/payments/webhook/fake",
+			UUID.randomUUID(),
 			NOW.plus(10, ChronoUnit.MINUTES));
 	}
 }

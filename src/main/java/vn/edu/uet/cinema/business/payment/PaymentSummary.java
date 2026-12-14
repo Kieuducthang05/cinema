@@ -1,5 +1,6 @@
 package vn.edu.uet.cinema.business.payment;
 
+import java.time.Instant;
 import java.util.UUID;
 import vn.edu.uet.cinema.business.booking.BookingStatus;
 
@@ -13,4 +14,11 @@ public record PaymentSummary(
 	RefundRequest refund,
 	boolean created
 ) {
+	public String activeCheckoutUrl(Instant now) {
+		if (bookingStatus != BookingStatus.PENDING || attempt.status() != PaymentStatus.PENDING
+			|| attempt.checkoutExpiresAt() == null || !now.isBefore(attempt.checkoutExpiresAt())) {
+			return null;
+		}
+		return attempt.checkoutUrl();
+	}
 }

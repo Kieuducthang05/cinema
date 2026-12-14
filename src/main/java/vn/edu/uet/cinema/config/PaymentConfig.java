@@ -1,11 +1,13 @@
 package vn.edu.uet.cinema.config;
 
+import java.net.http.HttpClient;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Duration;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 import tools.jackson.databind.ObjectMapper;
 import vn.edu.uet.cinema.business.payment.PaymentGateway;
@@ -29,9 +31,9 @@ public class PaymentConfig {
 		@Value("${app.payment.provider:fake}") String provider,
 		@Value("${app.payment.fake.webhook-secret:}") String fakeWebhookSecret,
 		@Value("${app.payment.fake.checkout-base-url:http://localhost:8080/fake-checkout}") String fakeCheckoutBaseUrl,
-		@Value("${app.payment.sepay.base-url:https://pay-sandbox.sepay.vn}") String sepayBaseUrl,
-		@Value("${app.payment.sepay.merchant-id:}") String sepayMerchantId,
-		@Value("${app.payment.sepay.secret-key:}") String sepaySecretKey
+		@Value("${app.payment.sepay.bank-account-id:}") String accountId,
+		@Value("${app.payment.sepay.token:}") String token,
+		@Value("${app.payment.sepay.webhook-secret:}") String secret
 	) {
 		String normalized = provider == null ? "" : provider.trim().toLowerCase();
 		return switch (normalized) {
@@ -40,26 +42,26 @@ public class PaymentConfig {
 				yield new FakePaymentAdapter(clock, fakeWebhookSecret, fakeCheckoutBaseUrl, objectMapper);
 			}
 			case "sepay" -> {
-				if (sepayMerchantId == null || sepayMerchantId.isBlank()
-					|| sepaySecretKey == null || sepaySecretKey.isBlank()) {
-					throw new IllegalStateException(
-						"SEPAY_MERCHANT_ID and SEPAY_SECRET_KEY must be set when app.payment.provider=sepay");
+				if (accountId == null || !accountId.matches("[a-fA-F0-9]{8}(-[a-fA-F0-9]{4}){3}-[a-fA-F0-9]{12}")
+					|| token == null || token.isBlank() || secret == null || secret.isBlank() || secret.length() < 16) {
+					throw new IllegalStateException("Set SEPAY_SANDBOX_BANK_ACCOUNT_ID, SEPAY_SANDBOX_API_TOKEN and "
+						+ "SEPAY_SANDBOX_WEBHOOK_SECRET for SePay API v2");
 				}
-				RestClient restClient = RestClient.builder().baseUrl(sepayBaseUrl).build();
-				yield new SePayPaymentAdapter(clock, sepayMerchantId, sepaySecretKey, restClient, objectMapper);
+				var factory = new JdkClientHttpRequestFactory(HttpClient.newBuilder()
+					.connectTimeout(Duration.ofSeconds(4)).followRedirects(HttpClient.Redirect.NEVER).build());
+				factory.setReadTimeout(Duration.ofSeconds(10));
+				var client = RestClient.builder().requestFactory(factory)
+					.baseUrl("https://userapi-sandbox.sepay.vn/v2")
+					.defaultHeaders(headers -> headers.setBearerAuth(token)).build();
+				yield new SePayPaymentAdapter(clock, accountId, secret, client, objectMapper);
 			}
 			default -> throw new IllegalStateException("Unsupported app.payment.provider: " + provider);
 		};
 	}
 
 	@Bean
-	public PaymentService paymentService(
-		PaymentTransactionPort transactions,
-		PaymentGateway gateway,
-		@Value("${app.payment.return-url:http://localhost:8080/payment-result}") String returnUrl,
-		@Value("${app.payment.webhook-base-url:http://localhost:8080}") String webhookBaseUrl
-	) {
-		return new PaymentService(transactions, gateway, returnUrl, webhookBaseUrl);
+	public PaymentService paymentService(PaymentTransactionPort transactions, PaymentGateway gateway) {
+		return new PaymentService(transactions, gateway);
 	}
 
 	@Bean

@@ -17,15 +17,10 @@ public class PaymentService {
 
 	private final PaymentTransactionPort transactions;
 	private final PaymentGateway gateway;
-	private final String returnUrl;
-	private final String webhookBaseUrl;
 
-	public PaymentService(PaymentTransactionPort transactions, PaymentGateway gateway, String returnUrl,
-		String webhookBaseUrl) {
+	public PaymentService(PaymentTransactionPort transactions, PaymentGateway gateway) {
 		this.transactions = Objects.requireNonNull(transactions, "transactions is required");
 		this.gateway = Objects.requireNonNull(gateway, "gateway is required");
-		this.returnUrl = Objects.requireNonNull(returnUrl, "returnUrl is required");
-		this.webhookBaseUrl = normalizeBaseUrl(Objects.requireNonNull(webhookBaseUrl, "webhookBaseUrl is required"));
 	}
 
 	public PaymentSummary initiatePayment(UUID customerId, UUID bookingId, Instant now) {
@@ -40,11 +35,10 @@ public class PaymentService {
 		if (attempt.status() == PaymentStatus.CREATED || attempt.status() == PaymentStatus.UNKNOWN
 			|| (attempt.status() == PaymentStatus.PENDING && attempt.checkoutUrl() == null)) {
 			attempt = reconcileAttempt(attempt, nowSupplier);
-			if (attempt.status() == PaymentStatus.SUCCEEDED) {
-				// Reconciliation may also have confirmed the booking or queued a late-payment refund.
-				PaymentSummary current = transactions.loadPaymentSummary(customerId, bookingId, nowSupplier.get());
-				return new PaymentSummary(bookingId, current.bookingStatus(), attempt, current.refund(), prepared.created());
-			}
+		}
+		if (attempt.status() == PaymentStatus.SUCCEEDED) {
+			PaymentSummary current = transactions.loadPaymentSummary(customerId, bookingId, nowSupplier.get());
+			return new PaymentSummary(bookingId, current.bookingStatus(), attempt, current.refund(), prepared.created());
 		}
 		return new PaymentSummary(booking.id(), booking.statusAt(nowSupplier.get()), attempt, null, prepared.created());
 	}
@@ -54,15 +48,12 @@ public class PaymentService {
 		if (deadline.isEmpty()) {
 			return Optional.empty();
 		}
-		String webhookUrl = webhookBaseUrl + "/api/payments/webhook/" + gateway.providerCode();
 		CreateCheckoutCommand command = new CreateCheckoutCommand(
 			attempt.id(),
 			attempt.merchantReference(),
 			attempt.amount(),
 			attempt.currency(),
-			"Cinema booking " + attempt.bookingId(),
-			returnUrl,
-			webhookUrl,
+			attempt.bookingId(),
 			deadline.get());
 
 		CheckoutSession session;
@@ -77,8 +68,12 @@ public class PaymentService {
 		} catch (RuntimeException e) {
 			return Optional.of(transactions.recordCheckoutUnknown(attempt.id(), "GATEWAY_UNEXPECTED_ERROR", e.getMessage(), now));
 		}
-		return Optional.of(transactions.recordCheckoutPending(attempt.id(), session.providerReference(),
-			session.checkoutUrl(), session.checkoutExpiresAt(), now));
+		return Optional.of(transactions.recordCheckoutPending(attempt.id(), session, now));
+	}
+
+	public byte[] checkoutQr(UUID customerId, UUID bookingId, Instant now) {
+		return transactions.findCheckoutQr(customerId, bookingId, now)
+			.orElseThrow(() -> new NotFoundException("No active QR for this booking"));
 	}
 
 	public PaymentSummary getPayment(UUID customerId, UUID bookingId, Instant now) {
@@ -114,7 +109,10 @@ public class PaymentService {
 		try {
 			queried = gateway.queryPayment(attempt.merchantReference(), attempt.providerReference());
 		} catch (RuntimeException unavailable) {
-			return attempt;
+			// Leave the financial state untouched but rotate failures behind other queued attempts.
+			String code = unavailable instanceof PaymentGatewayException failure ? failure.errorCode() : "QUERY_UNVERIFIED";
+			queried = new ProviderPaymentStatus(attempt.provider(), attempt.merchantReference(), null, null,
+				PaymentStatus.UNKNOWN, 0, attempt.currency(), null, code, "No verified gateway response");
 		}
 		if (gateway.supportsCheckoutReplay() && attempt.checkoutUrl() == null
 			&& (queried.normalizedStatus() == PaymentStatus.UNKNOWN || queried.normalizedStatus() == PaymentStatus.PENDING)) {
@@ -128,16 +126,19 @@ public class PaymentService {
 
 	public WebhookProcessingResult handleWebhook(String provider, RawWebhookRequest rawRequest,
 		Supplier<Instant> nowSupplier) {
+		return transactions.applyWebhookNotification(verifyNotification(provider, rawRequest), nowSupplier);
+	}
+
+	private VerifiedPaymentNotification verifyNotification(String provider, RawWebhookRequest rawRequest) {
 		String normalizedProvider = provider == null ? "" : provider.trim().toLowerCase();
 		if (!gateway.providerCode().equalsIgnoreCase(normalizedProvider)) {
 			throw new NotFoundException("Unsupported payment provider: " + provider);
 		}
-		VerifiedPaymentNotification notification = gateway.verifyAndParseWebhook(rawRequest);
-		return transactions.applyWebhookNotification(notification, nowSupplier);
+		return gateway.verifyAndParseWebhook(rawRequest, transactions::findAttemptByReference);
 	}
 
 	public int reconcileStaleAttempts(Instant staleBefore, int batchSize, Supplier<Instant> nowSupplier) {
-		List<UUID> ids = transactions.findStaleAttemptIds(staleBefore, batchSize);
+		List<UUID> ids = transactions.findStaleAttemptIds(gateway.providerCode(), staleBefore, batchSize);
 		int processed = 0;
 		for (UUID id : ids) {
 			reconcileAttempt(id, nowSupplier);
@@ -146,7 +147,4 @@ public class PaymentService {
 		return processed;
 	}
 
-	private static String normalizeBaseUrl(String baseUrl) {
-		return baseUrl.endsWith("/") ? baseUrl.substring(0, baseUrl.length() - 1) : baseUrl;
-	}
 }

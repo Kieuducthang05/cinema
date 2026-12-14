@@ -14,8 +14,16 @@ public record ProviderPaymentStatus(
 	String currency,
 	Instant providerPaidAt,
 	String rawCode,
-	String rawMessage
+	String rawMessage,
+	String virtualAccount
 ) {
+
+	public ProviderPaymentStatus(String provider, String merchantReference, String providerReference,
+		String providerTransactionId, PaymentStatus normalizedStatus, long amount, String currency,
+		Instant providerPaidAt, String rawCode, String rawMessage) {
+		this(provider, merchantReference, providerReference, providerTransactionId, normalizedStatus,
+			amount, currency, providerPaidAt, rawCode, rawMessage, null);
+	}
 
 	public ProviderPaymentStatus {
 		if (provider == null || provider.isBlank()) {

@@ -11,7 +11,8 @@ public record RefundCommand(
 	String providerTransactionId,
 	long amount,
 	String currency,
-	RefundReason reason
+	RefundReason reason,
+	String providerReference
 ) {
 
 	public RefundCommand {

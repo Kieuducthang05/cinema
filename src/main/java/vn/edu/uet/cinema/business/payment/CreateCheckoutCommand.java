@@ -10,13 +10,12 @@ public record CreateCheckoutCommand(
 	String merchantReference,
 	long amount,
 	String currency,
-	String description,
-	String returnUrl,
-	String webhookUrl,
+	UUID bookingId,
 	Instant expiresAt
 ) {
 
 	public CreateCheckoutCommand {
+		Objects.requireNonNull(bookingId, "bookingId is required");
 		Objects.requireNonNull(paymentAttemptId, "paymentAttemptId is required");
 		if (merchantReference == null || merchantReference.isBlank()) {
 			throw new IllegalArgumentException("merchantReference must not be blank");

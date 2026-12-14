@@ -10,7 +10,7 @@ import java.util.UUID;
  */
 public interface RefundTransactionPort {
 
-	List<ClaimedRefund> claimNextBatch(int batchSize, Duration leaseDuration, Instant now);
+	List<ClaimedRefund> claimNextBatch(String provider, int batchSize, Duration leaseDuration, Instant now);
 
 	boolean markSucceeded(UUID refundId, UUID leaseToken, String providerRefundId, Instant now);
 

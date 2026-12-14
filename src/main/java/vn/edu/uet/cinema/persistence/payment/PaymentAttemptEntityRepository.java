@@ -24,6 +24,9 @@ interface PaymentAttemptEntityRepository extends JpaRepository<PaymentAttemptEnt
 
 	Optional<PaymentAttemptEntity> findFirstByBookingIdOrderByCreatedAtDesc(UUID bookingId);
 
+	@Query("select p.id from PaymentAttemptEntity p where p.merchantReference = :reference")
+	Optional<UUID> findIdByMerchantReference(String reference);
+
 	Optional<PaymentAttemptEntity> findByMerchantReference(String merchantReference);
 
 	@Modifying(clearAutomatically = true, flushAutomatically = true)
@@ -31,14 +34,17 @@ interface PaymentAttemptEntityRepository extends JpaRepository<PaymentAttemptEnt
 		update payment_attempt
 		set status = 'PENDING',
 		    provider_reference = coalesce(:providerReference, provider_reference),
-		    checkout_url = coalesce(:checkoutUrl, checkout_url),
+		    checkout_url = coalesce(checkout_url, :checkoutUrl),
 		    checkout_expires_at = coalesce(:checkoutExpiresAt, checkout_expires_at),
+		    checkout_va = coalesce(checkout_va, :virtualAccount),
+		    checkout_qr = coalesce(checkout_qr, decode(:qrCode, 'base64')),
 		    last_error_code = null,
 		    last_error_message = null,
 		    updated_at = :now
 		where id = :id and status in ('CREATED', 'PENDING', 'UNKNOWN')
 		""")
-	int markPending(UUID id, String providerReference, String checkoutUrl, Instant checkoutExpiresAt, Instant now);
+	int markPending(UUID id, String providerReference, String checkoutUrl, Instant checkoutExpiresAt,
+		String virtualAccount, String qrCode, Instant now);
 
 	@Modifying(clearAutomatically = true, flushAutomatically = true)
 	@Query(nativeQuery = true, value = """
@@ -66,6 +72,7 @@ interface PaymentAttemptEntityRepository extends JpaRepository<PaymentAttemptEnt
 	@Query(nativeQuery = true, value = """
 		update payment_attempt
 		set status = 'SUCCEEDED',
+		    provider_reference = coalesce(:providerReference, provider_reference),
 		    provider_transaction_id = coalesce(:providerTransactionId, provider_transaction_id),
 		    provider_paid_at = coalesce(:providerPaidAt, provider_paid_at),
 		    last_error_code = null,
@@ -73,14 +80,14 @@ interface PaymentAttemptEntityRepository extends JpaRepository<PaymentAttemptEnt
 		    updated_at = :now
 		where id = :id and status in ('CREATED', 'PENDING', 'UNKNOWN')
 		""")
-	int markSucceeded(UUID id, String providerTransactionId, Instant providerPaidAt, Instant now);
+	int markSucceeded(UUID id, String providerReference, String providerTransactionId, Instant providerPaidAt, Instant now);
 
 	@Query(nativeQuery = true, value = """
 		select id from payment_attempt
-		where status in ('CREATED', 'PENDING', 'UNKNOWN')
+		where provider = :provider and status in ('CREATED', 'PENDING', 'UNKNOWN')
 		  and updated_at <= :updatedBefore
 		order by updated_at asc
 		limit :limit
 		""")
-	List<UUID> findStaleAttemptIds(Instant updatedBefore, int limit);
+	List<UUID> findStaleAttemptIds(String provider, Instant updatedBefore, int limit);
 }

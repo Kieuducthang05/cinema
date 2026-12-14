@@ -37,7 +37,7 @@ public class RefundService {
 	}
 
 	public int processPendingBatch(int batchSize, Instant now) {
-		List<ClaimedRefund> claimedBatch = transactions.claimNextBatch(batchSize, leaseDuration, now);
+		List<ClaimedRefund> claimedBatch = transactions.claimNextBatch(gateway.providerCode(), batchSize, leaseDuration, now);
 		for (ClaimedRefund claimed : claimedBatch) {
 			processSingle(claimed, now);
 		}
@@ -55,17 +55,26 @@ public class RefundService {
 			return;
 		}
 
+		RefundCommand command = new RefundCommand(
+			refund.id(),
+			refund.idempotencyKey(),
+			claimed.merchantReference(),
+			claimed.providerTransactionId(),
+			refund.amount(),
+			refund.currency(),
+			refund.reason(),
+			claimed.providerReference());
+
 		// Query before retry if this request was previously attempted or has a providerRefundId (BT-08).
 		if (refund.attemptCount() > 1 || refund.providerRefundId() != null) {
 			try {
-				RefundGatewayResult queried = gateway.queryRefund(
-					refund.idempotencyKey(), refund.providerRefundId(), claimed.providerTransactionId());
+				RefundGatewayResult queried = gateway.queryRefund(command, refund.providerRefundId());
 				if (queried.normalizedStatus() == RefundStatus.SUCCEEDED) {
 					transactions.markSucceeded(refund.id(), refund.leaseToken(), queried.providerRefundId(), now);
 					return;
 				}
-				if (queried.normalizedStatus() == RefundStatus.PROCESSING) {
-					scheduleRetryOrFail(refund, queried.providerRefundId(),
+				if (queried.normalizedStatus() == RefundStatus.PROCESSING || queried.normalizedStatus() == RefundStatus.REQUESTED) {
+					scheduleNextCheck(refund, queried.providerRefundId(),
 						formatError(queried.rawCode(), queried.rawMessage()), now);
 					return;
 				}
@@ -74,7 +83,11 @@ public class RefundService {
 						formatError(queried.rawCode(), queried.rawMessage()), now);
 					return;
 				}
-				// FAILED + retryable (e.g. not found at provider after crash before HTTP call): fall through to requestRefund
+				// A retryable lookup miss permits another submission only if no refund ID was ever recorded.
+				if (refund.providerRefundId() != null) {
+					scheduleNextCheck(refund, refund.providerRefundId(), formatError(queried.rawCode(), queried.rawMessage()), now);
+					return;
+				}
 			} catch (PaymentGatewayException e) {
 				if (isTerminalGatewayError(e.errorType())) {
 					transactions.markFailed(refund.id(), refund.leaseToken(),
@@ -89,21 +102,12 @@ public class RefundService {
 			}
 		}
 
-		RefundCommand command = new RefundCommand(
-			refund.id(),
-			refund.idempotencyKey(),
-			claimed.merchantReference(),
-			claimed.providerTransactionId(),
-			refund.amount(),
-			refund.currency(),
-			refund.reason());
-
 		try {
 			RefundGatewayResult result = gateway.requestRefund(command);
 			switch (result.normalizedStatus()) {
 				case SUCCEEDED -> transactions.markSucceeded(
 					refund.id(), refund.leaseToken(), result.providerRefundId(), now);
-				case PROCESSING, REQUESTED -> scheduleRetryOrFail(
+				case PROCESSING, REQUESTED -> scheduleNextCheck(
 					refund, result.providerRefundId(), formatError(result.rawCode(), result.rawMessage()), now);
 				case FAILED -> {
 					if (result.retryable()) {
@@ -129,10 +133,15 @@ public class RefundService {
 	}
 
 	private void scheduleRetryOrFail(RefundRequest refund, String providerRefundId, String error, Instant now) {
-		if (refund.attemptCount() >= maxAttempts) {
+		if (providerRefundId == null && refund.attemptCount() >= maxAttempts) {
 			transactions.markFailed(refund.id(), refund.leaseToken(), error, now);
 			return;
 		}
+		scheduleNextCheck(refund, providerRefundId, error, now);
+	}
+
+	// An accepted refund can stay pending beyond the retry limit. Keep polling its ID with capped backoff.
+	private void scheduleNextCheck(RefundRequest refund, String providerRefundId, String error, Instant now) {
 		int shift = Math.min(Math.max(refund.attemptCount() - 1, 0), 10);
 		Duration delay = baseBackoff.multipliedBy(1L << shift);
 		if (delay.compareTo(MAX_BACKOFF) > 0) {

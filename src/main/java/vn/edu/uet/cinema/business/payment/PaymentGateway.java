@@ -1,5 +1,8 @@
 package vn.edu.uet.cinema.business.payment;
 
+import java.util.Optional;
+import java.util.function.Function;
+
 /**
  * Provider-agnostic outbound port for hosted checkout, payment query, webhook verification, and full refunds.
  */
@@ -16,9 +19,10 @@ public interface PaymentGateway {
 
 	ProviderPaymentStatus queryPayment(String merchantReference, String providerReference);
 
-	VerifiedPaymentNotification verifyAndParseWebhook(RawWebhookRequest request);
+	VerifiedPaymentNotification verifyAndParseWebhook(RawWebhookRequest request,
+		Function<String, Optional<PaymentAttempt>> findAttempt);
 
 	RefundGatewayResult requestRefund(RefundCommand command);
 
-	RefundGatewayResult queryRefund(String refundIdempotencyKey, String providerRefundId, String providerTransactionId);
+	RefundGatewayResult queryRefund(RefundCommand command, String providerRefundId);
 }

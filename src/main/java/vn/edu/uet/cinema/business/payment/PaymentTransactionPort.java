@@ -16,14 +16,17 @@ public interface PaymentTransactionPort {
 	/** Commit the dispatch decision before network I/O. A deadline is returned only for a payable hold. */
 	Optional<Instant> prepareCheckoutDispatch(PaymentAttempt attempt, boolean replay, Instant now);
 
-	PaymentAttempt recordCheckoutPending(UUID attemptId, String providerReference, String checkoutUrl,
-		Instant checkoutExpiresAt, Instant now);
+	PaymentAttempt recordCheckoutPending(UUID attemptId, CheckoutSession checkout, Instant now);
+
+	Optional<byte[]> findCheckoutQr(UUID customerId, UUID bookingId, Instant now);
 
 	PaymentAttempt recordCheckoutUnknown(UUID attemptId, String errorCode, String errorMessage, Instant now);
 
 	PaymentAttempt recordCheckoutFailed(UUID attemptId, String errorCode, String errorMessage, Instant now);
 
 	PaymentSummary loadPaymentSummary(UUID customerId, UUID bookingId, Instant now);
+
+	Optional<PaymentAttempt> findAttemptByReference(String reference);
 
 	Optional<PaymentAttempt> findAttemptById(UUID attemptId);
 
@@ -33,5 +36,5 @@ public interface PaymentTransactionPort {
 	PaymentAttempt applyProviderQueryStatus(UUID attemptId, ProviderPaymentStatus status,
 		Supplier<Instant> nowSupplier);
 
-	List<UUID> findStaleAttemptIds(Instant updatedBefore, int limit);
+	List<UUID> findStaleAttemptIds(String provider, Instant updatedBefore, int limit);
 }

@@ -72,13 +72,13 @@ class RefundWorkerAndEndToEndTest {
 
 		RefundRequest initial1 = refundRequests.findByBookingId(UUID.fromString(booking1)).orElseThrow();
 		Instant t0 = Instant.now();
-		List<ClaimedRefund> crashedClaim = refundTxPort.claimNextBatch(10, Duration.ofMinutes(2), t0);
+		List<ClaimedRefund> crashedClaim = refundTxPort.claimNextBatch("fake", 10, Duration.ofMinutes(2), t0);
 		assertThat(crashedClaim).hasSize(1);
 		assertThat(crashedClaim.get(0).refund().id()).isEqualTo(initial1.id());
 		assertThat(crashedClaim.get(0).refund().status()).isEqualTo(RefundStatus.PROCESSING);
 
 		// Before lease expiry, another worker cannot claim it
-		assertThat(refundTxPort.claimNextBatch(10, Duration.ofMinutes(2), t0.plusSeconds(30))).isEmpty();
+		assertThat(refundTxPort.claimNextBatch("fake", 10, Duration.ofMinutes(2), t0.plusSeconds(30))).isEmpty();
 
 		// After lease expiry, recovery worker reclaims and succeeds
 		int recovered = refundService.processPendingBatch(10, t0.plus(3, ChronoUnit.MINUTES));

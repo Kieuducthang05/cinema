@@ -5,13 +5,16 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Function;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import vn.edu.uet.cinema.business.payment.CheckoutSession;
 import vn.edu.uet.cinema.business.payment.CreateCheckoutCommand;
+import vn.edu.uet.cinema.business.payment.PaymentAttempt;
 import vn.edu.uet.cinema.business.payment.PaymentGateway;
 import vn.edu.uet.cinema.business.payment.PaymentGatewayErrorType;
 import vn.edu.uet.cinema.business.payment.PaymentGatewayException;
@@ -127,7 +130,8 @@ public class FakePaymentAdapter extends AbstractPaymentGatewayAdapter {
 	}
 
 	@Override
-	public VerifiedPaymentNotification verifyAndParseWebhook(RawWebhookRequest request) {
+	public VerifiedPaymentNotification verifyAndParseWebhook(RawWebhookRequest request,
+		Function<String, Optional<PaymentAttempt>> findAttempt) {
 		Objects.requireNonNull(request, "request is required");
 		verifyHmacSha256(request.rawBody(), request.header(SIGNATURE_HEADER), webhookSecret, SIGNATURE_HEADER);
 
@@ -182,9 +186,8 @@ public class FakePaymentAdapter extends AbstractPaymentGatewayAdapter {
 	}
 
 	@Override
-	public RefundGatewayResult queryRefund(String refundIdempotencyKey, String providerRefundId,
-		String providerTransactionId) {
-		FakeRefundRecord record = refundsByIdempotencyKey.get(refundIdempotencyKey);
+	public RefundGatewayResult queryRefund(RefundCommand command, String providerRefundId) {
+		FakeRefundRecord record = refundsByIdempotencyKey.get(command.idempotencyKey());
 		if (record == null) {
 			return new RefundGatewayResult(RefundStatus.FAILED, providerRefundId, true, "FAKE_REFUND_NOT_FOUND",
 				"Refund not found at fake provider");

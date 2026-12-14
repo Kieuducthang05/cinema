@@ -38,7 +38,7 @@ class JpaRefundTransactionAdapter implements RefundTransactionPort {
 	}
 
 	@Override
-	public List<ClaimedRefund> claimNextBatch(int batchSize, Duration leaseDuration, Instant now) {
+	public List<ClaimedRefund> claimNextBatch(String provider, int batchSize, Duration leaseDuration, Instant now) {
 		Instant truncatedNow = now.truncatedTo(ChronoUnit.MICROS);
 		Instant leaseExpiresAt = truncatedNow.plus(leaseDuration).truncatedTo(ChronoUnit.MICROS);
 		Timestamp nowTs = Timestamp.from(truncatedNow);
@@ -48,8 +48,8 @@ class JpaRefundTransactionAdapter implements RefundTransactionPort {
 			List<Map<String, Object>> claimedIds = jdbc.queryForList("""
 				with claimed as (
 					select id from refund_request
-					where (status = 'REQUESTED' and next_attempt_at <= ?)
-					   or (status = 'PROCESSING' and lease_expires_at <= ?)
+					where provider = ? and ((status = 'REQUESTED' and next_attempt_at <= ?)
+					   or (status = 'PROCESSING' and lease_expires_at <= ?))
 					order by next_attempt_at asc, created_at asc
 					for update skip locked
 					limit ?
@@ -63,15 +63,15 @@ class JpaRefundTransactionAdapter implements RefundTransactionPort {
 				from claimed
 				where rr.id = claimed.id
 				returning rr.id
-				""", nowTs, nowTs, batchSize, leaseTs, nowTs);
+				""", provider, nowTs, nowTs, batchSize, leaseTs, nowTs);
 
 			List<ClaimedRefund> result = new ArrayList<>(claimedIds.size());
 			for (Map<String, Object> row : claimedIds) {
 				UUID refundId = (UUID) row.get("id");
 				RefundRequest refund = refunds.findById(refundId).orElseThrow().toDomain();
-				PaymentAttemptEntity attempt = attempts.findById(refund.paymentAttemptId()).orElseThrow();
-				result.add(new ClaimedRefund(refund, attempt.toDomain().merchantReference(),
-					attempt.toDomain().providerTransactionId()));
+				var attempt = attempts.findById(refund.paymentAttemptId()).orElseThrow().toDomain();
+				result.add(new ClaimedRefund(refund, attempt.merchantReference(),
+					attempt.providerTransactionId(), attempt.providerReference()));
 			}
 			return result;
 		});

@@ -6,6 +6,7 @@ package vn.edu.uet.cinema.business.payment;
 public record ClaimedRefund(
 	RefundRequest refund,
 	String merchantReference,
-	String providerTransactionId
+	String providerTransactionId,
+	String providerReference
 ) {
 }
