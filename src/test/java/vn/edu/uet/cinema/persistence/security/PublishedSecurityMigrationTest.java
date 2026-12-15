@@ -39,6 +39,24 @@ class PublishedSecurityMigrationTest {
     private static final String JWT_SECRET = "legacy-test-jwt-secret-at-least-32-bytes";
     private static final Instant NOW = Instant.parse("2026-12-11T00:00:00Z");
 
+    @org.junit.jupiter.api.Test
+    void migrationCountsAlreadyActiveWindowsAndKeepsTheirHistory() {
+        String schema="quota_"+UUID.randomUUID().toString().replace("-", "");
+        String url=POSTGRES.getJdbcUrl();
+        var source=new DriverManagerDataSource(url+(url.contains("?")?"&":"?")+"currentSchema="+schema,
+            POSTGRES.getUsername(),POSTGRES.getPassword());
+        Flyway.configure().dataSource(source).schemas(schema).defaultSchema(schema).target("15").load().migrate();
+        var jdbc=new JdbcTemplate(source);
+        jdbc.update("insert into api_rate_bucket values ('one','1234',?),('two','5678',?)",
+            Timestamp.from(NOW),Timestamp.from(NOW));
+        Flyway.configure().dataSource(source).schemas(schema).defaultSchema(schema).load().migrate();
+        assertThat(jdbc.queryForObject("select used from api_rate_capacity", Long.class)).isEqualTo(2);
+        assertThat(jdbc.queryForObject("select events from api_rate_bucket where bucket_key='one'",String.class))
+            .isEqualTo("1234");
+        jdbc.execute("truncate api_rate_bucket");
+        assertThat(jdbc.queryForObject("select used from api_rate_capacity", Long.class)).isZero();
+    }
+
     @ParameterizedTest
     @ValueSource(booleans = {false, true})
     void upgradePreservesPublishedDataAndDeliversLegacyMail(boolean dedicatedOldKey) throws Exception {
@@ -71,7 +89,7 @@ class PublishedSecurityMigrationTest {
         var latest = Flyway.configure().dataSource(source).schemas(schema).defaultSchema(schema).load();
         latest.migrate();
         latest.validate();
-        assertThat(latest.info().current().getVersion().toString()).isEqualTo("15");
+        assertThat(latest.info().current().getVersion().toString()).isEqualTo("16");
         assertThat(jdbc.queryForObject("select email_verified_at from account where id=?", Timestamp.class, verified))
             .isEqualTo(Timestamp.from(NOW.minusSeconds(60)));
         assertThat(jdbc.queryForObject("select count(*) from hold_created where booking_id=? and account_id=?",

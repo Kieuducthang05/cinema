@@ -33,11 +33,19 @@ public class HoldSecurity {
         if(rows.isEmpty()) throw new NotFoundException("Account not found");
         if(verificationRequired && !rows.getFirst()) throw new EmailNotVerifiedException();
         if(!quotaEnabled) return;
-        jdbc.update("delete from hold_created where account_id=? and created_at<=?",booking.customerId(),Timestamp.from(now.minus(window)));
-        List<Instant> history=jdbc.query("select created_at from hold_created where account_id=? order by created_at",
-            (rs,n)->rs.getTimestamp(1).toInstant(),booking.customerId());
-        if(history.size()>=limit) {
-            Instant release=history.get(history.size()-limit).plus(window);
+        // Use a new statement after the account lock so a concurrent commit is visible.
+        // Keep the exact expiry boundary even between periodic cleanup runs.
+        List<Instant> history = jdbc.query("""
+            with expired as (
+                delete from hold_created where account_id=? and created_at<=?
+            )
+            select created_at from hold_created where account_id=? and created_at>?
+            order by created_at desc offset ? limit 1
+            """, (rs,n) -> rs.getTimestamp(1).toInstant(),
+            booking.customerId(), Timestamp.from(now.minus(window)),
+            booking.customerId(), Timestamp.from(now.minus(window)), limit - 1);
+        if (!history.isEmpty()) {
+            Instant release=history.getFirst().plus(window);
             throw new RateLimitException("HOLD_QUOTA_EXCEEDED",Math.max(1,(Duration.between(now,release).toMillis()+999)/1000));
         }
     }

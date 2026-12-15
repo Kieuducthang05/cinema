@@ -17,7 +17,8 @@ C1 dùng PostgreSQL làm kho bộ đếm chung cho các instance. C2 ghi lịch 
 | `app.security.rate.booking-window` | PT1M | Cửa sổ trượt booking |
 | `app.security.rate.resend-account` | 3 | Yêu cầu resend / tài khoản |
 | `app.security.rate.resend-window` | PT1H | Cửa sổ trượt resend |
-| `app.security.rate.maximum-keys` | 100000 | Số bucket còn hoạt động tối đa |
+| `app.security.rate.maximum-keys` | 100000 | Số bucket tối đa |
+| `app.security.rate.cleanup-ms` | 30000 | Khoảng nghỉ giữa hai lần dọn bucket hết hạn (ms) |
 | `app.security.hold.quota-enabled` | true | Bật quota Hold thành công |
 | `app.security.hold.limit` | 3 | Hold thành công / tài khoản |
 | `app.security.hold.window` | PT30M | Cửa sổ trượt quota |
@@ -32,7 +33,9 @@ C1 dùng PostgreSQL làm kho bộ đếm chung cho các instance. C2 ghi lịch 
 
 Ví dụ biến môi trường tương ứng: `APP_SECURITY_RATE_LOGIN_EMAIL=5`, `APP_SECURITY_HOLD_LIMIT=3`, `APP_EMAIL_DELIVERY=smtp` theo cơ chế cấu hình Spring. Các instance dùng cùng DB, cùng cửa sổ/ngưỡng và đồng hồ UTC đồng bộ. Khi đổi tăng cửa sổ quota, dữ liệu đã dọn trước đó không thể khôi phục: cần triển khai thay đổi retention trước và chờ đủ cửa sổ mới.
 
-Bucket dùng khóa SHA-256 thay email/IP thô. Kiểm tra tất cả bucket của một request trong một transaction dưới advisory lock chung; vượt một bucket thì không tăng các bucket còn lại. Retry-After lấy thời gian tối đa cần đợi trong các bucket đang chặn. Cửa sổ loại lượt có timestamp bằng đúng `now - window`. Khi đầy giới hạn số khóa, trả 429 với Retry-After 1 giây, giữ bucket đang hoạt động; sau TTL có thể nhận khóa mới. Đây là hành vi bảo toàn hạn mức, không cam kết luôn có chỗ sau một giây.
+Bucket dùng khóa SHA-256 thay email/IP thô. Kiểm tra tất cả bucket của một request trong một transaction với advisory lock theo từng khóa, lấy theo thứ tự cố định. Nếu vượt một bucket thì không tăng các bucket còn lại. Retry-After lấy thời gian tối đa cần đợi trong các bucket đang chặn. Cửa sổ loại lượt có timestamp bằng đúng `now - window`. Khi đầy giới hạn số khóa, trả 429 với Retry-After 1 giây, giữ bucket đang hoạt động; sau TTL có thể nhận khóa mới. Đây là hành vi bảo toàn hạn mức, không cam kết luôn có chỗ sau một giây.
+
+V16 khởi tạo bộ đếm `api_rate_capacity` từ dữ liệu cũ. Trigger cập nhật bộ đếm theo số dòng thêm hoặc xóa trong cùng transaction. Mỗi lần dọn định kỳ xử lý tối đa 5.000 khóa hết hạn. Khi vượt sức chứa, request thử thu hồi tối đa 256 khóa hết hạn chưa bị khóa trước khi từ chối. Dừng các instance cũ trước khi chạy Flyway V16 và khởi động đồng bộ bản mới vì hai phiên bản sử dụng cách khóa khác nhau.
 
 Login được kiểm tra trước BCrypt, kể cả JSON lỗi vẫn tính IP. Body login tối đa 8 KiB; quá mức trả 400 chung. Booking chỉ tính rate limit khi JWT CUSTOMER hợp lệ; request tạo booking thất bại vẫn tính lượt API. Đọc/bỏ/thanh toán booking không dùng bucket tạo Hold. Địa chỉ IP lấy từ kết nối; ứng dụng đặt `server.forward-headers-strategy=none` và bỏ qua X-Forwarded-For. Sau reverse proxy, bucket IP sẽ là IP proxy nếu connector không được cấu hình lấy IP thực một cách tin cậy; cần kiểm tra mô hình ingress trước khi chọn ngưỡng dùng chung mạng.
 
@@ -84,7 +87,7 @@ mvn verify
 
 Bộ C dùng PostgreSQL thật và đồng hồ điều khiển được. Có kiểm thử chia sẻ counter giữa hai adapter dùng cùng DB, cạnh tranh request/quota/token, rollback, ranh giới cửa sổ, mail retry, SMTP cục bộ và nâng cấp schema V9 có dữ liệu lên V12, cùng hai ca nâng cấp V11 giữ token/outbox với khóa cũ suy từ JWT hoặc khóa Base64 riêng. Xem kết quả thực tế trong [báo cáo thực hiện](bao-cao-thuc-hien.md); không suy ra PASS từ danh sách ca.
 
-Chưa đo hiệu năng limiter trên tải production; advisory lock chung có thể là điểm giới hạn khi tăng tải. Cần phép đo riêng trước khi chốt ngưỡng triển khai. SMTP cục bộ kiểm tra adapter, không thay thế việc xác nhận cấu hình nhà cung cấp và khả năng nhận email thật của môi trường deploy.
+Các tài khoản dùng chung IP vẫn phải chờ nhau ở bucket IP. Tạo nhiều khóa mới có thể gây tranh chấp hàng đếm sức chứa. Xem [kết quả kiểm thử tích hợp](../2026-12-16-ABC-toi-uu.md). Cần phép đo riêng trước khi chốt ngưỡng triển khai. SMTP cục bộ kiểm tra adapter, không thay thế việc xác nhận cấu hình nhà cung cấp và khả năng nhận email thật của môi trường deploy.
 
 ## Nâng cấp nhánh C đã công bố lên V12
 

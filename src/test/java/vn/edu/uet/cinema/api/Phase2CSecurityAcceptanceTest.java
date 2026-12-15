@@ -142,6 +142,71 @@ class Phase2CSecurityAcceptanceTest {
         clock.advance(300);second.login("new@example.com","192.0.2.41");
         assertThat(jdbc.queryForObject("select count(*) from api_rate_bucket",Integer.class)).isEqualTo(2);
     }
+    private vn.edu.uet.cinema.persistence.security.JdbcRequestLimiter cappedLimiter(int capacity) {
+        var tx = new org.springframework.transaction.support.TransactionTemplate(
+            new org.springframework.jdbc.datasource.DataSourceTransactionManager(jdbc.getDataSource()));
+        return new vn.edu.uet.cinema.persistence.security.JdbcRequestLimiter(jdbc, tx, clock, true,
+            5, 20, 10, 60, 3, capacity, java.time.Duration.ofMinutes(5),
+            java.time.Duration.ofMinutes(1), java.time.Duration.ofHours(1));
+    }
+
+    @Test
+    void disjointExistingWindowsProceedWhileAnotherAccountAndIpAreLocked() {
+        var local = cappedLimiter(4);
+        UUID a = UUID.randomUUID(), b = UUID.randomUUID();
+        local.booking(a, "192.0.2.71");
+        local.booking(b, "192.0.2.72");
+        var tx = new org.springframework.transaction.support.TransactionTemplate(
+            new org.springframework.jdbc.datasource.DataSourceTransactionManager(jdbc.getDataSource()));
+        try (var pool = java.util.concurrent.Executors.newSingleThreadExecutor()) {
+            tx.executeWithoutResult(status -> {
+                local.booking(a, "192.0.2.71");
+                var independent = pool.submit(() -> local.booking(b, "192.0.2.72"));
+                assertThatCode(() -> independent.get(5, java.util.concurrent.TimeUnit.SECONDS))
+                    .doesNotThrowAnyException();
+            });
+        }
+        assertThat(jdbc.queryForObject("select used from api_rate_capacity", Long.class)).isEqualTo(4);
+    }
+
+    @Test
+    void concurrentNewWindowsCannotOverrunTheCapOrLeavePartialCharges() throws Exception {
+        var local = cappedLimiter(4);
+        var start = new java.util.concurrent.CountDownLatch(1);
+        try (var pool = java.util.concurrent.Executors.newFixedThreadPool(8)) {
+            var jobs = new java.util.ArrayList<java.util.concurrent.Future<Boolean>>();
+            for (int i=1; i<=8; i++) {
+                String ip="192.0.2."+i;
+                jobs.add(pool.submit(() -> {
+                    start.await();
+                    try { local.booking(UUID.randomUUID(), ip); return true; }
+                    catch (RateLimitException denied) { return false; }
+                }));
+            }
+            start.countDown();
+            int passed=0;
+            for (var job:jobs) if (job.get(10, java.util.concurrent.TimeUnit.SECONDS)) passed++;
+            assertThat(passed).isEqualTo(2);
+        }
+        assertThat(jdbc.queryForObject("select count(*) from api_rate_bucket", Long.class)).isEqualTo(4);
+        assertThat(jdbc.queryForObject("select used from api_rate_capacity", Long.class)).isEqualTo(4);
+        clock.advance(60);
+        local.cleanup();
+        assertThat(jdbc.queryForObject("select used from api_rate_capacity", Long.class)).isZero();
+        assertThat(jdbc.queryForObject("select count(*) from api_rate_bucket", Long.class)).isZero();
+    }
+
+    @Test
+    void rejectedNewKeyDoesNotSpendTheOtherKeysLastSlot() {
+        var local=cappedLimiter(2);
+        UUID user=UUID.randomUUID();
+        for(int i=0;i<9;i++) local.booking(user,"192.0.2.7");
+        assertThatThrownBy(() -> local.booking(user,"192.0.2.8")).isInstanceOf(RateLimitException.class);
+        local.booking(user,"192.0.2.7");
+        assertThatThrownBy(() -> local.booking(user,"192.0.2.7")).isInstanceOf(RateLimitException.class);
+        assertThat(jdbc.queryForObject("select used from api_rate_capacity", Long.class)).isEqualTo(2);
+    }
+
     @Test
     void ct05DatabaseFailureRollsBackBothBookingAndQuotaHistory() throws Exception {
         String jwt=verifiedCustomer(),body=bookingBody();UUID account=accountId(jwt);

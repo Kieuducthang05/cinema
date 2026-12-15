@@ -14,7 +14,7 @@ import org.springframework.transaction.support.TransactionOperations;
 import vn.edu.uet.cinema.business.account.AccountService;
 import vn.edu.uet.cinema.business.security.*;
 
-/** Shared, bounded sliding windows. One short advisory lock makes multi-bucket checks atomic. */
+/** Shared, bounded sliding windows. Lock only the account/email and IP being charged, in a stable order. */
 @Component
 public class JdbcRequestLimiter implements RequestLimiter {
     private final JdbcTemplate jdbc;
@@ -55,38 +55,86 @@ public class JdbcRequestLimiter implements RequestLimiter {
     public void resend(UUID account) {
         consume(List.of(new Bucket(hash("resend:"+account),resendLimit,resendWindow)));
     }
+    private static final String UPSERT = """
+        insert into api_rate_bucket (bucket_key,events,expires_at)
+        values %s
+        on conflict (bucket_key) do update set events=excluded.events, expires_at=excluded.expires_at
+        """;
+
     private void consume(List<Bucket> buckets) {
         if (!enabled) return;
-        Long retry=tx.execute(status -> {
-            jdbc.execute("select pg_advisory_xact_lock(713021001)");
-            Instant now=clock.instant();
-            jdbc.update("delete from api_rate_bucket where expires_at <= ?",Timestamp.from(now));
-            long wait=0; int missing=0;
-            Map<String,List<Long>> active=new LinkedHashMap<>();
-            for (Bucket b:buckets) {
-                List<String> rows=jdbc.query("select events from api_rate_bucket where bucket_key=?",(rs,n)->rs.getString(1),b.key());
-                List<Long> events=new ArrayList<>();
-                if (rows.isEmpty()) missing++;
-                else for (String event:rows.getFirst().split(",")) {
-                    long time=Long.parseLong(event);
-                    if (time>now.minus(b.window()).toEpochMilli()) events.add(time);
+        tx.executeWithoutResult(status -> {
+            Bucket first = buckets.getFirst();
+            Bucket last = buckets.getLast();
+            // Include absent keys. A hash collision only serializes two unrelated keys.
+            // The next statement must get a fresh READ COMMITTED snapshot after waiting.
+            jdbc.query("""
+                select pg_advisory_xact_lock(k) from (
+                    select distinct k from (values (cast(? as bigint)), (cast(? as bigint))) ids(k)
+                    order by k
+                ) ordered
+                """, (rs, row) -> 0, lockId(first), lockId(last));
+            Instant now = clock.instant();
+            Map<String, String> stored = new HashMap<>();
+            jdbc.query("""
+                select bucket_key,events from api_rate_bucket
+                where bucket_key in (?,?) order by bucket_key for update
+                """, rs -> { stored.put(rs.getString(1), rs.getString(2)); }, first.key(), last.key());
+
+            long wait = 0;
+            List<Object> values = new ArrayList<>(3 * buckets.size());
+            for (Bucket b : buckets) {
+                long cutoff = now.minus(b.window()).toEpochMilli();
+                List<Long> times = new ArrayList<>();
+                String encoded = stored.get(b.key());
+                if (encoded != null && !encoded.isEmpty()) {
+                    for (String event : encoded.split(",")) {
+                        long time = Long.parseLong(event);
+                        if (time > cutoff) times.add(time);
+                    }
                 }
-                active.put(b.key(),events);
-                if (events.size()>=b.limit()) wait=Math.max(wait,events.get(events.size()-b.limit())+b.window().toMillis()-now.toEpochMilli());
+                if (times.size() >= b.limit()) {
+                    wait = Math.max(wait, times.get(times.size() - b.limit()) - cutoff);
+                }
+                times.add(now.toEpochMilli());
+                values.add(b.key());
+                values.add(String.join(",", times.stream().map(String::valueOf).toList()));
+                values.add(Timestamp.from(now.plus(b.window())));
             }
-            if (wait>0) return (wait+999)/1000;
-            Integer count=jdbc.queryForObject("select count(*) from api_rate_bucket",Integer.class);
-            if (count+missing>maximumKeys) return 1L; // Fail closed, never evict an active security bucket.
-            for (Bucket b:buckets) {
-                List<Long> events=active.get(b.key()); events.add(now.toEpochMilli());
-                String encoded=String.join(",",events.stream().map(String::valueOf).toList());
-                jdbc.update("insert into api_rate_bucket(bucket_key,events,expires_at) values (?,?,?) on conflict(bucket_key) do update set events=excluded.events,expires_at=excluded.expires_at",
-                    b.key(),encoded,Timestamp.from(now.plus(b.window())));
+            if (wait > 0) throw new RateLimitException("RATE_LIMITED", (wait + 999) / 1000);
+
+            String tuples = String.join(",", Collections.nCopies(buckets.size(), "(?,?,?)"));
+            jdbc.update(UPSERT.formatted(tuples), values.toArray());
+            // The INSERT trigger has locked the counter until commit for new keys.
+            // Existing windows never queue on the capacity row. Reclaim only expired
+            // keys under pressure; on refusal both buckets and the counter roll back.
+            if (stored.size() < buckets.size()) {
+                long excess = jdbc.queryForObject("select used from api_rate_capacity", Long.class) - maximumKeys;
+                if (excess > 0 && prune(now, 256) < excess) {
+                    throw new RateLimitException("RATE_LIMITED", 1);
+                }
             }
-            return 0L;
         });
-        if (retry!=null && retry>0) throw new RateLimitException("RATE_LIMITED",retry);
     }
+
+    private static long lockId(Bucket b) {
+        return Long.parseUnsignedLong(b.key(), 0, 16, 16);
+    }
+
+    private int prune(Instant now, int batchSize) {
+        return jdbc.update("""
+            delete from api_rate_bucket where bucket_key in (
+                select bucket_key from api_rate_bucket where expires_at <= ?
+                order by expires_at limit ? for update skip locked
+            )
+            """, Timestamp.from(now), batchSize);
+    }
+
+    @org.springframework.scheduling.annotation.Scheduled(fixedDelayString="${app.security.rate.cleanup-ms:30000}")
+    public void cleanup() {
+        if (enabled) prune(clock.instant(), 5000);
+    }
+
     static String hash(String value) {
         try { return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8))); }
         catch (java.security.NoSuchAlgorithmException e) { throw new IllegalStateException(e); }

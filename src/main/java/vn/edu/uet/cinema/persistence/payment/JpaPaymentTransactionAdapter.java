@@ -65,22 +65,25 @@ class JpaPaymentTransactionAdapter implements PaymentTransactionPort {
 	public PrepareAttemptResult prepareAttempt(UUID customerId, UUID bookingId, String provider, Instant now) {
 		try {
 			return transaction.execute(status -> {
-				Booking owned = bookings.findById(bookingId)
+				// Lock the showtime before the booking. Load the entity only after both locks
+				// to avoid reusing a pre-lock snapshot from Hibernate's first-level cache.
+				List<Map<String, Object>> showtimeRows = jdbc.queryForList("""
+					select s.status, s.starts_at from showtime s join booking b on b.showtime_id = s.id
+					where b.id = ? and b.customer_id = ? for share of s
+					""", bookingId, customerId);
+				if (showtimeRows.isEmpty()) {
+					throw new NotFoundException("Booking not found");
+				}
+				jdbc.queryForList("select id from booking where id = ? for update", bookingId);
+				Booking lockedBooking = bookings.findById(bookingId)
 					.filter(b -> b.customerId().equals(customerId))
 					.orElseThrow(() -> new NotFoundException("Booking not found"));
-
 				Optional<PaymentAttempt> existing = attempts.findActiveByBookingId(bookingId)
 					.map(PaymentAttemptEntity::toDomain);
 				if (existing.isPresent()) {
-					return new PrepareAttemptResult(owned, existing.get(), false);
+					return new PrepareAttemptResult(lockedBooking, existing.get(), false);
 				}
 
-				List<Map<String, Object>> showtimeRows = jdbc.queryForList(
-					"select status, starts_at from showtime where id = ? for share",
-					owned.showtimeId());
-				if (showtimeRows.isEmpty()) {
-					throw new ConflictException("Showtime no longer exists");
-				}
 				String showtimeStatus = (String) showtimeRows.get(0).get("status");
 				Instant startsAt = ((Timestamp) showtimeRows.get(0).get("starts_at")).toInstant();
 				if ("CANCELLED".equals(showtimeStatus)) {
@@ -90,18 +93,6 @@ class JpaPaymentTransactionAdapter implements PaymentTransactionPort {
 					throw new ConflictException("Showtime has already started");
 				}
 
-				jdbc.queryForList("select id from booking where id = ? for update", bookingId);
-
-				Optional<PaymentAttempt> lockedExisting = attempts.findActiveByBookingId(bookingId)
-					.map(PaymentAttemptEntity::toDomain);
-				if (lockedExisting.isPresent()) {
-					Booking refreshed = bookings.findById(bookingId).orElse(owned);
-					return new PrepareAttemptResult(refreshed, lockedExisting.get(), false);
-				}
-
-				Booking lockedBooking = bookings.findById(bookingId)
-					.filter(b -> b.customerId().equals(customerId))
-					.orElseThrow(() -> new NotFoundException("Booking not found"));
 				BookingStatus currentStatus = lockedBooking.statusAt(now);
 				if (currentStatus != BookingStatus.PENDING) {
 					throw new ConflictException("Booking is " + currentStatus + ", only a Pending Booking can be paid");

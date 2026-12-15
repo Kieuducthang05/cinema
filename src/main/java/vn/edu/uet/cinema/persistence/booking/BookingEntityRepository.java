@@ -52,9 +52,9 @@ interface BookingEntityRepository extends JpaRepository<BookingEntity, UUID> {
 	@Modifying
 	@Query(nativeQuery = true, value = """
 		insert into booked_seat (booking_id, showtime_id, seat_id, price)
-		values (:bookingId, :showtimeId, :seatId, :price)
+		select booking_id, showtime_id, seat_id, price from booking_item where booking_id = :bookingId order by seat_id
 		""")
-	void insertBookedSeat(UUID bookingId, UUID showtimeId, UUID seatId, long price);
+	void insertBookedSeats(UUID bookingId);
 
 	/**
 	 * Holds the Showtime row until commit, so a cancel waits for this Booking and then cancels it, or has already

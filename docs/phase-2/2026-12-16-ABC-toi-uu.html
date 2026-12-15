@@ -1,0 +1,578 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cinema · Phase 2 · Kiểm thử tải 16/12/2026</title><style>*{box-sizing:border-box}body{margin:0 auto;padding:32px 20px 60px;background:#f6f8fc;color:#163047;max-width:1140px;font:16px/1.58 "Segoe UI",Arial,sans-serif}h1,h2,h3{line-height:1.23;letter-spacing:-.025em}h1{font-size:clamp(25px,4vw,40px)}h2{margin-top:36px;border-top:1px solid #cdd9e5;padding-top:23px}h3{margin-top:25px}section{padding:22px;background:#123353;color:white;border-radius:14px}small{font-weight:600;letter-spacing:.05em}section>small{color:#95e4d8}.row{display:flex;gap:16px;margin-top:15px;flex-wrap:wrap}article{flex:1 1 220px;padding:13px 16px;border-left:2px solid #5bc0b8;background:#ffffff0a}article b,article span{display:block}article b{font-size:31px}article span{color:#cdf3e9}a{color:#00666d;text-underline-offset:3px}li{margin:.45rem 0}.scroll{overflow:auto;margin:16px 0}table{width:100%;border-spacing:0;background:white;font-size:14px;font-variant-numeric:tabular-nums}td,th{padding:9px;border-bottom:1px solid #deebf0}th{background:#d9e8ef;text-align:left}td{white-space:nowrap}td.bad{background:#fff1e5;color:#952e0a}tr:hover{background:#eff8fc}code{font-size:.92em}@media print{body{background:white;font-size:10pt;padding:0}table{font-size:8pt}td,th{padding:3px}h2,h3{break-after:avoid}tr,section,.scroll{break-inside:avoid}.scroll{overflow:visible}section{print-color-adjust:exact}article{flex:1 1 150px}article b{font-size:16pt}}</style></head><body><h1>Phase 2 · Đo lại A + B + C sau tối ưu PostgreSQL</h1><section><small>p95 HTTP · 200 LUỒNG HỖN HỢP/GIÂY · 15 GIÂY</small><div class="row"><article><small>Kaggle · Trước · 10</small><b>21,3 ms</b><span>0 lượt bỏ · Đạt</span></article><article><small>Kaggle · Sau · 10</small><b>30,9 ms</b><span>0 lượt bỏ · Đạt</span></article><article><small>Windows · Sau · 15</small><b>116,0 ms</b><span>0 lượt bỏ · Đạt</span></article></div></section>
+<p>16/12/2026 · <a href="2026-12-16-ABC-toi-uu.json">Dữ liệu từng bước</a> · <a href="../../loadtest/abc/README.vi.md">Cách chạy</a> · <a href="2026-12-15-ABC-load.md">Báo cáo trước</a> · <a href="https://www.kaggle.com/code/kieuducthang/cinema-abc-load-comparison-1216">Kaggle riêng tư</a></p>
+<p>Trên <strong>Kaggle</strong>, cả hai bản đạt 200 luồng hỗn hợp/giây trong 15 giây, không bỏ lượt. Thời gian SQL lấy khóa giảm, nhưng p95 HTTP tăng từ 21,3 lên 30,9 ms. Ở máy Windows, bản sau đạt 200 luồng/giây với pool 15 và 30 trong các lượt đo riêng, còn pool 10 vượt ngưỡng. Đây là các mốc quan sát ngắn, chưa chứng minh công suất bền vững hay mức tăng tốc đồng đều. Ở lượt lặp 30 giây, pool 15 trên Windows trượt ngay tại 100 luồng/giây với p95 789,5 ms. Giữ mặc định 10 kết nối. Khi trình bày nên dùng số đo trên Kaggle kèm thời lượng và điều kiện thí nghiệm.</p>
+<h2>Phạm vi thay đổi</h2>
+<ul>
+<li>Nền A+B+C ở <code>9349889</code> dùng schema V15. Bản sau dùng V16. Hai mã SHA-256 của JAR trong JSON khớp giữa máy cục bộ và Kaggle. Redis tắt, giữ nguyên các giới hạn của C. Thanh toán, webhook ký HMAC và hoàn tiền dùng cổng giả lập. Chưa kiểm thử tải SePay hoặc SMTP thật.</li>
+<li>Limiter dùng khóa theo tài khoản hoặc email và IP theo thứ tự cố định, đọc và ghi gộp. V16 duy trì số khóa bằng trigger cùng giao dịch. Dọn theo lô định kỳ và thử thu hồi khóa hết hạn khi vượt giới hạn. Khóa mới vẫn có thể chờ nhau trên hàng đếm sức chứa.</li>
+<li>Hold kiểm tra quota bằng truy vấn có giới hạn sau khi khóa tài khoản. Ghi toàn bộ ghế từ booking_item bằng một câu SQL. Phần B tạo thanh toán theo thứ tự khóa suất rồi đơn và bỏ truy vấn lặp. Khi lên V16 cần dừng các instance cũ trước khi khởi động bản mới. Xem <a href="C-bao-mat/van-hanh-va-kiem-thu.md">hướng dẫn C</a>.</li>
+<li>Báo cáo Surefire của 39 bộ test ghi nhận 240 đạt, 0 bỏ qua. Lần verify đầu trượt một test QR do tạo thời hạn bằng đồng hồ CSDL. Sau khi dùng đồng hồ của ứng dụng để tạo dữ liệu hết hạn, cả 6 test SePay đều đạt khi chạy lại. Bộ kiểm tra công cụ tải cũng đạt khi chạy 10 hàm trên Windows và 3 hàm cần hệ thống tệp hoặc shell Linux trên WSL.</li>
+</ul>
+<h2>Cách đọc</h2>
+<p>k6 chạy 70% đọc sơ đồ, 10% thử ghế đang bị giữ và 20% đặt vé trọn luồng. Mỗi đơn gồm 5 yêu cầu HTTP. Mức 200 luồng hỗn hợp/giây tương đương khoảng 40 đơn và 360 yêu cầu HTTP/giây nếu phát đủ tải. Từng mức dùng dữ liệu ghế mới. PostgreSQL và ứng dụng khởi động mới cho mỗi cấu hình.</p>
+<p><a href="../../loadtest/report.py">Tiêu chí dự án</a> yêu cầu p95 HTTP ≤ 200 ms, lỗi ≤ 1%, kiểm tra đúng ≥ 99%, thực hiện ≥ 95% mục tiêu, không bỏ lượt và không hết ghế thử nghiệm. 409 và 429 chỉ hợp lệ đúng tình huống và có kiểm tra nội dung. Lượt bị bỏ là lượt k6 chưa khởi chạy được.</p>
+<p>Trong hai bảng so sánh, mỗi ô ghi <strong>p95 HTTP (ms) / số lượt bỏ</strong>. Ô in đậm là bước trượt. Tranh một ghế từ cùng IP diễn ra trong giây đầu, trước khi làm nóng. Các mức 100, 150, 200 và 40 chạy lần lượt 12, 15, 15 và 15 giây sau 8 giây làm nóng.</p>
+<h2>Kaggle · PostgreSQL 16.16 chạy trực tiếp trên Linux, 4 CPU</h2>
+<p>Một notebook riêng tư chạy lần lượt bản trước và sau, cả hai dùng Java 21, k6 2.3.0 và HikariCP 10 kết nối. Mỗi bản chạy một lần. Cả hai đạt các mức hỗn hợp và chuyên thanh toán. Dữ liệu ít nên chênh lệch giữa hai bản có thể chịu ảnh hưởng của thứ tự chạy.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Bản và pool</th>
+<th style="text-align:right">Cùng IP</th>
+<th style="text-align:right">Hỗn hợp 100</th>
+<th style="text-align:right">Hỗn hợp 150</th>
+<th style="text-align:right">Hỗn hợp 200</th>
+<th style="text-align:right">Thanh toán 40</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Trước · 10</td>
+<td class="bad" style="text-align:right"><strong>621,2 / 0</strong></td>
+<td style="text-align:right">29,5 / 0</td>
+<td style="text-align:right">24,9 / 0</td>
+<td style="text-align:right">21,3 / 0</td>
+<td style="text-align:right">14,8 / 0</td>
+</tr>
+<tr>
+<td>Sau · 10</td>
+<td class="bad" style="text-align:right"><strong>698,9 / 0</strong></td>
+<td style="text-align:right">33,7 / 0</td>
+<td style="text-align:right">27,6 / 0</td>
+<td style="text-align:right">30,9 / 0</td>
+<td style="text-align:right">14,4 / 0</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Kaggle · Bản sau với 10 kết nối, hủy suất và xử lý hoàn</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Kịch bản</th>
+<th style="text-align:right">Giây</th>
+<th style="text-align:right">Thực tế/s</th>
+<th style="text-align:right">HTTP</th>
+<th style="text-align:right">p95 HTTP</th>
+<th style="text-align:right">p99 HTTP</th>
+<th style="text-align:right">p95 trọn đơn</th>
+<th style="text-align:right">Bỏ lượt</th>
+<th>Kết quả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>one-ip</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">101,0</td>
+<td style="text-align:right">101</td>
+<td style="text-align:right">531,5</td>
+<td style="text-align:right">568,4</td>
+<td style="text-align:right">–</td>
+<td style="text-align:right">0</td>
+<td>Trượt</td>
+</tr>
+<tr>
+<td>mixed-100-control</td>
+<td style="text-align:right">30</td>
+<td style="text-align:right">100,0</td>
+<td style="text-align:right">5400</td>
+<td style="text-align:right">34,2</td>
+<td style="text-align:right">68,1</td>
+<td style="text-align:right">196,1</td>
+<td style="text-align:right">0</td>
+<td>Đạt</td>
+</tr>
+<tr>
+<td>pay-control-20</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">20,0</td>
+<td style="text-align:right">2000</td>
+<td style="text-align:right">15,1</td>
+<td style="text-align:right">16,4</td>
+<td style="text-align:right">48,0</td>
+<td style="text-align:right">0</td>
+<td>Đạt</td>
+</tr>
+<tr>
+<td>pay-control-30</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">30,1</td>
+<td style="text-align:right">3005</td>
+<td style="text-align:right">15,6</td>
+<td style="text-align:right">18,3</td>
+<td style="text-align:right">51,0</td>
+<td style="text-align:right">0</td>
+<td>Đạt</td>
+</tr>
+<tr>
+<td>pay-control-40</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">40,0</td>
+<td style="text-align:right">4005</td>
+<td style="text-align:right">20,9</td>
+<td style="text-align:right">29,1</td>
+<td style="text-align:right">75,0</td>
+<td style="text-align:right">0</td>
+<td>Đạt</td>
+</tr>
+<tr>
+<td>pay-control-25</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">25,1</td>
+<td style="text-align:right">2505</td>
+<td style="text-align:right">13,3</td>
+<td style="text-align:right">14,6</td>
+<td style="text-align:right">42,0</td>
+<td style="text-align:right">0</td>
+<td>Đạt</td>
+</tr>
+</tbody>
+</table></div>
+<p>Đối soát được 2.903 đơn và 2.903 webhook đã áp dụng. Có 120/120 khoản hoàn đúng một lần, tổng 13.800.000 đồng giả lập. Hủy suất mất 54,2 ms. Khoảng từ lúc tạo đến bản ghi hoàn cuối cùng là 83,20 giây.</p>
+<h2>Máy cục bộ · Windows và PostgreSQL 17 Docker</h2>
+<p>JVM nhận 4 CPU, PostgreSQL giới hạn 2 CPU và 1.536 MiB. k6 và ứng dụng cùng dùng máy với các tiến trình khác. Khi đo pool 20, máy chạy thêm một build khác và RAM trống có lúc dưới 200 MiB. Bảng giữ nguyên lượt nhiễu này để minh bạch. Mỗi cấu hình chỉ chạy một lần trong bảng so sánh ngắn nên chưa thể xếp hạng pool hoặc tách riêng tác động của CPU, ổ đĩa và Docker.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Bản và pool</th>
+<th style="text-align:right">Cùng IP</th>
+<th style="text-align:right">Hỗn hợp 100</th>
+<th style="text-align:right">Hỗn hợp 150</th>
+<th style="text-align:right">Hỗn hợp 200</th>
+<th style="text-align:right">Thanh toán 40</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Trước · 10</td>
+<td class="bad" style="text-align:right"><strong>1283,8 / 0</strong></td>
+<td style="text-align:right">98,2 / 0</td>
+<td class="bad" style="text-align:right"><strong>225,3 / 0</strong></td>
+<td class="bad" style="text-align:right"><strong>1654,5 / 455</strong></td>
+<td style="text-align:right">126,3 / 0</td>
+</tr>
+<tr>
+<td>Sau · 10</td>
+<td class="bad" style="text-align:right"><strong>688,2 / 0</strong></td>
+<td class="bad" style="text-align:right"><strong>364,0 / 0</strong></td>
+<td class="bad" style="text-align:right"><strong>998,9 / 64</strong></td>
+<td class="bad" style="text-align:right"><strong>230,6 / 0</strong></td>
+<td style="text-align:right">185,5 / 0</td>
+</tr>
+<tr>
+<td>Sau · 15</td>
+<td class="bad" style="text-align:right"><strong>1066,6 / 0</strong></td>
+<td style="text-align:right">88,3 / 0</td>
+<td style="text-align:right">125,4 / 0</td>
+<td style="text-align:right">116,0 / 0</td>
+<td style="text-align:right">79,1 / 0</td>
+</tr>
+<tr>
+<td>Sau · 20</td>
+<td class="bad" style="text-align:right"><strong>2334,8 / 0</strong></td>
+<td class="bad" style="text-align:right"><strong>1337,5 / 145</strong></td>
+<td class="bad" style="text-align:right"><strong>2285,4 / 713</strong></td>
+<td class="bad" style="text-align:right"><strong>3789,1 / 1750</strong></td>
+<td class="bad" style="text-align:right"><strong>4454,7 / 382</strong></td>
+</tr>
+<tr>
+<td>Sau · 30</td>
+<td class="bad" style="text-align:right"><strong>874,0 / 0</strong></td>
+<td style="text-align:right">58,1 / 0</td>
+<td style="text-align:right">133,6 / 0</td>
+<td style="text-align:right">155,6 / 0</td>
+<td style="text-align:right">127,1 / 0</td>
+</tr>
+</tbody>
+</table></div>
+<p>Ở lượt trước tối ưu trên Windows, k6 và đối soát DB đã xong. Sau đó, khi thử 8 lần vượt quota, 3 lần giữ ghế trước đó cộng 8 lần thử đã vượt giới hạn 10 yêu cầu/phút. Thử cuối nhận mã giới hạn API nên lượt này không có kết quả kiểm tra bổ sung. Các lượt pool sau dùng 7 phép thử quota và 8 phép thử email chưa xác minh. Đối chứng trên Kaggle đã dùng cùng bộ phép thử cho cả hai bản.</p>
+<h2>Độ trễ tại 200 luồng hỗn hợp/giây</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Bản</th>
+<th style="text-align:right">Hikari trung bình</th>
+<th style="text-align:right">SQL lấy advisory lock trung bình</th>
+<th style="text-align:right">p95 giữ ghế</th>
+<th style="text-align:right">p95 tạo thanh toán</th>
+<th style="text-align:right">p95 webhook</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kaggle Trước · 10</td>
+<td style="text-align:right">0,001</td>
+<td style="text-align:right">0,456</td>
+<td style="text-align:right">32,1</td>
+<td style="text-align:right">25,8</td>
+<td style="text-align:right">16,2</td>
+</tr>
+<tr>
+<td>Kaggle Sau · 10</td>
+<td style="text-align:right">0,062</td>
+<td style="text-align:right">0,026</td>
+<td style="text-align:right">64,7</td>
+<td style="text-align:right">56,2</td>
+<td style="text-align:right">37,4</td>
+</tr>
+<tr>
+<td>Windows Trước · 10</td>
+<td style="text-align:right">238,215</td>
+<td style="text-align:right">87,266</td>
+<td style="text-align:right">2104,5</td>
+<td style="text-align:right">1165,8</td>
+<td style="text-align:right">486,4</td>
+</tr>
+<tr>
+<td>Windows Sau · 10</td>
+<td style="text-align:right">12,741</td>
+<td style="text-align:right">0,026</td>
+<td style="text-align:right">502,8</td>
+<td style="text-align:right">196,8</td>
+<td style="text-align:right">112,1</td>
+</tr>
+<tr>
+<td>Windows Sau · 15</td>
+<td style="text-align:right">2,710</td>
+<td style="text-align:right">0,028</td>
+<td style="text-align:right">219,9</td>
+<td style="text-align:right">158,9</td>
+<td style="text-align:right">103,1</td>
+</tr>
+<tr>
+<td>Windows Sau · 20</td>
+<td style="text-align:right">534,610</td>
+<td style="text-align:right">0,028</td>
+<td style="text-align:right">5823,9</td>
+<td style="text-align:right">3335,5</td>
+<td style="text-align:right">1951,3</td>
+</tr>
+<tr>
+<td>Windows Sau · 30</td>
+<td style="text-align:right">0,503</td>
+<td style="text-align:right">0,040</td>
+<td style="text-align:right">259,9</td>
+<td style="text-align:right">218,8</td>
+<td style="text-align:right">168,1</td>
+</tr>
+</tbody>
+</table></div>
+<p>Đơn vị ms. Hikari là thời gian trung bình mượn một kết nối đo qua Actuator. Thời gian SQL lấy khóa từ pg_stat_statements gồm cả thực thi và chờ khóa. Chỉ số đó không bao gồm thời gian của UPSERT hoặc của cả giao dịch. Khi nhiều người dùng cùng IP, các yêu cầu vẫn lấy chung khóa IP. Trước khi làm nóng, tình huống này luôn trượt p95 dù trả đúng một người thắng, 59 xung đột ghế và từ chối những lượt còn lại theo hạn mức.</p>
+<h2>Đo riêng bằng Java Flight Recorder trên Windows</h2>
+<p>Bật agent F2 và đặt mục tiêu 150 luồng hỗn hợp/giây trong 15 giây, pool 10. Mỗi dòng là trung bình trên một yêu cầu HTTP cùng loại. Cột mượn kết nối và commit cộng thời gian của các lần gọi JDBC trong cùng yêu cầu. Số SQL tính theo thao tác mà agent quan sát được. Bật agent có thể làm tăng chi phí.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Bản</th>
+<th>Thao tác và HTTP</th>
+<th style="text-align:right">Số mẫu</th>
+<th style="text-align:right">Tổng ms</th>
+<th style="text-align:right">Mượn kết nối ms</th>
+<th style="text-align:right">SQL ms</th>
+<th style="text-align:right">Commit ms</th>
+<th style="text-align:right">Số SQL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Trước</td>
+<td>Giữ ghế 201</td>
+<td style="text-align:right">395</td>
+<td style="text-align:right">1410,08</td>
+<td style="text-align:right">1220,83</td>
+<td style="text-align:right">150,60</td>
+<td style="text-align:right">29,39</td>
+<td style="text-align:right">21,01</td>
+</tr>
+<tr>
+<td>Trước</td>
+<td>Tranh ghế 409</td>
+<td style="text-align:right">197</td>
+<td style="text-align:right">1358,48</td>
+<td style="text-align:right">1200,00</td>
+<td style="text-align:right">136,16</td>
+<td style="text-align:right">12,83</td>
+<td style="text-align:right">16,01</td>
+</tr>
+<tr>
+<td>Trước</td>
+<td>Tạo thanh toán 201</td>
+<td style="text-align:right">395</td>
+<td style="text-align:right">630,94</td>
+<td style="text-align:right">555,90</td>
+<td style="text-align:right">23,10</td>
+<td style="text-align:right">44,19</td>
+<td style="text-align:right">12,00</td>
+</tr>
+<tr>
+<td>Sau</td>
+<td>Giữ ghế 201</td>
+<td style="text-align:right">419</td>
+<td style="text-align:right">810,96</td>
+<td style="text-align:right">686,71</td>
+<td style="text-align:right">82,22</td>
+<td style="text-align:right">32,04</td>
+<td style="text-align:right">16,74</td>
+</tr>
+<tr>
+<td>Sau</td>
+<td>Tranh ghế 409</td>
+<td style="text-align:right">209</td>
+<td style="text-align:right">860,36</td>
+<td style="text-align:right">771,58</td>
+<td style="text-align:right">61,62</td>
+<td style="text-align:right">15,40</td>
+<td style="text-align:right">12,00</td>
+</tr>
+<tr>
+<td>Sau</td>
+<td>Tạo thanh toán 201</td>
+<td style="text-align:right">419</td>
+<td style="text-align:right">437,28</td>
+<td style="text-align:right">339,01</td>
+<td style="text-align:right">41,22</td>
+<td style="text-align:right">49,64</td>
+<td style="text-align:right">10,00</td>
+</tr>
+</tbody>
+</table></div>
+<p>Tải thực tế lần lượt là 131,5 và 139,5 luồng/giây, bỏ 278 và 158 lượt. Thời gian chờ kết nối chiếm phần lớn độ trễ ở cả hai bản. Khi giữ ghế, số SQL trung bình giảm từ 21,01 xuống 16,74 và chờ kết nối giảm từ 1.220,83 xuống 686,71 ms. Thời gian commit lại tăng từ 29,39 lên 32,04 ms. Đo riêng trên một ghế mỗi đơn nên chưa lượng hóa lợi ích khi ghi nhiều ghế trong cùng một đơn.</p>
+<h3>Windows · Bản sau với 15 kết nối, thử thêm 70 đơn/giây</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Kịch bản</th>
+<th style="text-align:right">Giây</th>
+<th style="text-align:right">Thực tế/s</th>
+<th style="text-align:right">HTTP</th>
+<th style="text-align:right">p95 HTTP</th>
+<th style="text-align:right">p99 HTTP</th>
+<th style="text-align:right">p95 trọn đơn</th>
+<th style="text-align:right">Bỏ lượt</th>
+<th>Kết quả</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>one-ip</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">100,0</td>
+<td style="text-align:right">100</td>
+<td style="text-align:right">1283,9</td>
+<td style="text-align:right">1304,8</td>
+<td style="text-align:right">–</td>
+<td style="text-align:right">0</td>
+<td>Trượt</td>
+</tr>
+<tr>
+<td>mixed-100-control</td>
+<td style="text-align:right">30</td>
+<td style="text-align:right">95,7</td>
+<td style="text-align:right">5172</td>
+<td style="text-align:right">789,5</td>
+<td style="text-align:right">1786,5</td>
+<td style="text-align:right">2693,0</td>
+<td style="text-align:right">128</td>
+<td>Trượt</td>
+</tr>
+<tr>
+<td>pay-control-20</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">20,1</td>
+<td style="text-align:right">2005</td>
+<td style="text-align:right">219,2</td>
+<td style="text-align:right">1772,0</td>
+<td style="text-align:right">2307,0</td>
+<td style="text-align:right">0</td>
+<td>Trượt</td>
+</tr>
+<tr>
+<td>pay-control-30</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">30,0</td>
+<td style="text-align:right">3000</td>
+<td style="text-align:right">177,1</td>
+<td style="text-align:right">625,7</td>
+<td style="text-align:right">1011,5</td>
+<td style="text-align:right">0</td>
+<td>Đạt</td>
+</tr>
+<tr>
+<td>pay-control-40</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">40,0</td>
+<td style="text-align:right">4005</td>
+<td style="text-align:right">92,0</td>
+<td style="text-align:right">233,8</td>
+<td style="text-align:right">350,0</td>
+<td style="text-align:right">0</td>
+<td>Đạt</td>
+</tr>
+<tr>
+<td>payment-70</td>
+<td style="text-align:right">15</td>
+<td style="text-align:right">13,5</td>
+<td style="text-align:right">1010</td>
+<td style="text-align:right">7605,8</td>
+<td style="text-align:right">9512,5</td>
+<td style="text-align:right">13044,6</td>
+<td style="text-align:right">848</td>
+<td>Trượt</td>
+</tr>
+<tr>
+<td>pay-control-25</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">20,4</td>
+<td style="text-align:right">2045</td>
+<td style="text-align:right">2593,3</td>
+<td style="text-align:right">6184,1</td>
+<td style="text-align:right">6975,4</td>
+<td style="text-align:right">91</td>
+<td>Trượt</td>
+</tr>
+</tbody>
+</table></div>
+<p>Đối soát được 2.988 đơn và 2.988 webhook đã áp dụng. Có 120/120 khoản hoàn đúng một lần, tổng 13.800.000 đồng giả lập. Hủy suất mất 62,0 ms. Khoảng từ lúc tạo đến bản ghi hoàn cuối cùng là 96,19 giây.</p>
+<p>Mức 40 đơn/giây đạt trong 20 giây với p95 92,0 ms. Mức 70 chỉ hoàn tất 202 đơn, p95 7.605,8 ms. Ngay sau đó, hạ về 25 đơn/giây vẫn trượt trong 20 giây với p95 2.593,3 ms. Mức 20 cũng trượt trong khi mức 30 và 40 đạt. Tải nền biến động nên chưa thể xác định ngưỡng tối đa từ các lượt này.</p>
+<h2>Kiểm tra dữ liệu</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Môi trường và lượt</th>
+<th style="text-align:right">HTTP k6</th>
+<th style="text-align:right">Đơn đã trả</th>
+<th style="text-align:right">Hoàn đúng một lần</th>
+<th style="text-align:right">Trùng ghế</th>
+<th style="text-align:right">Deadlock</th>
+<th style="text-align:right">Sai lệch</th>
+<th style="text-align:right">Vượt quota đúng mã</th>
+<th style="text-align:right">Chưa xác minh đúng mã</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kaggle after-payment-check</td>
+<td style="text-align:right">17016</td>
+<td style="text-align:right">2903</td>
+<td style="text-align:right">120</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">8</td>
+</tr>
+<tr>
+<td>Kaggle after-pool-check</td>
+<td style="text-align:right">15076</td>
+<td style="text-align:right">1931</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">8</td>
+</tr>
+<tr>
+<td>Kaggle before-pool-check</td>
+<td style="text-align:right">15096</td>
+<td style="text-align:right">1935</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">8</td>
+</tr>
+<tr>
+<td>Windows before</td>
+<td style="text-align:right">14272</td>
+<td style="text-align:right">1843</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">–</td>
+<td style="text-align:right">–</td>
+</tr>
+<tr>
+<td>Windows after-10</td>
+<td style="text-align:right">14969</td>
+<td style="text-align:right">1920</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">8</td>
+</tr>
+<tr>
+<td>Windows after-15</td>
+<td style="text-align:right">15091</td>
+<td style="text-align:right">1934</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">8</td>
+</tr>
+<tr>
+<td>Windows after-20</td>
+<td style="text-align:right">8486</td>
+<td style="text-align:right">1030</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">8</td>
+</tr>
+<tr>
+<td>Windows after-30</td>
+<td style="text-align:right">15086</td>
+<td style="text-align:right">1933</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">8</td>
+</tr>
+<tr>
+<td>Windows trace-before</td>
+<td style="text-align:right">4017</td>
+<td style="text-align:right">436</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">–</td>
+<td style="text-align:right">–</td>
+</tr>
+<tr>
+<td>Windows trace-after</td>
+<td style="text-align:right">4234</td>
+<td style="text-align:right">460</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">–</td>
+<td style="text-align:right">–</td>
+</tr>
+<tr>
+<td>Windows after-15-stress</td>
+<td style="text-align:right">17337</td>
+<td style="text-align:right">2988</td>
+<td style="text-align:right">120</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">8</td>
+</tr>
+</tbody>
+</table></div>
+<p>Các lượt trong bảng đạt 100% kiểm tra phản hồi đã gửi và không có lỗi HTTP ngoài dự kiến. Mỗi lượt giữ lại một đơn PENDING có chủ đích ở bước cùng IP. Đã đối soát số vé, số đơn, số webhook và dữ liệu ghế trực tiếp trong CSDL. Dấu gạch ngang biểu thị không có kết quả thử bổ sung. Hai lượt chẩn đoán chỉ đối soát DB.</p>
+<p>Ngưỡng 200 ms tính trên toàn bộ HTTP trong một bước. Ở mức 200 luồng/giây với pool 15 trên Windows, p95 riêng thao tác giữ ghế vẫn là 219,9 ms. Trước khi chọn cấu hình triển khai, nên lặp lại trên máy ít tải nền, đảo thứ tự các cấu hình, đo dài hơn và kiểm tra riêng lượng truy cập chung IP sau khi làm nóng. Không suy ra tốc độ SePay thực tế từ các số liệu này.</p>
+</body></html>

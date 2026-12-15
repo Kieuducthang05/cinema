@@ -4,7 +4,6 @@ import static vn.edu.uet.cinema.persistence.ConstraintViolations.hasConstraint;
 
 import java.time.Clock;
 import java.time.Instant;
-import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -88,9 +87,8 @@ class JpaBookingRepository implements BookingRepository {
 					throw new SeatsTakenException(seatIds.stream().filter(occupied::contains).toList());
 				}
 				Booking saved=jpa.saveAndFlush(BookingEntity.from(booking)).toBooking();
-                booking.seats().stream()
-                    .sorted(Comparator.comparing(BookedSeat::seatId))
-                    .forEach(seat -> jpa.insertBookedSeat(booking.id(), booking.showtimeId(), seat.seatId(), seat.price()));
+                // The flushed booking_item rows are the authoritative, priced seat list.
+                jpa.insertBookedSeats(booking.id());
                 security.record(saved,now);
                 return saved;
 			});

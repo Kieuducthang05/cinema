@@ -73,6 +73,7 @@ class SePayIntegrationTest {
 	}
 
 	@Autowired MockMvc mvc;
+	@Autowired Clock applicationClock;
 	@Autowired PaymentService payments;
 	@Autowired Gateway gateway;
 	@Autowired MovieService movies;
@@ -210,7 +211,9 @@ class SePayIntegrationTest {
 	@Test
 	void expiredCheckoutMustNotAdvertiseAClosedQrWhileTheHoldIsLive() throws Exception {
 		checkout();
-		jdbc.update("update payment_attempt set checkout_expires_at = now() - interval '1 second' where id = ?", attempt);
+		// The API checks the application clock, which can differ from the Docker database clock.
+		jdbc.update("update payment_attempt set checkout_expires_at = ? where id = ?",
+			java.sql.Timestamp.from(applicationClock.instant().minusSeconds(1)), attempt);
 		mvc.perform(get(payment + "/qr").header("Authorization", auth)).andExpect(status().isNotFound());
 		for (var request : List.of(get(payment), post(payment))) {
 			mvc.perform(request.header("Authorization", auth)).andExpect(status().isOk())
