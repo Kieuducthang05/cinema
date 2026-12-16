@@ -9,7 +9,7 @@ A REST API for a cinema chain, built for the Software Architecture course at VNU
 
 ## Table of contents
 
-[Features](#features) · [Getting started](#getting-started) · [Booking lifecycle](#booking-lifecycle) · [API overview](#api-overview) · [Domain model](#domain-model) · [Architecture](#architecture) · [Testing and CI](#testing-and-ci) · [Performance](#performance) · [Known limitations](#known-limitations) · [Documentation](#documentation) · [License](#license)
+[Features](#features) · [Getting started](#getting-started) · [Booking lifecycle](#booking-lifecycle) · [API overview](#api-overview) · [Domain model](#domain-model) · [Architecture](#architecture) · [Testing and CI](#testing-and-ci) · [Performance](#performance) · [Documentation](#documentation)
 
 ## Features
 
@@ -61,8 +61,7 @@ stateDiagram-v2
     CONFIRMED --> REFUNDED: Showtime cancelled for legacy booking
 ```
 
-<details>
-<summary>Payment attempts and refund states</summary>
+### Payment attempts and refund states
 
 `POST /api/bookings/{id}/payment` returns `201` for a new attempt and `200` when it reuses one. A signed webhook or reconciliation can confirm the payment. Use `GET /api/bookings/{id}/payment` to check the booking, payment and refund together.
 
@@ -86,8 +85,6 @@ stateDiagram-v2
 ```
 
 After a successful refund, the booking remains `CANCELLED`. The booking status `REFUNDED` applies only to legacy simulated bookings.
-
-</details>
 
 ### Seat prices
 
@@ -175,8 +172,7 @@ erDiagram
     }
 ```
 
-<details>
-<summary>Account verification and hold quota</summary>
+### Account verification and hold quota
 
 An account has at most one verification token. The mail worker sends queued verification messages. Each successful hold adds a `hold_created` record that still counts after the customer releases the seats.
 
@@ -190,10 +186,7 @@ erDiagram
     }
 ```
 
-</details>
-
-<details>
-<summary>Payments and refunds</summary>
+### Payments and refunds
 
 A booking can have several payment attempts. Each attempt can have at most one refund request. The system records each provider event once and can retain unmatched events for review.
 
@@ -220,8 +213,6 @@ erDiagram
     }
 ```
 
-</details>
-
 - `booked_seat` has `UNIQUE(showtime_id, seat_id)`, so a seat is booked at most once per showtime.
 - A partial unique index allows one `PENDING` booking per customer.
 - An exclusion constraint rejects overlapping showtimes in the same auditorium, ignoring cancelled ones.
@@ -247,8 +238,7 @@ flowchart LR
     persistence --> db[(PostgreSQL)]
 ```
 
-<details>
-<summary>How concurrent seat requests are resolved</summary>
+### How concurrent seat requests are resolved
 
 ```mermaid
 sequenceDiagram
@@ -271,8 +261,6 @@ sequenceDiagram
     S-->>B: 409 Problem Details, seatIds: [A2]
     Note over S,DB: a transaction that loses a deadlock<br/>is retried once, then gets a 409 asking to retry
 ```
-
-</details>
 
 <details>
 <summary>Technology stack</summary>
@@ -308,25 +296,13 @@ Each Kaggle notebook runs Phase 1 (`9358af1`) and one candidate on the same mach
 
 Throughput uses 12 concurrent users. HTTP p95, SQL calls per workflow and HTTP errors use a target of 100 workflows/s. Expected `409` responses count as completed attempts. The charts show successful holds and dropped starts separately.
 
-<details>
-<summary>View chart · Phase 1 vs A only</summary>
+### Phase 1 vs A only
 
 ![Phase 1 vs A only](docs/loadtest/a-only/comparison.svg)
 
-</details>
-
-<details>
-<summary>View chart · Phase 1 vs integrated A+B+C</summary>
+### Phase 1 vs integrated A+B+C
 
 ![Phase 1 vs integrated A+B+C](docs/loadtest/pair/comparison.svg)
-
-</details>
-
-## Known limitations
-
-- Access tokens remain valid until expiry. There is no logout or token revocation endpoint.
-- Users behind a shared proxy can share an IP limit. Check the deployment topology before setting limits.
-- The catalogue and booking lists do not support pagination.
 
 ## Documentation
 
@@ -336,7 +312,3 @@ Throughput uses 12 concurrent users. HTTP p95, SQL calls per workflow and HTTP e
 - [Architecture decisions](docs/adr/)
 - [Load test scenarios](loadtest/README.md)
 - [Phase 2 documentation](docs/phase-2/README.md)
-
-## License
-
-Released under the [MIT License](LICENSE).

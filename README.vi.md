@@ -9,7 +9,7 @@ API REST cho chuỗi rạp chiếu phim, thuộc đồ án học phần Kiến t
 
 ## Mục lục
 
-[Tính năng](#tính-năng) · [Bắt đầu](#bắt-đầu) · [Vòng đời đơn đặt vé](#vòng-đời-đơn-đặt-vé) · [Tổng quan API](#tổng-quan-api) · [Mô hình miền](#mô-hình-miền) · [Kiến trúc](#kiến-trúc) · [Kiểm thử và CI](#kiểm-thử-và-ci) · [Hiệu năng](#hiệu-năng) · [Hạn chế hiện tại](#hạn-chế-hiện-tại) · [Tài liệu](#tài-liệu) · [Giấy phép](#giấy-phép)
+[Tính năng](#tính-năng) · [Bắt đầu](#bắt-đầu) · [Vòng đời đơn đặt vé](#vòng-đời-đơn-đặt-vé) · [Tổng quan API](#tổng-quan-api) · [Mô hình miền](#mô-hình-miền) · [Kiến trúc](#kiến-trúc) · [Kiểm thử và CI](#kiểm-thử-và-ci) · [Hiệu năng](#hiệu-năng) · [Tài liệu](#tài-liệu)
 
 ## Tính năng
 
@@ -61,8 +61,7 @@ stateDiagram-v2
     CONFIRMED --> REFUNDED: Hủy suất với đơn giả lập cũ
 ```
 
-<details>
-<summary>Trạng thái giao dịch và vòng đời hoàn tiền</summary>
+### Trạng thái giao dịch và vòng đời hoàn tiền
 
 `POST /api/bookings/{id}/payment` trả `201` khi tạo giao dịch mới và `200` khi dùng lại giao dịch cũ. Hệ thống xác định kết quả qua webhook có chữ ký hoặc đối soát. Dùng `GET /api/bookings/{id}/payment` để xem cùng lúc trạng thái đơn, thanh toán và hoàn tiền.
 
@@ -86,8 +85,6 @@ stateDiagram-v2
 ```
 
 Khi hoàn tiền thành công, đơn vẫn là `CANCELLED`. Trạng thái đơn `REFUNDED` chỉ dùng cho đơn cũ thanh toán giả lập.
-
-</details>
 
 ### Giá ghế
 
@@ -175,8 +172,7 @@ erDiagram
     }
 ```
 
-<details>
-<summary>Xác minh tài khoản và hạn mức giữ ghế</summary>
+### Xác minh tài khoản và hạn mức giữ ghế
 
 Mỗi tài khoản có tối đa một mã xác minh. Tác vụ nền gửi thư từ `verification_outbox`. Mỗi lần giữ ghế thành công thêm một bản ghi `hold_created`. Khi khách bỏ đơn, lượt này vẫn được tính vào hạn mức.
 
@@ -190,10 +186,7 @@ erDiagram
     }
 ```
 
-</details>
-
-<details>
-<summary>Thanh toán và hoàn tiền</summary>
+### Thanh toán và hoàn tiền
 
 Một đơn có thể có nhiều lần thử thanh toán. Mỗi lần thử có tối đa một yêu cầu hoàn tiền. Hệ thống ghi nhận mỗi sự kiện của cổng một lần và lưu được cả sự kiện chưa khớp giao dịch để kiểm tra.
 
@@ -220,8 +213,6 @@ erDiagram
     }
 ```
 
-</details>
-
 - `booked_seat` có `UNIQUE(showtime_id, seat_id)`, nên trong một suất chiếu mỗi ghế chỉ được đặt tối đa một lần.
 - Chỉ mục duy nhất có điều kiện chỉ cho phép mỗi khách hàng có một đơn `PENDING`.
 - Ràng buộc loại trừ chặn các suất chiếu chồng giờ trong cùng một phòng chiếu, không tính các suất đã bị hủy.
@@ -247,8 +238,7 @@ flowchart LR
     persistence --> db[(PostgreSQL)]
 ```
 
-<details>
-<summary>Cách xử lý hai khách cùng đặt một ghế</summary>
+### Cách xử lý hai khách cùng đặt một ghế
 
 ```mermaid
 sequenceDiagram
@@ -271,8 +261,6 @@ sequenceDiagram
     S-->>B: 409 Problem Details, seatIds: [A2]
     Note over S,DB: a transaction that loses a deadlock<br/>is retried once, then gets a 409 asking to retry
 ```
-
-</details>
 
 <details>
 <summary>Công nghệ sử dụng</summary>
@@ -308,25 +296,13 @@ Mỗi notebook Kaggle chạy Phase 1 (`9358af1`) và một bản cần đo trên
 
 Thông lượng đo với 12 người dùng đồng thời. P95 HTTP, số lệnh SQL mỗi luồng và tỷ lệ lỗi đo ở mục tiêu 100 luồng/giây. Phản hồi `409` hợp lệ được tính là lượt thử đã xử lý. Biểu đồ ghi riêng số lượt giữ thành công và lượt k6 bỏ qua.
 
-<details>
-<summary>Xem biểu đồ · Phase 1 và phần A độc lập</summary>
+### Phase 1 và phần A độc lập
 
 ![Phase 1 và phần A độc lập](docs/loadtest/a-only/comparison.vi.svg)
 
-</details>
-
-<details>
-<summary>Xem biểu đồ · Phase 1 và bản tích hợp A+B+C</summary>
+### Phase 1 và bản tích hợp A+B+C
 
 ![Phase 1 và bản tích hợp A+B+C](docs/loadtest/pair/comparison.vi.svg)
-
-</details>
-
-## Hạn chế hiện tại
-
-- Token truy cập có hiệu lực đến khi hết hạn. API chưa hỗ trợ đăng xuất hoặc thu hồi token.
-- Khách qua cùng proxy có thể dùng chung hạn mức IP. Cần kiểm tra cấu hình mạng khi chọn ngưỡng.
-- Danh sách phim, rạp và đơn đặt vé chưa hỗ trợ phân trang.
 
 ## Tài liệu
 
@@ -336,7 +312,3 @@ Thông lượng đo với 12 người dùng đồng thời. P95 HTTP, số lện
 - [Quyết định kiến trúc](docs/adr/)
 - [Kịch bản kiểm thử tải](loadtest/README.vi.md)
 - [Tài liệu Phase 2](docs/phase-2/README.md)
-
-## Giấy phép
-
-Phát hành theo [giấy phép MIT](LICENSE).
