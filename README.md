@@ -96,7 +96,7 @@ All paths start with `/api`. Send `Authorization: Bearer <token>` after login. T
 | | `DELETE /bookings/{id}` | Customer |
 | | `POST /bookings/{id}/payment`, `GET /bookings/{id}/payment` | Customer |
 | | `GET /bookings/{id}/payment/qr` | Pending booking owner · PNG |
-| | `POST /payments/webhook/{provider}` | SePay API v2 / fake · HMAC-SHA256 |
+| | `POST /payments/webhook/{provider}` | SePay API v2 · HMAC-SHA256 |
 
 <details>
 <summary>HTTP errors and data formats</summary>
@@ -263,7 +263,7 @@ Each Kaggle notebook runs Phase 1 (`9358af1`) and one candidate on the same mach
 
 | Comparison | Scope | Results |
 |---|---|---|
-| Phase 1 vs A only (`44d86f1`) | Seat lookup and layout caching. Both builds use the same two-request simulated checkout. | [Chart](docs/loadtest/a-only/comparison.svg) · [Report (VI)](docs/loadtest/a-only/comparison.vi.md) |
+| Phase 1 vs A only (`44d86f1`) | Seat lookup and layout caching. | [Chart](docs/loadtest/a-only/comparison.svg) · [Report (VI)](docs/loadtest/a-only/comparison.vi.md) |
 | Phase 1 vs integrated A+B+C (`1abd201`) | Four-request checkout with a simulated gateway and signed webhook. Rate limits and hold quotas disabled. | [Chart](docs/loadtest/pair/comparison.svg) · [Report (VI)](docs/loadtest/pair/comparison.vi.md) |
 
 Throughput uses 12 concurrent users. HTTP p95, SQL calls per workflow and HTTP errors use a target of 100 workflows/s. Expected `409` responses count as completed attempts. The charts show successful holds and dropped starts separately.

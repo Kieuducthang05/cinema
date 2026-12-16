@@ -96,7 +96,7 @@ Các đường dẫn có tiền tố `/api`. Sau khi đăng nhập, gửi `Autho
 | | `DELETE /bookings/{id}` | Khách hàng |
 | | `POST /bookings/{id}/payment`, `GET /bookings/{id}/payment` | Khách hàng |
 | | `GET /bookings/{id}/payment/qr` | Chủ đơn đang chờ thanh toán · PNG |
-| | `POST /payments/webhook/{provider}` | SePay API v2 / fake · HMAC-SHA256 |
+| | `POST /payments/webhook/{provider}` | SePay API v2 · HMAC-SHA256 |
 
 <details>
 <summary>Mã lỗi HTTP và định dạng dữ liệu</summary>
@@ -263,7 +263,7 @@ Mỗi notebook Kaggle chạy Phase 1 (`9358af1`) và một bản cần đo trên
 
 | So sánh | Phạm vi | Kết quả |
 |---|---|---|
-| Phase 1 và phần A độc lập (`44d86f1`) | Tối ưu truy vấn và lưu sơ đồ ghế vào bộ nhớ đệm. Cả hai bản dùng 2 yêu cầu HTTP để giữ ghế và thanh toán giả lập. | [Biểu đồ](docs/loadtest/a-only/comparison.vi.svg) · [Báo cáo](docs/loadtest/a-only/comparison.vi.md) |
+| Phase 1 và phần A độc lập (`44d86f1`) | Tối ưu truy vấn và lưu sơ đồ ghế vào bộ nhớ đệm. | [Biểu đồ](docs/loadtest/a-only/comparison.vi.svg) · [Báo cáo](docs/loadtest/a-only/comparison.vi.md) |
 | Phase 1 và bản tích hợp A+B+C (`1abd201`) | Bản tích hợp dùng 4 yêu cầu HTTP, cổng giả lập và webhook có chữ ký. Đã tắt giới hạn yêu cầu và hạn mức giữ ghế khi đo. | [Biểu đồ](docs/loadtest/pair/comparison.vi.svg) · [Báo cáo](docs/loadtest/pair/comparison.vi.md) |
 
 Thông lượng đo với 12 người dùng đồng thời. P95 HTTP, số lệnh SQL mỗi luồng và tỷ lệ lỗi đo ở mục tiêu 100 luồng/giây. Phản hồi `409` hợp lệ được tính là lượt thử đã xử lý. Biểu đồ ghi riêng số lượt giữ thành công và lượt k6 bỏ qua.
