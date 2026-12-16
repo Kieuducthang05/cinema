@@ -1,139 +1,236 @@
-<div align="center">
-
-Pha 2 đã tích hợp tối ưu truy vấn ghế, cache sơ đồ phòng, thanh toán qua cổng và giới hạn giữ ghế sau xác minh email. [Kết quả tích hợp](docs/phase-2/2026-12-11-ABC-tich-hop.md)
-
 # Cinema Booking API
-
-[SePay API v2 Sandbox trên localhost](docs/phase-2/sepay-local.vi.md) · [Kết quả kiểm thử ngày 14/12](docs/phase-2/2026-12-14-sepay.vi.md)
 
 [English](README.md) | Tiếng Việt
 
-[![Tech stack](https://skillicons.dev/icons?i=java,spring,hibernate,postgres,maven,docker,githubactions)](#công-nghệ)
-
 [![CI](https://github.com/Kieuducthang05/cinema/actions/workflows/ci.yml/badge.svg)](https://github.com/Kieuducthang05/cinema/actions/workflows/ci.yml)
 [![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1-6BA539?logo=openapiinitiative&logoColor=white)](docs/openapi.json)
-[![Docker image on GHCR](https://img.shields.io/badge/image-ghcr.io-2496ED?logo=docker&logoColor=white)](https://github.com/Kieuducthang05/cinema/pkgs/container/cinema)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-![Java 21](https://img.shields.io/badge/Java-21-007396?logo=openjdk&logoColor=white)
-![Spring Boot 4.1](https://img.shields.io/badge/Spring%20Boot-4.1-6DB33F?logo=springboot&logoColor=white)
-![Spring Security 7.1](https://img.shields.io/badge/Spring%20Security-7.1-6DB33F?logo=springsecurity&logoColor=white)
-![Hibernate 7.4](https://img.shields.io/badge/Hibernate-7.4-59666C?logo=hibernate&logoColor=white)
-![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
-![Flyway 12](https://img.shields.io/badge/Flyway-12-CC0200?logo=flyway&logoColor=white)
-![JUnit 6](https://img.shields.io/badge/JUnit-6-25A162?logo=junit5&logoColor=white)
-![Testcontainers 2](https://img.shields.io/badge/Testcontainers-2-291A3F)
-![k6](https://img.shields.io/badge/k6-load%20test-7D64FF?logo=k6&logoColor=white)
 
-Backend REST cho một chuỗi rạp chiếu phim. Admin quản lý danh mục rạp, phòng chiếu, phim và suất chiếu; khách hàng giữ ghế rồi thanh toán. Đây là đồ án của học phần Kiến trúc phần mềm tại Trường Đại học Công nghệ, ĐHQGHN (UET).
-
-</div>
+API REST cho chuỗi rạp chiếu phim, thuộc đồ án học phần Kiến trúc phần mềm tại Trường Đại học Công nghệ, ĐHQGHN (UET). Quản trị viên quản lý danh mục và lịch chiếu. Khách hàng xem sơ đồ ghế, giữ chỗ và thanh toán vé.
 
 ## Mục lục
 
-- [Tính năng](#tính-năng)
-- [Mô hình miền](#mô-hình-miền)
-- [Vòng đời đơn đặt vé](#vòng-đời-đơn-đặt-vé)
-- [Kiến trúc](#kiến-trúc)
-- [Yêu cầu của bài tập](#yêu-cầu-của-bài-tập)
-- [Công nghệ](#công-nghệ)
-- [Bắt đầu](#bắt-đầu)
-- [Tổng quan API](#tổng-quan-api)
-- [Kiểm thử](#kiểm-thử)
-- [Hiệu năng](#hiệu-năng)
-- [CI/CD](#cicd)
-- [Vấn đề đã biết](#vấn-đề-đã-biết)
-- [Tài liệu](#tài-liệu)
-- [Giấy phép](#giấy-phép)
+[Tính năng](#tính-năng) · [Bắt đầu](#bắt-đầu) · [Vòng đời đơn đặt vé](#vòng-đời-đơn-đặt-vé) · [Tổng quan API](#tổng-quan-api) · [Mô hình miền](#mô-hình-miền) · [Kiến trúc](#kiến-trúc) · [Kiểm thử và CI](#kiểm-thử-và-ci) · [Hiệu năng](#hiệu-năng) · [Hạn chế hiện tại](#hạn-chế-hiện-tại) · [Tài liệu](#tài-liệu) · [Giấy phép](#giấy-phép)
 
 ## Tính năng
 
-**Quản lý danh mục (Admin)**
-- Rạp và phòng chiếu. Sơ đồ ghế của phòng chiếu được sinh ra từ kích thước phòng (tối đa 26 hàng), mỗi hàng là Standard, VIP hoặc Couple.
-- Phim và suất chiếu. Một suất chiếu kết thúc sau thời lượng phim cộng 15 phút dọn phòng, và hai suất chiếu trong cùng một phòng không được chồng giờ.
-- Khi hủy suất, hệ thống nhả ghế và tạo yêu cầu hoàn cho các giao dịch qua cổng đã thành công.
+- **Danh mục.** Quản trị viên quản lý rạp, phòng, phim và suất chiếu. Lịch chiếu trong một phòng không được chồng giờ, kể cả 15 phút dọn phòng sau mỗi suất.
+- **Sơ đồ ghế.** Khách lọc theo phim, rạp và ngày. Hệ thống lưu sơ đồ tĩnh theo phòng, còn giá và tình trạng ghế được xác định theo suất.
+- **Đặt vé.** Khách đã xác minh email có thể giữ 1–8 ghế trong 10 phút. Mặc định mỗi khách chỉ có một đơn đang giữ ghế và tối đa 3 lần giữ thành công trong 30 phút gần nhất.
+- **Quyền truy cập.** API dùng JWT để xác thực và phân quyền. Đăng nhập, gửi lại mã xác minh và tạo đơn có giới hạn yêu cầu riêng.
+- **Thanh toán.** Mặc định hệ thống dùng cổng giả lập. SePay Sandbox hỗ trợ thanh toán QR, webhook có chữ ký, đối soát và hoàn tiền khi hủy suất.
 
-**Đặt vé (khách hàng)**
-- Tự đăng ký tài khoản và đăng nhập bằng JWT.
-- Lọc suất chiếu theo ngày, rạp và phim; sơ đồ ghế hiển thị tình trạng và giá theo thời gian thực.
-- Khách đã xác minh email có thể giữ 1–8 ghế trong 10 phút. Checkout tạo một lần thử thanh toán. Cổng mặc định là bộ giả lập cục bộ.
-- Một unique constraint trong database ngăn một ghế bị bán hai lần, kể cả khi nhiều khách hàng tranh nhau cùng lúc.
+## Bắt đầu
 
-**Nền tảng**
-- Tài liệu OpenAPI 3.1 kèm Swagger UI.
-- Mọi lỗi đều trả về theo định dạng Problem Details của [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457).
-- Migration schema có đánh phiên bản bằng Flyway.
-- Endpoint health và metrics qua Spring Boot Actuator.
-- Docker image được publish lên GitHub Container Registry.
+Cần Docker và Docker Compose. Sau khi tải mã nguồn, tạo tệp cấu hình từ mẫu.
 
-## Mô hình miền
-
-```mermaid
-erDiagram
-    CINEMA ||--o{ AUDITORIUM : has
-    AUDITORIUM ||--|{ SEAT : "laid out as"
-    AUDITORIUM ||--o{ SHOWTIME : hosts
-    MOVIE ||--o{ SHOWTIME : "screened as"
-    ACCOUNT ||--o{ BOOKING : places
-    SHOWTIME ||--o{ BOOKING : "booked for"
-    BOOKING ||--|{ BOOKING_ITEM : "preserves seat and price"
-    BOOKING ||--o{ BOOKED_SEAT : "occupies"
-    BOOKING ||--o{ PAYMENT_ATTEMPT : "tracks"
-    PAYMENT_ATTEMPT ||--o| REFUND_REQUEST : "may require"
-    SEAT ||--o{ BOOKED_SEAT : "taken by"
-
-    SEAT {
-        string row_letter
-        int seat_number
-        string type
-    }
-    SHOWTIME {
-        timestamptz starts_at
-        timestamptz ends_at
-        bigint base_price
-        string status
-    }
-    BOOKING {
-        string status
-        timestamptz expires_at
-    }
-    BOOKED_SEAT {
-        bigint price
-    }
+```bash
+git clone https://github.com/Kieuducthang05/cinema.git
+cd cinema
+cp .env.example .env
 ```
 
-Ba quy tắc sau do chính database kiểm tra:
+Đặt `DB_PASSWORD`, `ADMIN_PASSWORD` và `JWT_SECRET` trong `.env`. Để nhận mã xác minh trên máy, thêm các biến sau vào `.env` rồi khởi động Mailpit cùng ứng dụng.
 
-- `booked_seat` có `UNIQUE(showtime_id, seat_id)`, nên trong một suất chiếu mỗi ghế chỉ được đặt tối đa một lần.
-- Một partial unique index chỉ cho phép mỗi khách hàng có một đơn `PENDING`.
-- Một exclusion constraint chặn các suất chiếu chồng giờ trong cùng một phòng chiếu, không tính các suất đã bị hủy.
+```dotenv
+APP_EMAIL_DELIVERY=smtp
+SMTP_HOST=mailpit
+SMTP_PORT=1025
+SMTP_AUTH=false
+SMTP_STARTTLS=false
+```
 
-[`GLOSSARY.vi.md`](GLOSSARY.vi.md) định nghĩa từng thuật ngữ (Hold, Pending, Refunded và các thuật ngữ khác).
+```bash
+docker compose --profile dev-mail up --build
+```
+
+Đăng ký tài khoản khách trong [Swagger UI](http://localhost:8080/swagger-ui.html). Mở [Mailpit](http://localhost:8025) để lấy mã rồi gửi `{"token":"..."}` tới `POST /api/auth/email-verification`. Sau khi nhận `204`, đăng nhập hoặc dùng lại JWT hiện tại để đặt vé.
+
+[Kiểm tra dịch vụ](http://localhost:8080/actuator/health) · [OpenAPI](http://localhost:8080/v3/api-docs) · [Hướng dẫn phát triển](docs/development.vi.md)
 
 ## Vòng đời đơn đặt vé
 
+Mở trang thanh toán vẫn giữ đơn ở trạng thái `PENDING`. Hệ thống chỉ xác nhận vé khi đã ghi nhận tiền, đơn còn hạn và giữ đủ ghế, suất chiếu chưa bắt đầu và chưa bị hủy.
+
 ```mermaid
 stateDiagram-v2
-    [*] --> Pending: POST /bookings (seats held 10 min)
-    Pending --> Confirmed: verified payment while payable
-    Pending --> Expired: hold lapses
-    Pending --> Cancelled: customer abandons or admin cancels
-    Confirmed --> Cancelled: gateway booking on showtime cancellation
-    Confirmed --> Refunded: legacy simulated booking on cancellation
+    [*] --> PENDING: Giữ ghế thành công
+    PENDING --> CONFIRMED: Đã thu và còn đủ điều kiện
+    PENDING --> EXPIRED: Hết hạn giữ ghế
+    PENDING --> CANCELLED: Khách bỏ đơn hoặc quản trị viên hủy suất
+    CONFIRMED --> CANCELLED: Hủy suất với đơn qua cổng
+    CONFIRMED --> REFUNDED: Hủy suất với đơn giả lập cũ
 ```
 
-Mỗi ghế đã đặt giữ nguyên giá tại thời điểm đặt, nên việc đổi giá về sau không ảnh hưởng tới nó:
+<details>
+<summary>Trạng thái giao dịch và vòng đời hoàn tiền</summary>
+
+`POST /api/bookings/{id}/payment` trả `201` khi tạo giao dịch mới và `200` khi dùng lại giao dịch cũ. Hệ thống xác định kết quả qua webhook có chữ ký hoặc đối soát. Dùng `GET /api/bookings/{id}/payment` để xem cùng lúc trạng thái đơn, thanh toán và hoàn tiền.
+
+| Trạng thái thanh toán | Ảnh hưởng đến đơn |
+|---|---|
+| `CREATED`, `PENDING`, `UNKNOWN` | Chưa có kết quả cuối cùng. Gọi lại vẫn dùng giao dịch cũ và không gia hạn giữ ghế. |
+| `FAILED`, `EXPIRED` | Khách có thể thử lại nếu đơn vẫn đủ điều kiện thanh toán. |
+| `SUCCEEDED` | Xác nhận đơn đủ điều kiện. Nếu ghi nhận tiền quá muộn hoặc sau khi hủy, hệ thống yêu cầu hoàn đủ tiền và không lấy lại ghế. |
+
+### Hoàn tiền khi hủy suất
+
+Khi quản trị viên hủy suất, đơn đã thanh toán qua cổng chuyển sang `CANCELLED` và ghế được nhả. Giao dịch thu vẫn là `SUCCEEDED`. Yêu cầu hoàn tiền có vòng đời riêng.
+
+```mermaid
+stateDiagram-v2
+    [*] --> REQUESTED
+    REQUESTED --> PROCESSING: Tác vụ nền nhận xử lý
+    PROCESSING --> REQUESTED: Thử lại hoặc đối soát tiếp
+    PROCESSING --> SUCCEEDED: Cổng xác nhận hoàn tiền
+    PROCESSING --> FAILED: Không thể tiếp tục
+```
+
+Khi hoàn tiền thành công, đơn vẫn là `CANCELLED`. Trạng thái đơn `REFUNDED` chỉ dùng cho đơn cũ thanh toán giả lập.
+
+</details>
+
+### Giá ghế
+
+Mỗi ghế trong đơn giữ nguyên giá tại thời điểm đặt.
 
 | Loại ghế | Giá |
 |---|---|
 | Standard | giá gốc |
-| VIP | giá gốc + 20,000 VND |
-| Couple | 2 × giá gốc + 10,000 VND |
+| VIP | giá gốc + 20.000 VND |
+| Couple | 2 × giá gốc + 10.000 VND |
 
-Mỗi khách có tối đa một Hold còn hiệu lực. Tạo checkout mới trả 201. Gọi lại và dùng cùng lần thanh toán trả 200. Đọc trạng thái đơn và giao dịch qua `GET /api/bookings/{id}/payment`. [Hướng dẫn đặt vé](docs/booking-walkthrough.vi.md)
+[Hướng dẫn đặt vé](docs/booking-walkthrough.vi.md)
+
+## Tổng quan API
+
+Các đường dẫn có tiền tố `/api`. Sau khi đăng nhập, gửi `Authorization: Bearer <token>`. Token có hiệu lực một giờ.
+
+| Tài nguyên | Endpoint | Quyền truy cập |
+|---|---|---|
+| **Tài khoản** | `POST /auth/register` | Công khai |
+| | `POST /auth/login` | Công khai |
+| | `POST /auth/email-verification` | Công khai |
+| | `POST /me/email-verification/resend` | Khách hàng |
+| | `GET /me` | Đã đăng nhập |
+| **Rạp** | `GET /cinemas`, `GET /cinemas/{id}` | Công khai |
+| | `POST /cinemas`, `PUT /cinemas/{id}`, `DELETE /cinemas/{id}` | Quản trị viên |
+| **Phòng chiếu** | `GET /cinemas/{id}/auditoriums`, `GET /auditoriums/{id}` | Công khai |
+| | `POST /cinemas/{id}/auditoriums`, `DELETE /auditoriums/{id}` | Quản trị viên |
+| **Phim** | `GET /movies`, `GET /movies/{id}` | Công khai |
+| | `POST /movies`, `PUT /movies/{id}`, `DELETE /movies/{id}` | Quản trị viên |
+| **Suất chiếu** | `GET /showtimes?date=&cinemaId=&movieId=` | Công khai |
+| | `GET /showtimes/{id}`, `GET /showtimes/{id}/seats` | Công khai |
+| | `POST /showtimes`, `DELETE /showtimes/{id}` | Quản trị viên |
+| | `POST /showtimes/{id}/cancellation` | Quản trị viên |
+| **Đặt vé** | `GET /bookings`, `GET /bookings/{id}` | Khách hàng |
+| | `POST /bookings` | Khách hàng đã xác minh email |
+| | `DELETE /bookings/{id}` | Khách hàng |
+| | `POST /bookings/{id}/payment`, `GET /bookings/{id}/payment` | Khách hàng |
+| | `GET /bookings/{id}/payment/qr` | Chủ đơn đang chờ thanh toán · PNG |
+| | `POST /payments/webhook/{provider}` | SePay API v2 / fake · HMAC-SHA256 |
+
+<details>
+<summary>Mã lỗi HTTP và định dạng dữ liệu</summary>
+
+Lỗi có định dạng Problem Details theo [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457).
+
+| Status | Ý nghĩa |
+|---|---|
+| `400` | Body hoặc tham số của request không hợp lệ |
+| `401` | Thiếu token, token sai hoặc đã hết hạn |
+| `403` | Thiếu quyền hoặc chưa xác minh email khi giữ ghế (`EMAIL_NOT_VERIFIED`) |
+| `404` | Không tìm thấy tài nguyên (kể cả đơn đặt vé của khách hàng khác) |
+| `409` | Vi phạm quy tắc nghiệp vụ, ví dụ ghế đã có người lấy, suất chiếu chồng giờ, Hold đã hết hạn |
+| `429` | Vượt giới hạn request hoặc quota giữ ghế. Xem header `Retry-After`. |
+| `503` | Không truy cập được kho bộ đếm giới hạn yêu cầu (`SECURITY_STORE_UNAVAILABLE`) |
+
+Tiền là số nguyên tính bằng VND. Thời gian theo ISO-8601 có offset. Service chạy theo múi giờ `Asia/Ho_Chi_Minh`, và `?date=` lấy trọn ngày đó theo giờ Việt Nam.
+
+</details>
+
+## Mô hình miền
+
+Mỗi ghế trong đơn có hai bản ghi. `booking_item` lưu ghế và giá lúc đặt, kể cả sau khi hủy. `booked_seat` ghi nhận ghế đang bị chiếm trong suất chiếu. Khi nhả ghế, hệ thống chỉ xóa bản ghi chiếm chỗ.
+
+```mermaid
+erDiagram
+    CINEMA ||--o{ AUDITORIUM : "gồm"
+    AUDITORIUM ||--|{ SEAT : "có"
+    AUDITORIUM ||--o{ SHOWTIME : "tổ chức"
+    MOVIE ||--o{ SHOWTIME : "được chiếu"
+    SHOWTIME ||--o{ BOOKING : "nhận đơn"
+    ACCOUNT ||--o{ BOOKING : "đặt vé"
+    BOOKING ||--|{ BOOKING_ITEM : "lưu chi tiết"
+    SEAT ||--o{ BOOKING_ITEM : "có trong"
+    BOOKING ||--o{ BOOKED_SEAT : "chiếm chỗ"
+    SEAT ||--o{ BOOKED_SEAT : "được giữ"
+    BOOKING {
+        string status
+        timestamptz expires_at
+        string payment_source
+    }
+    BOOKING_ITEM {
+        uuid seat_id
+        bigint price
+    }
+```
+
+<details>
+<summary>Xác minh tài khoản và hạn mức giữ ghế</summary>
+
+Mỗi tài khoản có tối đa một mã xác minh. Tác vụ nền gửi thư từ `verification_outbox`. Mỗi lần giữ ghế thành công thêm một bản ghi `hold_created`. Khi khách bỏ đơn, lượt này vẫn được tính vào hạn mức.
+
+```mermaid
+erDiagram
+    ACCOUNT ||--o| EMAIL_VERIFICATION_TOKEN : "xác minh bằng"
+    ACCOUNT ||--o{ VERIFICATION_OUTBOX : "nhận thư"
+    ACCOUNT ||--o{ HOLD_CREATED : "tính hạn mức"
+    ACCOUNT {
+        timestamptz email_verified_at
+    }
+```
+
+</details>
+
+<details>
+<summary>Thanh toán và hoàn tiền</summary>
+
+Một đơn có thể có nhiều lần thử thanh toán. Mỗi lần thử có tối đa một yêu cầu hoàn tiền. Hệ thống ghi nhận mỗi sự kiện của cổng một lần và lưu được cả sự kiện chưa khớp giao dịch để kiểm tra.
+
+```mermaid
+erDiagram
+    BOOKING ||--o{ PAYMENT_ATTEMPT : "khởi tạo"
+    PAYMENT_ATTEMPT |o--o{ PAYMENT_EVENT : "đối chiếu"
+    PAYMENT_ATTEMPT ||--o| REFUND_REQUEST : "có thể cần"
+    BOOKING ||--o{ REFUND_REQUEST : "liên quan"
+    PAYMENT_ATTEMPT {
+        string provider
+        string merchant_reference
+        bigint amount
+        string status
+    }
+    PAYMENT_EVENT {
+        string event_id
+        string processing_outcome
+    }
+    REFUND_REQUEST {
+        string reason
+        string status
+        int attempt_count
+    }
+```
+
+</details>
+
+- `booked_seat` có `UNIQUE(showtime_id, seat_id)`, nên trong một suất chiếu mỗi ghế chỉ được đặt tối đa một lần.
+- Chỉ mục duy nhất có điều kiện chỉ cho phép mỗi khách hàng có một đơn `PENDING`.
+- Ràng buộc loại trừ chặn các suất chiếu chồng giờ trong cùng một phòng chiếu, không tính các suất đã bị hủy.
+
+[`GLOSSARY.vi.md`](GLOSSARY.vi.md) định nghĩa từng thuật ngữ (Hold, Pending, Refunded và các thuật ngữ khác).
 
 ## Kiến trúc
 
-Service là một deployable duy nhất theo kiến trúc phân lớp, mỗi layer là một package dưới `vn.edu.uet.cinema`.
+Ứng dụng chạy dưới dạng một dịch vụ Spring Boot. Tầng nghiệp vụ dùng Java thuần và định nghĩa các giao diện truy cập dữ liệu. ArchUnit kiểm tra quy tắc phụ thuộc giữa các tầng.
 
 ```mermaid
 flowchart LR
@@ -150,21 +247,8 @@ flowchart LR
     persistence --> db[(PostgreSQL)]
 ```
 
-| Layer | Trách nhiệm | Được phụ thuộc vào |
-|---|---|---|
-| `api` | Ánh xạ HTTP sang use case, kiểm tra đầu vào, trả lỗi | `business`, Spring Web |
-| `business` | Quy tắc nghiệp vụ và use case | Chỉ JDK |
-| `persistence` | Hiện thực các repository interface của business bằng JPA | `business`, JPA |
-| `config` | Quy tắc bảo mật, wiring bean, OpenAPI | Tất cả |
-
-Các quyết định thiết kế:
-
-- Business layer không import code nào của Spring, JPA hay web. Layer này sở hữu các repository interface và persistence layer hiện thực chúng, nhờ vậy quy tắc nghiệp vụ có thể đọc và unit test độc lập ([ADR 0001](docs/adr/0001-framework-free-business-layer.vi.md)).
-- `ArchitectureTest` (ArchUnit) làm build thất bại khi một layer import package mà nó không được phép dùng.
-- Filter chain của Spring Security kiểm tra JWT trước khi request tới controller. Mọi quy tắc truy cập nằm trong `config/SecurityConfig.java`, controller không chứa code xác thực.
-- Transaction giữ ghế lấy khóa chia sẻ trên suất chiếu và khóa độc quyền trên tài khoản. PostgreSQL kiểm tra các ghế được yêu cầu và áp dụng ràng buộc duy nhất trên `(showtime_id, seat_id)` khi ghi. Khi nhả ghế, hệ thống vẫn giữ lịch sử ghế và giá trong `booking_item`.
-
-Khi hai khách hàng cùng muốn một ghế, unique index quyết định ai được ghế:
+<details>
+<summary>Cách xử lý hai khách cùng đặt một ghế</summary>
 
 ```mermaid
 sequenceDiagram
@@ -184,24 +268,14 @@ sequenceDiagram
     S-->>A: 201 Pending, Hold for 10 min
     DB-->>S: tx B: unique violation, rolled back
     S->>DB: read occupied Seats
-    S-->>B: 409 Problem Details, taken: [A2]
+    S-->>B: 409 Problem Details, seatIds: [A2]
     Note over S,DB: a transaction that loses a deadlock<br/>is retried once, then gets a 409 asking to retry
 ```
 
-## Yêu cầu của bài tập
+</details>
 
-| Yêu cầu | Đáp ứng ở đâu |
-|---|---|
-| REST + JSON với POST, GET và DELETE | [Tổng quan API](#tổng-quan-api) |
-| Đặc tả OpenAPI / Swagger | springdoc, Swagger UI tại `/swagger-ui.html`, xuất ra [`docs/openapi.json`](docs/openapi.json) |
-| Kiến trúc phân lớp, business layer không import web hay DB | `api` → `business` → `persistence`, được kiểm tra bằng ArchUnit test ([ADR 0001](docs/adr/0001-framework-free-business-layer.vi.md)) |
-| Repository / data access layer dùng ORM | Các adapter Spring Data JPA (Hibernate) hiện thực repository interface của business layer |
-| Đăng nhập, có ít nhất một GET và một POST cần xác thực | Đăng nhập bằng JWT; `GET /api/bookings`, `POST /api/bookings` và các endpoint khác |
-| Xác thực qua middleware của framework | Filter chain của Spring Security, quy tắc truy cập khai báo một lần trong `SecurityConfig` |
-| Docker | [`Dockerfile`](Dockerfile) multi-stage, [`docker-compose.yml`](docker-compose.yml), image publish lên GHCR |
-| Load test trên Kaggle CPU notebook | [`loadtest/`](loadtest/README.vi.md) với k6 ([ADR 0003](docs/adr/0003-load-test-on-kaggle-without-docker.vi.md)), kết quả trong [`docs/loadtest-baseline.vi.md`](docs/loadtest-baseline.vi.md) |
-
-## Công nghệ
+<details>
+<summary>Công nghệ sử dụng</summary>
 
 | Mảng | Công nghệ |
 |---|---|
@@ -213,135 +287,55 @@ sequenceDiagram
 | Kiểm thử | JUnit 6, Testcontainers, ArchUnit |
 | Build và phân phối | Maven Wrapper, Docker, GitHub Actions, GHCR |
 | Load test | k6 |
+| Thanh toán và email | Cổng giả lập, SePay Sandbox, Redis tùy chọn, SMTP và Mailpit |
 
-## Bắt đầu
+</details>
 
-Bạn cần Docker có Docker Compose.
+## Kiểm thử và CI
 
-```bash
-git clone https://github.com/Kieuducthang05/cinema.git
-cd cinema
-cp .env.example .env          # đặt secret của bạn trong .env
-docker compose up --build
-```
+Chạy `./mvnw verify` hoặc `.\mvnw.cmd verify` trên Windows với Java 21 và Docker đang chạy. Bộ kiểm thử bao gồm quy tắc nghiệp vụ, tích hợp PostgreSQL qua Testcontainers, phân lớp và hợp đồng OpenAPI.
 
-Service sẵn sàng khi log hiện `Started CinemaApplication`.
-
-| URL | Mục đích |
-|---|---|
-| http://localhost:8080/swagger-ui.html | Tài liệu API tương tác |
-| http://localhost:8080/v3/api-docs | Đặc tả OpenAPI (JSON; `/v3/api-docs.yaml` cho YAML) |
-| http://localhost:8080/actuator/health | Health check |
-
-Tài khoản Admin được tạo từ `ADMIN_EMAIL` và `ADMIN_PASSWORD` khi khởi động. Compose không chạy nếu thiếu biến bắt buộc, và cả hai container chỉ lắng nghe trên `127.0.0.1`.
-
-[Hướng dẫn phát triển](docs/development.vi.md) trình bày cách chạy không cần Compose, toàn bộ biến môi trường, ví dụ đăng nhập bằng `curl` và cấu trúc dự án.
-
-## Tổng quan API
-
-Base path: `/api`. Swagger UI và [`docs/openapi.json`](docs/openapi.json) có đầy đủ schema của request và response.
-
-| Tài nguyên | Endpoint | Quyền truy cập |
-|---|---|---|
-| **Auth** | `POST /auth/register` | Public |
-| | `POST /auth/login` | Public |
-| | `POST /auth/email-verification` | Công khai |
-| | `POST /me/email-verification/resend` | Khách hàng |
-| | `GET /me` | Đã đăng nhập |
-| **Cinemas** | `GET /cinemas`, `GET /cinemas/{id}` | Public |
-| | `POST /cinemas`, `PUT /cinemas/{id}`, `DELETE /cinemas/{id}` | Admin |
-| **Auditoriums** | `GET /cinemas/{id}/auditoriums`, `GET /auditoriums/{id}` | Public |
-| | `POST /cinemas/{id}/auditoriums`, `DELETE /auditoriums/{id}` | Admin |
-| **Movies** | `GET /movies`, `GET /movies/{id}` | Public |
-| | `POST /movies`, `PUT /movies/{id}`, `DELETE /movies/{id}` | Admin |
-| **Showtimes** | `GET /showtimes?date=&cinemaId=&movieId=` | Public |
-| | `GET /showtimes/{id}`, `GET /showtimes/{id}/seats` | Public |
-| | `POST /showtimes`, `DELETE /showtimes/{id}` | Admin |
-| | `POST /showtimes/{id}/cancellation` | Admin |
-| **Bookings** | `GET /bookings`, `GET /bookings/{id}` | Khách hàng |
-| | `POST /bookings`, `DELETE /bookings/{id}` | Khách hàng |
-| | `POST /bookings/{id}/payment`, `GET /bookings/{id}/payment` | Khách hàng |
-| | `GET /bookings/{id}/payment/qr` | Khách hàng · PNG |
-| | `POST /payments/webhook/{provider}` | SePay API v2 / fake · HMAC-SHA256 |
-
-Đăng nhập trả về một bearer token có hiệu lực một giờ; gửi token qua header `Authorization: Bearer <token>`. Mọi lỗi đều có dạng `application/problem+json`:
-
-| Status | Ý nghĩa |
-|---|---|
-| `400` | Body hoặc tham số của request không hợp lệ |
-| `401` | Thiếu token, token sai hoặc đã hết hạn |
-| `403` | Đã xác thực nhưng không có role cần thiết |
-| `404` | Không tìm thấy tài nguyên (kể cả đơn đặt vé của khách hàng khác) |
-| `409` | Vi phạm quy tắc nghiệp vụ, ví dụ ghế đã có người lấy, suất chiếu chồng giờ, Hold đã hết hạn |
-| `429` | Vượt giới hạn request hoặc quota giữ ghế. Xem header `Retry-After`. |
-
-Tiền là số nguyên tính bằng VND. Thời gian theo ISO-8601 có offset. Service chạy theo múi giờ `Asia/Ho_Chi_Minh`, và `?date=` lấy trọn ngày đó theo giờ Việt Nam.
-
-## Kiểm thử
-
-```bash
-./mvnw verify
-```
-
-Docker phải đang chạy, vì integration test khởi động một PostgreSQL thật qua Testcontainers. Bộ test có bốn loại:
-
-- Unit test cho business layer, không cần Spring context.
-- Integration test cho controller và repository, chạy trên PostgreSQL.
-- Architecture test (ArchUnit) cho các quy tắc giữa các layer.
-- Contract test, kiểm tra đặc tả OpenAPI được sinh ra có đủ mọi operation, response lỗi và yêu cầu bảo mật.
+[GitHub Actions](.github/workflows/ci.yml) kiểm tra pull request và các lần push lên `main`. Khi bản build trên `main` đạt, hệ thống đưa Docker image lên GHCR. Thay đổi chỉ liên quan đến tài liệu sẽ bỏ qua quy trình này.
 
 ## Hiệu năng
 
-Capacity baseline của pha 1 dùng [k6](https://k6.io/) v2.3.0 trên hai Kaggle CPU notebook công khai, chạy độc lập với nhau. Trong mỗi notebook, service, PostgreSQL và k6 dùng chung máy: k6 được ghim vào một CPU, service và PostgreSQL chạy trên CPU 1-3. [`docs/loadtest-baseline.vi.md`](docs/loadtest-baseline.vi.md) ghi lại snapshot mã nguồn, kết quả từng step, telemetry và phần so sánh. Tốc độ tính bằng it/s, tức số workflow hoàn tất mỗi giây; browse và book gửi hai HTTP request cho mỗi workflow.
+Mỗi notebook Kaggle chạy Phase 1 (`9358af1`) và một bản cần đo trên cùng máy. Mỗi cặp có số liệu gốc riêng cho bốn kịch bản `browse`, `book`, `contention` và `race`.
 
-![Capacity baseline summary](docs/loadtest/summary.png)
+| So sánh | Phạm vi | Kết quả |
+|---|---|---|
+| Phase 1 và phần A độc lập (`44d86f1`) | Tối ưu truy vấn và lưu sơ đồ ghế vào bộ nhớ đệm. Cả hai bản dùng 2 yêu cầu HTTP để giữ ghế và thanh toán giả lập. | [Biểu đồ](docs/loadtest/a-only/comparison.vi.svg) · [Báo cáo](docs/loadtest/a-only/comparison.vi.md) |
+| Phase 1 và bản tích hợp A+B+C (`1abd201`) | Bản tích hợp dùng 4 yêu cầu HTTP, cổng giả lập và webhook có chữ ký. Đã tắt giới hạn yêu cầu và hạn mức giữ ghế khi đo. | [Biểu đồ](docs/loadtest/pair/comparison.vi.svg) · [Báo cáo](docs/loadtest/pair/comparison.vi.md) |
 
-| Scenario | Step cao nhất còn giữ được, it/s (Run 1 / Run 2) | Tầng quá tải đầu tiên |
-|---|---:|---|
-| account | 1,200 / 1,200 | Hàng đợi request trong ứng dụng (thread Tomcat, Hikari pending) |
-| browse | 400 / 400 | Chưa kết luận được: k6 dùng 92-93% core duy nhất của nó |
-| book | 50 / none | Chưa xác định; iowait cao là manh mối đầu tiên |
-| contention | 200 / 400 | Tranh chấp ở PostgreSQL và ứng dụng quanh truy vấn trạng thái ghế |
-| race | 200 / 300 | Tranh chấp ở PostgreSQL và ứng dụng quanh truy vấn trạng thái ghế |
+Thông lượng đo với 12 người dùng đồng thời. P95 HTTP, số lệnh SQL mỗi luồng và tỷ lệ lỗi đo ở mục tiêu 100 luồng/giây. Phản hồi `409` hợp lệ được tính là lượt thử đã xử lý. Biểu đồ ghi riêng số lượt giữ thành công và lượt k6 bỏ qua.
 
-Đây là các step cao nhất trong cấu hình còn giữ được theo quy tắc của baseline, không phải năng lực tối đa của service. Cả 21 step contention và race đều qua kiểm tra SQL: không ghế nào bị đặt hai lần, và số `201` với `409` khớp nhau. Khi có tranh chấp, truy vấn đọc các ghế đã có người lấy của một suất chiếu (`booking` join với `booked_seat`) chiếm 51-149 s thời gian database mỗi step, nên đây là mục tiêu tối ưu đầu tiên của phase 2.
+<details>
+<summary>Xem biểu đồ · Phase 1 và phần A độc lập</summary>
 
-[`loadtest/`](loadtest/README.vi.md) có các scenario, dữ liệu seed và cách chạy lại.
+![Phase 1 và phần A độc lập](docs/loadtest/a-only/comparison.vi.svg)
 
-## CI/CD
+</details>
 
-GitHub Actions ([`ci.yml`](.github/workflows/ci.yml)) chạy với mỗi pull request và mỗi lần push lên `main`. Thay đổi chỉ chạm vào `docs/`, file Markdown hoặc `LICENSE` thì CI bỏ qua.
+<details>
+<summary>Xem biểu đồ · Phase 1 và bản tích hợp A+B+C</summary>
 
-1. Job `verify` chạy test của các helper load test và `./mvnw verify`.
-2. Khi push lên `main`, job `image` build Docker image rồi push lên `ghcr.io/kieuducthang05/cinema`, gắn tag `latest` và commit SHA.
+![Phase 1 và bản tích hợp A+B+C](docs/loadtest/pair/comparison.vi.svg)
 
-## Vấn đề đã biết
+</details>
 
-Bảng dưới ghi nhận các vấn đề tại thời điểm kết thúc pha 1. Tiến độ triển khai và nghiệm thu từng thay đổi pha 2 nằm trong [bảng theo dõi](docs/phase-2/04-theo-doi-nghiem-thu.md).
+## Hạn chế hiện tại
 
-| Vấn đề | Mức độ | Tác động | Hướng xử lý ở phase 2 |
-|---|---|---|---|
-| Giữ ghế mà không mua | Cao | Nhiều tài khoản miễn phí có thể cùng nhau giữ ghế của một suất chiếu mà không thanh toán | Giới hạn số lần giữ ghế, xác minh email trước khi đặt vé |
-| Không thu hồi được token | Cao | Token bị lộ vẫn dùng được hết một giờ; không có logout | Access token thời hạn ngắn kèm refresh token thu hồi được |
-| Không có rate limit | Cao | Mật khẩu có thể bị brute-force và các endpoint có thể bị làm ngập | Giới hạn theo IP và theo tài khoản |
-| Chỉ có một Admin | Trung bình | Admin lấy từ biến môi trường; không có audit; đổi mật khẩu phải khởi động lại | Quản lý Admin và audit log |
-| Tranh chấp ghế chỉ do database xử lý | Trung bình | Khi có tranh chấp, service giữ được 200-400 it/s, và phần lớn thời gian database dành cho việc đọc ghế nào đã có người lấy | Đọc trạng thái ghế rẻ hơn, sau đó so sánh pessimistic locking, optimistic locking và hàng đợi đặt vé ([ADR 0004](docs/adr/0004-seat-contention-via-unique-constraint-and-lazy-holds.vi.md)) |
-| Sơ đồ ghế bị đọc lại ở mỗi request | Trung bình | Truy vấn tốn nhất của browse, dù sơ đồ ghế không bao giờ đổi | Cache sơ đồ ghế theo từng phòng chiếu |
-| Chỉ một instance | Trung bình | Không có failover hay horizontal scaling; CI publish image nhưng chưa có gì deploy nó | Nhiều instance đứng sau một load balancer |
-| Observability còn mỏng | Thấp | Chỉ có health và metrics | Tracing, structured log, cảnh báo |
-| Không phân trang | Thấp | `GET /movies`, `/cinemas` và `/bookings` trả về mọi dòng | Tham số `page` và `size` |
+- Token truy cập có hiệu lực đến khi hết hạn. API chưa hỗ trợ đăng xuất hoặc thu hồi token.
+- Khách qua cùng proxy có thể dùng chung hạn mức IP. Cần kiểm tra cấu hình mạng khi chọn ngưỡng.
+- Danh sách phim, rạp và đơn đặt vé chưa hỗ trợ phân trang.
 
 ## Tài liệu
 
-| Tài liệu | Nội dung |
-|---|---|
-| [`GLOSSARY.vi.md`](GLOSSARY.vi.md) | Thuật ngữ nghiệp vụ: rạp, suất chiếu, đơn đặt vé, Hold, Refunded và các thuật ngữ khác |
-| [`docs/openapi.json`](docs/openapi.json) | Đặc tả OpenAPI 3.1 của mọi endpoint, request, response và lỗi |
-| [`docs/booking-walkthrough.vi.md`](docs/booking-walkthrough.vi.md) | Demo đặt vé từng bước trong Swagger UI hoặc bằng `curl` |
-| [`docs/development.vi.md`](docs/development.vi.md) | Chạy không cần Compose, cấu hình, cấu trúc dự án |
-| [`docs/adr/`](docs/adr/) | Các quyết định kiến trúc và lý do (mỗi ADR có bản `.vi.md`) |
-| [`docs/loadtest-baseline.vi.md`](docs/loadtest-baseline.vi.md) | Kết quả load test trên Kaggle đã được chấp nhận |
-| [`loadtest/README.vi.md`](loadtest/README.vi.md) | Các scenario load test, dữ liệu seed, cách chạy trên máy hoặc trên Kaggle |
+- [Hướng dẫn đặt vé](docs/booking-walkthrough.vi.md)
+- [Cấu hình và phát triển](docs/development.vi.md)
+- [Thuật ngữ nghiệp vụ](GLOSSARY.vi.md)
+- [Quyết định kiến trúc](docs/adr/)
+- [Kịch bản kiểm thử tải](loadtest/README.vi.md)
+- [Tài liệu Phase 2](docs/phase-2/README.md)
 
 ## Giấy phép
 

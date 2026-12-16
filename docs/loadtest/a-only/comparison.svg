@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="840" viewBox="0 0 1440 840" role="img" aria-labelledby="title desc">
+<title id="title">Phase 1 vs A only</title>
+<desc id="desc">Each pair compares its own baseline with the second build. Exact figures are in the report.</desc>
+<style>text{font-family:"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}</style>
+<rect x="0" y="0" width="1440.00" height="840" fill="#ffffff" rx="0"/>
+<rect x="0" y="0" width="1440.00" height="7" fill="#007e75" rx="0"/>
+<text x="36" y="45" font-size="17" text-anchor="start" font-weight="650" fill="#425d72">CINEMA BOOKING API    /    KAGGLE CPU    /    K6</text>
+<text x="36" y="93" font-size="39" text-anchor="start" font-weight="720" fill="#102e40">Phase 1 vs A only</text>
+<text x="36" y="128" font-size="21" text-anchor="start" font-weight="400" fill="#425d72">Two HTTP requests per booking in both builds.</text>
+<rect x="1040" y="39" width="34.00" height="13" fill="#69829a" rx="3"/>
+<text x="1088" y="53" font-size="20" text-anchor="start" font-weight="600" fill="#102e40">Phase 1</text>
+<text x="1404" y="53" font-size="19" text-anchor="end" font-weight="400" fill="#425d72">9358af1</text>
+<rect x="1040" y="78" width="34.00" height="13" fill="#007e75" rx="3"/>
+<text x="1088" y="92" font-size="20" text-anchor="start" font-weight="600" fill="#102e40">A only</text>
+<text x="1404" y="92" font-size="19" text-anchor="end" font-weight="400" fill="#425d72">44d86f1</text>
+<rect x="28" y="153" width="1384.00" height="83" fill="#edf3f7" rx="8"/>
+<text x="46" y="188" font-size="23" text-anchor="start" font-weight="700" fill="#102e40">Scenario</text>
+<text x="46" y="218" font-size="18" text-anchor="start" font-weight="400" fill="#425d72">k6 workflow</text>
+<text x="248" y="188" font-size="23" text-anchor="start" font-weight="700" fill="#102e40">Throughput ↑</text>
+<text x="248" y="218" font-size="18" text-anchor="start" font-weight="400" fill="#425d72">Workflows/s · 12 VUs</text>
+<text x="570" y="188" font-size="23" text-anchor="start" font-weight="700" fill="#102e40">P95 HTTP ↓</text>
+<text x="570" y="218" font-size="18" text-anchor="start" font-weight="400" fill="#425d72">ms · target 100/s</text>
+<text x="889" y="188" font-size="23" text-anchor="start" font-weight="700" fill="#102e40">SQL/workflow ↓</text>
+<text x="889" y="218" font-size="18" text-anchor="start" font-weight="400" fill="#425d72">Calls · target 100/s</text>
+<text x="1210" y="188" font-size="23" text-anchor="start" font-weight="700" fill="#102e40">HTTP errors</text>
+<text x="1210" y="218" font-size="18" text-anchor="start" font-weight="400" fill="#425d72">Target 100/s</text>
+<text x="46" y="288" font-size="25" text-anchor="start" font-weight="700" fill="#102e40">browse</text>
+<text x="46" y="317" font-size="18" text-anchor="start" font-weight="400" fill="#425d72">Seat maps</text>
+<rect x="225" y="248" width="1.00" height="89" fill="#d4e0e6" rx="0"/>
+<rect x="546" y="248" width="1.00" height="89" fill="#d4e0e6" rx="0"/>
+<rect x="865" y="248" width="1.00" height="89" fill="#d4e0e6" rx="0"/>
+<rect x="1188" y="248" width="1.00" height="89" fill="#d4e0e6" rx="0"/>
+<rect x="248" y="257" width="168.00" height="16" fill="#e7eef2" rx="3"/>
+<rect x="248" y="257" width="147.06" height="16" fill="#69829a" rx="3"/>
+<text x="428" y="272" font-size="22" text-anchor="start" font-weight="600" fill="#425d72">410.53</text>
+<rect x="248" y="294" width="168.00" height="16" fill="#e7eef2" rx="3"/>
+<rect x="248" y="294" width="168.00" height="16" fill="#007e75" rx="3"/>
+<text x="428" y="309" font-size="22" text-anchor="start" font-weight="600" fill="#102e40">469.00</text>
+<text x="530" y="339" font-size="18" text-anchor="end" font-weight="650" fill="#006951">+14.2%</text>
+<rect x="570" y="257" width="168.00" height="16" fill="#e7eef2" rx="3"/>
+<rect x="570" y="257" width="168.00" height="16" fill="#69829a" rx="3"/>
+<text x="750" y="272" font-size="22" text-anchor="start" font-weight="600" fill="#425d72">5.83</text>
+<rect x="570" y="294" width="168.00" height="16" fill="#e7eef2" rx="3"/>
+<rect x="570" y="294" width="108.87" height="16" fill="#007e75" rx="3"/>
+<text x="750" y="309" font-size="22" text-anchor="start" font-weight="600" fill="#102e40">3.78</text>
+<text x="852" y="339" font-size="18" text-anchor="end" font-weight="650" fill="#006951">−35.2%</text>
+<rect x="889" y="257" width="168.00" height="16" fill="#e7eef2" rx="3"/>
+<rect x="889" y="257" width="168.00" height="16" fill="#69829a" rx="3"/>
+<text x="1069" y="272" font-size="22" text-anchor="start" font-weight="600" fill="#425d72">5.00</text>
+<rect x="889" y="294" width="168.00" height="16" fill="#e7eef2" rx="3"/>
+<rect x="889" y="294" width="100.80" height="16" fill="#007e75" rx="3"/>
+<text x="1069" y="309" font-size="22" text-anchor="start" font-weight="600" fill="#102e40">3.00</text>
+<text x="1171" y="339" font-size="18" text-anchor="end" font-weight="650" fill="#006951">−40.0%</text>
+<rect x="1210" y="258" width="14.00" height="14" fill="#69829a" rx="3"/>
+<text x="1237" y="272" font-size="22" text-anchor="start" font-weight="600" fill="#425d72">0%</text>
+<rect x="1210" y="295" width="14.00" height="14" fill="#007e75" rx="3"/>
+<text x="1237" y="309" font-size="22" text-anchor="start" font-weight="600" fill="#102e40">0%</text>
+<rect x="28" y="349" width="1384.00" height="113" fill="#f7fafb" rx="0"/>
+<text x="46" y="401" font-size="25" text-anchor="start" font-weight="700" fill="#102e40">book</text>
+<text x="46" y="430" font-size="18" text-anchor="start" font-weight="400" fill="#425d72">Paid bookings</text>
+<rect x="225" y="361" width="1.00" height="89" fill="#d4e0e6" rx="0"/>
+<rect x="546" y="361" width="1.00" height="89" fill="#d4e0e6" rx="0"/>
+<rect x="865" y="361" width="1.00" height="89" fill="#d4e0e6" rx="0"/>
+<rect x="1188" y="361" width="1.00" height="89" fill="#d4e0e6" rx="0"/>
+<rect x="248" y="370" width="168.00" height="16" fill="#e7eef2" rx="3"/>
+<rect x="248" y="370" width="148.83" height="16" fill="#69829a" rx="3"/>
+<text x="428" y="385" font-size="22" text-anchor="start" font-weight="600" fill="#425d72">238.07</text>
+<rect x="248" y="407" width="168.00" height="16" fill="#e7eef2" rx="3"/>
+<rect x="248" y="407" width="168.00" height="16" fill="#007e75" rx="3"/>
+<text x="428" y="422" font-size="22" text-anchor="start" font-weight="600" fill="#102e40">268.73</text>
+<text x="530" y="452" font-size="18" text-anchor="end" font-weight="650" fill="#006951">+12.9%</text>
+<rect x="570" y="370" width="168.00" height="16" fill="#e7eef2" rx="3"/>
+<rect x="570" y="370" width="168.00" height="16" fill="#69829a" rx="3"/>
+<text x="750" y="385" font-size="22" text-anchor="start" font-weight="600" fill="#425d72">170.96</text>
+<rect x="570" y="407" width="168.00" height="16" fill="#e7eef2" rx="3"/>
+<rect x="570" y="407" width="77.70" height="16" fill="#007e75" rx="3"/>
+<text x="750" y="422" font-size="22" text-anchor="start" font-weight="600" fill="#102e40">79.07</text>
+<text x="852" y="452" font-size="18" text-anchor="end" font-weight="650" fill="#006951">−53.7%</text>
+<rect x="889" y="370" width="168.00" height="16" fill="#e7eef2" rx="3"/>
+<rect x="889" y="370" width="168.00" height="16" fill="#69829a" rx="3"/>
+<text x="1069" y="385" font-size="22" text-anchor="start" font-weight="600" fill="#425d72">12.00</text>
+<rect x="889" y="407" width="168.00" height="16" fill="#e7eef2" rx="3"/>
+<rect x="889" y="407" width="140.00" height="16" fill="#007e75" rx="3"/>
+<text x="1069" y="422" font-size="22" text-anchor="start" font-weight="600" fill="#102e40">10.00</text>
+<text x="1171" y="452" font-size="18" text-anchor="end" font-weight="650" fill="#006951">−16.7%</text>
+<rect x="1210" y="371" width="14.00" height="14" fill="#69829a" rx="3"/>
+<text x="1237" y="385" font-size="22" text-anchor="start" font-weight="600" fill="#425d72">0%</text>
+<rect x="1210" y="408" width="14.00" height="14" fill="#007e75" rx="3"/>
+<text x="1237" y="422" font-size="22" text-anchor="start" font-weight="600" fill="#102e40">0%</text>
+<text x="46" y="514" font-size="25" text-anchor="start" font-weight="700" fill="#102e40">contention</text>
+<text x="46" y="543" font-size="18" text-anchor="start" font-weight="400" fill="#425d72">Hold seats</text>
+<rect x="225" y="474" width="1.00" height="89" fill="#d4e0e6" rx="0"/>
+<rect x="546" y="474" width="1.00" height="89" fill="#d4e0e6" rx="0"/>
+<rect x="865" y="474" width="1.00" height="89" fill="#d4e0e6" rx="0"/>
+<rect x="1188" y="474" width="1.00" height="89" fill="#d4e0e6" rx="0"/>
+<rect x="248" y="483" width="168.00" height="16" fill="#e7eef2" rx="3"/>
+<rect x="248" y="483" width="77.22" height="16" fill="#69829a" rx="3"/>
+<text x="428" y="498" font-size="22" text-anchor="start" font-weight="600" fill="#425d72">852.60</text>
+<rect x="248" y="520" width="168.00" height="16" fill="#e7eef2" rx="3"/>
+<rect x="248" y="520" width="168.00" height="16" fill="#007e75" rx="3"/>
+<text x="428" y="535" font-size="22" text-anchor="start" font-weight="600" fill="#102e40">1855.00</text>
+<text x="530" y="565" font-size="18" text-anchor="end" font-weight="650" fill="#006951">+117.6%</text>
+<rect x="570" y="483" width="168.00" height="16" fill="#e7eef2" rx="3"/>
+<rect x="570" y="483" width="168.00" height="16" fill="#69829a" rx="3"/>
+<text x="750" y="498" font-size="22" text-anchor="start" font-weight="600" fill="#425d72">15.06</text>
+<rect x="570" y="520" width="168.00" height="16" fill="#e7eef2" rx="3"/>
+<rect x="570" y="520" width="80.24" height="16" fill="#007e75" rx="3"/>
+<text x="750" y="535" font-size="22" text-anchor="start" font-weight="600" fill="#102e40">7.19</text>
+<text x="852" y="565" font-size="18" text-anchor="end" font-weight="650" fill="#006951">−52.2%</text>
+<rect x="889" y="483" width="168.00" height="16" fill="#e7eef2" rx="3"/>
+<rect x="889" y="483" width="168.00" height="16" fill="#69829a" rx="3"/>
+<text x="1069" y="498" font-size="22" text-anchor="start" font-weight="600" fill="#425d72">8.71</text>
+<rect x="889" y="520" width="168.00" height="16" fill="#e7eef2" rx="3"/>
+<rect x="889" y="520" width="92.53" height="16" fill="#007e75" rx="3"/>
+<text x="1069" y="535" font-size="22" text-anchor="start" font-weight="600" fill="#102e40">4.80</text>
+<text x="1171" y="565" font-size="18" text-anchor="end" font-weight="650" fill="#006951">−44.9%</text>
+<rect x="1210" y="484" width="14.00" height="14" fill="#69829a" rx="3"/>
+<text x="1237" y="498" font-size="22" text-anchor="start" font-weight="600" fill="#425d72">0%</text>
+<rect x="1210" y="521" width="14.00" height="14" fill="#007e75" rx="3"/>
+<text x="1237" y="535" font-size="22" text-anchor="start" font-weight="600" fill="#102e40">0%</text>
+<rect x="28" y="575" width="1384.00" height="113" fill="#f7fafb" rx="0"/>
+<text x="46" y="627" font-size="25" text-anchor="start" font-weight="700" fill="#102e40">race</text>
+<text x="46" y="656" font-size="18" text-anchor="start" font-weight="400" fill="#425d72">Hold and release</text>
+<rect x="225" y="587" width="1.00" height="89" fill="#d4e0e6" rx="0"/>
+<rect x="546" y="587" width="1.00" height="89" fill="#d4e0e6" rx="0"/>
+<rect x="865" y="587" width="1.00" height="89" fill="#d4e0e6" rx="0"/>
+<rect x="1188" y="587" width="1.00" height="89" fill="#d4e0e6" rx="0"/>
+<rect x="248" y="596" width="168.00" height="16" fill="#e7eef2" rx="3"/>
+<rect x="248" y="596" width="109.01" height="16" fill="#69829a" rx="3"/>
+<text x="428" y="611" font-size="22" text-anchor="start" font-weight="600" fill="#425d72">410.93</text>
+<rect x="248" y="633" width="168.00" height="16" fill="#e7eef2" rx="3"/>
+<rect x="248" y="633" width="168.00" height="16" fill="#007e75" rx="3"/>
+<text x="428" y="648" font-size="22" text-anchor="start" font-weight="600" fill="#102e40">633.33</text>
+<text x="530" y="678" font-size="18" text-anchor="end" font-weight="650" fill="#006951">+54.1%</text>
+<rect x="570" y="596" width="168.00" height="16" fill="#e7eef2" rx="3"/>
+<rect x="570" y="596" width="168.00" height="16" fill="#69829a" rx="3"/>
+<text x="750" y="611" font-size="22" text-anchor="start" font-weight="600" fill="#425d72">7.72</text>
+<rect x="570" y="633" width="168.00" height="16" fill="#e7eef2" rx="3"/>
+<rect x="570" y="633" width="152.58" height="16" fill="#007e75" rx="3"/>
+<text x="750" y="648" font-size="22" text-anchor="start" font-weight="600" fill="#102e40">7.01</text>
+<text x="852" y="678" font-size="18" text-anchor="end" font-weight="650" fill="#006951">−9.2%</text>
+<rect x="889" y="596" width="168.00" height="16" fill="#e7eef2" rx="3"/>
+<rect x="889" y="596" width="168.00" height="16" fill="#69829a" rx="3"/>
+<text x="1069" y="611" font-size="22" text-anchor="start" font-weight="600" fill="#425d72">11.99</text>
+<rect x="889" y="633" width="168.00" height="16" fill="#e7eef2" rx="3"/>
+<rect x="889" y="633" width="138.07" height="16" fill="#007e75" rx="3"/>
+<text x="1069" y="648" font-size="22" text-anchor="start" font-weight="600" fill="#102e40">9.85</text>
+<text x="1171" y="678" font-size="18" text-anchor="end" font-weight="650" fill="#006951">−17.8%</text>
+<rect x="1210" y="597" width="14.00" height="14" fill="#69829a" rx="3"/>
+<text x="1237" y="611" font-size="22" text-anchor="start" font-weight="600" fill="#425d72">0%</text>
+<rect x="1210" y="634" width="14.00" height="14" fill="#007e75" rx="3"/>
+<text x="1237" y="648" font-size="22" text-anchor="start" font-weight="600" fill="#102e40">0%</text>
+<rect x="28" y="688" width="1384.00" height="1" fill="#d4e0e6" rx="0"/>
+<text x="41" y="719" font-size="19" text-anchor="start" font-weight="400" fill="#425d72">Bars start at zero and scale within each pair. Percentages use the Phase 1 run in this notebook.</text>
+<rect x="28" y="740" width="1384.00" height="81" fill="#e9f4f3" rx="7"/>
+<text x="45" y="771" font-size="19" text-anchor="start" font-weight="600" fill="#425d72">book  /  Dropped starts at 100/s</text>
+<text x="45" y="805" font-size="26" text-anchor="start" font-weight="700" fill="#102e40">46 → 46</text>
+<text x="562" y="771" font-size="19" text-anchor="start" font-weight="600" fill="#425d72">race  /  Successful holds at 100/s</text>
+<text x="562" y="805" font-size="26" text-anchor="start" font-weight="700" fill="#102e40">1992 → 1939</text>
+<text x="1100" y="771" font-size="19" text-anchor="start" font-weight="600" fill="#425d72">Double bookings</text>
+<text x="1100" y="805" font-size="26" text-anchor="start" font-weight="700" fill="#102e40">0 → 0</text>
+</svg>
