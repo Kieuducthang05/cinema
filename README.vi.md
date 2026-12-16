@@ -9,7 +9,7 @@ API REST cho chuỗi rạp chiếu phim, thuộc đồ án học phần Kiến t
 
 ## Mục lục
 
-[Tính năng](#tính-năng) · [Bắt đầu](#bắt-đầu) · [Vòng đời đơn đặt vé](#vòng-đời-đơn-đặt-vé) · [Tổng quan API](#tổng-quan-api) · [Mô hình miền](#mô-hình-miền) · [Kiến trúc](#kiến-trúc) · [Kiểm thử và CI](#kiểm-thử-và-ci) · [Hiệu năng](#hiệu-năng) · [Tài liệu](#tài-liệu)
+[Tính năng](#tính-năng) · [Vòng đời đơn đặt vé](#vòng-đời-đơn-đặt-vé) · [Tổng quan API](#tổng-quan-api) · [Mô hình miền](#mô-hình-miền) · [Kiến trúc](#kiến-trúc) · [Kiểm thử và CI](#kiểm-thử-và-ci) · [Hiệu năng](#hiệu-năng) · [Bắt đầu](#bắt-đầu) · [Tài liệu](#tài-liệu)
 
 ## Tính năng
 
@@ -18,34 +18,6 @@ API REST cho chuỗi rạp chiếu phim, thuộc đồ án học phần Kiến t
 - **Đặt vé.** Khách đã xác minh email có thể giữ 1–8 ghế trong 10 phút. Mặc định mỗi khách chỉ có một đơn đang giữ ghế và tối đa 3 lần giữ thành công trong 30 phút gần nhất.
 - **Quyền truy cập.** API dùng JWT để xác thực và phân quyền. Đăng nhập, gửi lại mã xác minh và tạo đơn có giới hạn yêu cầu riêng.
 - **Thanh toán.** Mặc định hệ thống dùng cổng giả lập. SePay Sandbox hỗ trợ thanh toán QR, webhook có chữ ký, đối soát và hoàn tiền khi hủy suất.
-
-## Bắt đầu
-
-Cần Docker và Docker Compose. Sau khi tải mã nguồn, tạo tệp cấu hình từ mẫu.
-
-```bash
-git clone https://github.com/Kieuducthang05/cinema.git
-cd cinema
-cp .env.example .env
-```
-
-Đặt `DB_PASSWORD`, `ADMIN_PASSWORD` và `JWT_SECRET` trong `.env`. Để nhận mã xác minh trên máy, thêm các biến sau vào `.env` rồi khởi động Mailpit cùng ứng dụng.
-
-```dotenv
-APP_EMAIL_DELIVERY=smtp
-SMTP_HOST=mailpit
-SMTP_PORT=1025
-SMTP_AUTH=false
-SMTP_STARTTLS=false
-```
-
-```bash
-docker compose --profile dev-mail up --build
-```
-
-Đăng ký tài khoản khách trong [Swagger UI](http://localhost:8080/swagger-ui.html). Mở [Mailpit](http://localhost:8025) để lấy mã rồi gửi `{"token":"..."}` tới `POST /api/auth/email-verification`. Sau khi nhận `204`, đăng nhập hoặc dùng lại JWT hiện tại để đặt vé.
-
-[Kiểm tra dịch vụ](http://localhost:8080/actuator/health) · [OpenAPI](http://localhost:8080/v3/api-docs) · [Hướng dẫn phát triển](docs/development.vi.md)
 
 ## Vòng đời đơn đặt vé
 
@@ -303,6 +275,34 @@ Thông lượng đo với 12 người dùng đồng thời. P95 HTTP, số lện
 ### Phase 1 và bản tích hợp A+B+C
 
 ![Phase 1 và bản tích hợp A+B+C](docs/loadtest/pair/comparison.vi.svg)
+
+## Bắt đầu
+
+Cần Docker và Docker Compose. Sau khi tải mã nguồn, tạo tệp cấu hình từ mẫu.
+
+```bash
+git clone https://github.com/Kieuducthang05/cinema.git
+cd cinema
+cp .env.example .env
+```
+
+Đặt `DB_PASSWORD`, `ADMIN_PASSWORD` và `JWT_SECRET` trong `.env`. Để nhận mã xác minh trên máy, thêm các biến sau vào `.env` rồi khởi động Mailpit cùng ứng dụng.
+
+```dotenv
+APP_EMAIL_DELIVERY=smtp
+SMTP_HOST=mailpit
+SMTP_PORT=1025
+SMTP_AUTH=false
+SMTP_STARTTLS=false
+```
+
+```bash
+docker compose --profile dev-mail up --build
+```
+
+Đăng ký tài khoản khách trong [Swagger UI](http://localhost:8080/swagger-ui.html). Mở [Mailpit](http://localhost:8025) để lấy mã rồi gửi `{"token":"..."}` tới `POST /api/auth/email-verification`. Sau khi nhận `204`, đăng nhập hoặc dùng lại JWT hiện tại để đặt vé.
+
+[Kiểm tra dịch vụ](http://localhost:8080/actuator/health) · [OpenAPI](http://localhost:8080/v3/api-docs) · [Hướng dẫn phát triển](docs/development.vi.md)
 
 ## Tài liệu
 

@@ -9,7 +9,7 @@ A REST API for a cinema chain, built for the Software Architecture course at VNU
 
 ## Table of contents
 
-[Features](#features) · [Getting started](#getting-started) · [Booking lifecycle](#booking-lifecycle) · [API overview](#api-overview) · [Domain model](#domain-model) · [Architecture](#architecture) · [Testing and CI](#testing-and-ci) · [Performance](#performance) · [Documentation](#documentation)
+[Features](#features) · [Booking lifecycle](#booking-lifecycle) · [API overview](#api-overview) · [Domain model](#domain-model) · [Architecture](#architecture) · [Testing and CI](#testing-and-ci) · [Performance](#performance) · [Getting started](#getting-started) · [Documentation](#documentation)
 
 ## Features
 
@@ -18,34 +18,6 @@ A REST API for a cinema chain, built for the Software Architecture course at VNU
 - **Booking.** A customer with a verified email may hold 1–8 seats for 10 minutes. The default limit is one active hold and three successful holds in any 30 minutes.
 - **Access.** JWT authentication protects customer and admin operations. Login, verification resends and new booking requests have separate rate limits.
 - **Payments.** Local checkout uses a simulator by default. SePay Sandbox supports QR checkout, signed webhooks, reconciliation and refunds after showtime cancellation.
-
-## Getting started
-
-Install Docker with Compose. From a fresh clone, copy the environment template.
-
-```bash
-git clone https://github.com/Kieuducthang05/cinema.git
-cd cinema
-cp .env.example .env
-```
-
-Set `DB_PASSWORD`, `ADMIN_PASSWORD` and `JWT_SECRET` in `.env`. To receive verification emails locally, add these settings to `.env` and start the Mailpit service with the app.
-
-```dotenv
-APP_EMAIL_DELIVERY=smtp
-SMTP_HOST=mailpit
-SMTP_PORT=1025
-SMTP_AUTH=false
-SMTP_STARTTLS=false
-```
-
-```bash
-docker compose --profile dev-mail up --build
-```
-
-Register a customer in [Swagger UI](http://localhost:8080/swagger-ui.html). Open [Mailpit](http://localhost:8025), then send `{"token":"..."}` to `POST /api/auth/email-verification`. After `204`, log in or reuse your existing JWT to book seats.
-
-[Health check](http://localhost:8080/actuator/health) · [OpenAPI](http://localhost:8080/v3/api-docs) · [Development guide](docs/development.md)
 
 ## Booking lifecycle
 
@@ -303,6 +275,34 @@ Throughput uses 12 concurrent users. HTTP p95, SQL calls per workflow and HTTP e
 ### Phase 1 vs integrated A+B+C
 
 ![Phase 1 vs integrated A+B+C](docs/loadtest/pair/comparison.svg)
+
+## Getting started
+
+Install Docker with Compose. From a fresh clone, copy the environment template.
+
+```bash
+git clone https://github.com/Kieuducthang05/cinema.git
+cd cinema
+cp .env.example .env
+```
+
+Set `DB_PASSWORD`, `ADMIN_PASSWORD` and `JWT_SECRET` in `.env`. To receive verification emails locally, add these settings to `.env` and start the Mailpit service with the app.
+
+```dotenv
+APP_EMAIL_DELIVERY=smtp
+SMTP_HOST=mailpit
+SMTP_PORT=1025
+SMTP_AUTH=false
+SMTP_STARTTLS=false
+```
+
+```bash
+docker compose --profile dev-mail up --build
+```
+
+Register a customer in [Swagger UI](http://localhost:8080/swagger-ui.html). Open [Mailpit](http://localhost:8025), then send `{"token":"..."}` to `POST /api/auth/email-verification`. After `204`, log in or reuse your existing JWT to book seats.
+
+[Health check](http://localhost:8080/actuator/health) · [OpenAPI](http://localhost:8080/v3/api-docs) · [Development guide](docs/development.md)
 
 ## Documentation
 
